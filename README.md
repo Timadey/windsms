@@ -415,7 +415,7 @@ This project is open-sourced software licensed under the [MIT license](LICENSE).
 
 ## 📧 Support
 
-For support, email support@yourcompany.com or open an issue in the repository.
+For support, email dlktimothy@gmail.com or open an issue in the repository.
 
 ## 🔗 Links
 
@@ -425,4 +425,4 @@ For support, email support@yourcompany.com or open an issue in the repository.
 
 ---
 
-Built with ❤️ by Your Team
+Built with ❤️  Timadey
