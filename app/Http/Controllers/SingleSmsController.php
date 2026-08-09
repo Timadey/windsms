@@ -19,12 +19,6 @@ class SingleSmsController extends Controller
     {
         $logs = CampaignLog::with(['subscriber', 'campaign'])
             ->where('user_id', $request->user()->id)
-            ->orWhereHas('campaign', function ($query) use ($request) {
-                $query->where('user_id', $request->user()->id);
-            })
-            ->orWhereHas('subscriber', function ($query) use ($request) {
-                $query->where('user_id', $request->user()->id);
-            })
             ->latest()
             ->paginate(20);
 
@@ -51,6 +45,7 @@ class SingleSmsController extends Controller
             return redirect()->route('single-sms.index')->with('success', $result['message']);
         } catch (\Exception $e) {
             logger()->error($e->getMessage());
+
             return back()->with('error', $e->getMessage());
         }
     }

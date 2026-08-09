@@ -29,6 +29,9 @@ class RetryPendingSmsJob implements ShouldQueue
     {
         Log::info('Starting retry job for pending SMS messages');
 
+        // Read pricing settings once instead of once per pending message.
+        $chargeService->withPrices();
+
         // Get all pending logs that are due for retry
         $pendingLogs = CampaignLog::where('status', 'pending')
             ->where(function ($query) {
@@ -82,6 +85,7 @@ class RetryPendingSmsJob implements ShouldQueue
                         $balanceAfter = round($balanceBefore - $charge['credits_charged'], 2);
 
                         $log->update([
+                            'user_id' => $log->campaign->user_id,
                             'status' => 'sent',
                             'sent_at' => now(),
                             'error_message' => null,

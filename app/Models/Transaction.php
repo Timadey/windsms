@@ -35,14 +35,12 @@ class Transaction extends Model
         'status',
         'payment_method',
         'reference',
-        'metadata',
     ];
 
     protected $casts = [
         'amount' => 'decimal:2',
         'units' => 'integer',
         'price_per_unit' => 'decimal:2',
-        'metadata' => 'array',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];

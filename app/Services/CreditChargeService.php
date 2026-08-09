@@ -10,16 +10,33 @@ class CreditChargeService
 
     public const SETTING_MARKUP_PERCENT = 'credit_markup_percent';
 
+    private ?float $pricePerPart = null;
+
+    private ?float $markupPercent = null;
+
     public function __construct(
         private SettingsService $settingsService
     ) {}
+
+    /**
+     * Warm the pricing settings. Call once before a batch of sends to avoid
+     * re-reading settings for every message.
+     */
+    public function withPrices(): self
+    {
+        $this->pricePerPart = $this->pricePerPart();
+        $this->markupPercent = $this->markupPercent();
+
+        return $this;
+    }
 
     /**
      * Admin-set credit rate for a single message part.
      */
     public function pricePerPart(): float
     {
-        return (float) $this->settingsService->get(self::SETTING_PRICE_PER_PART, 5.0);
+        return $this->pricePerPart
+            ?? (float) $this->settingsService->get(self::SETTING_PRICE_PER_PART, 5.0);
     }
 
     /**
@@ -27,7 +44,8 @@ class CreditChargeService
      */
     public function markupPercent(): float
     {
-        return (float) $this->settingsService->get(self::SETTING_MARKUP_PERCENT, 0.0);
+        return $this->markupPercent
+            ?? (float) $this->settingsService->get(self::SETTING_MARKUP_PERCENT, 0.0);
     }
 
     /**

@@ -28,6 +28,8 @@ class SingleSmsService
         $senderId = $data['sender_id'] ?? 'Windnotes';
         $message = $data['message'];
 
+        $this->chargeService->withPrices();
+
         // Estimate parts from message length and validate the wallet
         $messageParts = determineNumberOfSms(1, $message);
 
