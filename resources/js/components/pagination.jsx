@@ -1,6 +1,12 @@
 import { cn } from '@/lib/utils';
 import { Link } from '@inertiajs/react';
 
+function decodeHtmlEntities(value) {
+    const node = document.createElement('textarea');
+    node.innerHTML = value;
+    return node.value;
+}
+
 export default function Pagination({ links = [] }) {
     if (!links.length) return null;
 
@@ -20,8 +26,9 @@ export default function Pagination({ links = [] }) {
                                 : 'border-gray-300 bg-white text-gray-700 hover:bg-sky-50 hover:border-sky-400 hover:text-sky-700 dark:bg-gray-900 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-sky-950/40 dark:hover:text-sky-300',
                             !link.url && 'cursor-not-allowed opacity-50'
                         )}
-                        dangerouslySetInnerHTML={{ __html: link.label }}
-                    />
+                    >
+                        {decodeHtmlEntities(link.label)}
+                    </Link>
                 ))}
             </nav>
         </div>

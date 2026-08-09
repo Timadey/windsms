@@ -140,7 +140,7 @@ class BillingController extends Controller
         $payload = $request->all();
         $event = $payload['event'] ?? null;
 
-        logger()->info('Paystack webhook Event: ' . $event, ['payload' => $payload]);
+        logger()->info('Paystack webhook Event: '.$event, ['payload' => $payload]);
 
         // We only process successful charge events
         if ($event === 'charge.success') {
@@ -150,6 +150,7 @@ class BillingController extends Controller
                 logger()->info('Payment processed', [
                     'result' => $result,
                 ]);
+
                 return response()->json([
                     'success' => $result['success'],
                     'message' => $result['message'] ?? ($result['error'] ?? 'Processed'),

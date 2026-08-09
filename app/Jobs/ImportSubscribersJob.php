@@ -9,8 +9,8 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 use League\Csv\Reader;
 
 class ImportSubscribersJob implements ShouldQueue
@@ -18,10 +18,13 @@ class ImportSubscribersJob implements ShouldQueue
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     public $timeout = 600; // 10 minutes
+
     public $tries = 3;
 
     protected $userId;
+
     protected $filename;
+
     protected $tagIds;
 
     /**
@@ -41,16 +44,18 @@ class ImportSubscribersJob implements ShouldQueue
     {
         $user = User::find($this->userId);
 
-        if (!$user) {
+        if (! $user) {
             $this->fail(new \Exception('User not found'));
+
             return;
         }
 
         try {
             $filePath = Storage::path($this->filename);
 
-            if (!file_exists($filePath)) {
+            if (! file_exists($filePath)) {
                 $this->fail(new \Exception('Import file not found'));
+
                 return;
             }
 
@@ -66,10 +71,11 @@ class ImportSubscribersJob implements ShouldQueue
                 try {
                     // Get phone number from either column
                     $phoneNumber = $record['phone_number'] ?? $record['phone'] ?? null;
-                    $name = $record['name'] ??  null;
+                    $name = $record['name'] ?? null;
 
                     if (empty($phoneNumber)) {
                         $skipped++;
+
                         continue;
                     }
 
@@ -78,6 +84,7 @@ class ImportSubscribersJob implements ShouldQueue
 
                     if (empty($phoneNumber)) {
                         $skipped++;
+
                         continue;
                     }
 
@@ -91,8 +98,13 @@ class ImportSubscribersJob implements ShouldQueue
                         ]
                     );
 
-                    if (!empty($this->tagIds)) {
-                        $subscriber->tags()->syncWithoutDetaching($this->tagIds);
+                    if (! empty($this->tagIds)) {
+                        $allowedTagIds = $user->tags()
+                            ->whereIn('id', $this->tagIds)
+                            ->pluck('id')
+                            ->all();
+
+                        $subscriber->tags()->syncWithoutDetaching($allowedTagIds);
                     }
 
                     $imported++;
@@ -103,7 +115,7 @@ class ImportSubscribersJob implements ShouldQueue
                     }
 
                 } catch (\Exception $e) {
-                    $errors[] = "Row " . ($index + 2) . ": " . $e->getMessage();
+                    $errors[] = 'Row '.($index + 2).': '.$e->getMessage();
 
                     // Limit error collection to prevent memory issues
                     if (count($errors) >= 100) {
@@ -120,8 +132,8 @@ class ImportSubscribersJob implements ShouldQueue
             if ($skipped > 0) {
                 $message .= " {$skipped} rows skipped.";
             }
-            if (!empty($errors)) {
-                $message .= " " . count($errors) . " errors occurred.";
+            if (! empty($errors)) {
+                $message .= ' '.count($errors).' errors occurred.';
             }
 
             // Log the completion
@@ -137,7 +149,7 @@ class ImportSubscribersJob implements ShouldQueue
                 Storage::delete($this->filename);
             }
 
-            Log::error("Subscriber import failed for user {$this->userId}: " . $e->getMessage());
+            Log::error("Subscriber import failed for user {$this->userId}: ".$e->getMessage());
 
             // TODO: Notify user of failure (optional)
             // $user->notify(new ImportFailedNotification($e->getMessage()));
@@ -156,7 +168,7 @@ class ImportSubscribersJob implements ShouldQueue
             Storage::delete($this->filename);
         }
 
-        Log::error("Subscriber import job failed permanently for user {$this->userId}: " . $exception->getMessage());
+        Log::error("Subscriber import job failed permanently for user {$this->userId}: ".$exception->getMessage());
 
         // TODO: Notify user of permanent failure (optional)
         // $user = User::find($this->userId);

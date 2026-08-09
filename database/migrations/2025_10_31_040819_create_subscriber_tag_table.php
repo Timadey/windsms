@@ -16,7 +16,7 @@ return new class extends Migration
             $table->foreignId('subscriber_id')->constrained()->cascadeOnDelete();
             $table->foreignId('tag_id')->constrained()->cascadeOnDelete();
             $table->timestamps();
-            
+
             $table->unique(['subscriber_id', 'tag_id']);
         });
     }

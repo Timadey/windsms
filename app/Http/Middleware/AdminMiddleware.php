@@ -15,10 +15,10 @@ class AdminMiddleware
      */
     public function handle(Request $request, Closure $next): Response
     {
-        $userEmail = $request->user()?->email;
-        if ($userEmail && in_array($userEmail, config('app.admin_emails'))) {
+        if ($request->user()?->is_admin) {
             return $next($request);
         }
+
         return response('Unauthorized.', 401);
     }
 }

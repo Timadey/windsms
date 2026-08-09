@@ -9,7 +9,7 @@ use Inertia\Inertia;
 
 class SettingController extends Controller
 {
-    //TODO: settings should be cached for performance and encrypted where necessary
+    // TODO: settings should be cached for performance and encrypted where necessary
     public function __construct(
         private readonly SettingsService $settingsService
     ) {}
@@ -31,6 +31,12 @@ class SettingController extends Controller
         ]);
 
         foreach ($validated['settings'] as $setting) {
+            // Skip blank values for sensitive settings so a masked field
+            // does not wipe the stored secret.
+            if ($this->settingsService->isSensitiveKey($setting['key']) && ($setting['value'] === '' || $setting['value'] === null)) {
+                continue;
+            }
+
             $this->settingsService->set(
                 $setting['key'],
                 $setting['value'],

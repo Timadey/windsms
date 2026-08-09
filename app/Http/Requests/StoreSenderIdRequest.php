@@ -19,7 +19,7 @@ class StoreSenderIdRequest extends FormRequest
                 'string',
                 'max:11',
                 'regex:/^[A-Za-z0-9 ]+$/', // Only alphanumeric
-                'unique:sender_ids,sender_id,NULL,id,user_id,' . $this->user()->id,
+                'unique:sender_ids,sender_id,NULL,id,user_id,'.$this->user()->id,
             ],
             'purpose' => 'required|string|max:500',
         ];

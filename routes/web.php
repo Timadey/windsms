@@ -65,7 +65,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('campaigns/create', [CampaignController::class, 'create'])->name('campaigns.create');
     Route::post('campaigns', [CampaignController::class, 'store'])->name('campaigns.store');
     Route::get('campaigns/{campaign}', [CampaignController::class, 'show'])->name('campaigns.show');
-    Route::post('campaigns/generate-spintax', [CampaignController::class, 'generateSpintax'])->name('campaigns.generate-spintax');
+    Route::post('campaigns/generate-spintax', [CampaignController::class, 'generateSpintax'])->middleware('throttle:10,1')->name('campaigns.generate-spintax');
 
     // Single SMS
     Route::get('single-sms', [\App\Http\Controllers\SingleSmsController::class, 'index'])->name('single-sms.index');
@@ -87,7 +87,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     ]);
 
     // Admin Sender ID Routes (add middleware for admin)
-    Route::middleware(['admin'])->prefix('admin')->group(function () {
+    Route::middleware(['admin', 'admin.two-factor'])->prefix('admin')->group(function () {
         Route::get('sender-ids', [AdminSenderIdController::class, 'index'])->name('admin.sender-ids.index');
         Route::post('sender-ids/{senderId}/approve', [AdminSenderIdController::class, 'approve'])->name('admin.sender-ids.approve');
         Route::post('sender-ids/{senderId}/reject', [AdminSenderIdController::class, 'reject'])->name('admin.sender-ids.reject');

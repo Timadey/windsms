@@ -7,6 +7,7 @@ use App\Models\Subscriber;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use League\Csv\Reader;
 
 class SubscriberService
@@ -105,7 +106,7 @@ class SubscriberService
 
         // For large files, process in background
         if ($totalRecords > 500) {
-            $filename = 'imports/'.uniqid().'_'.$file->getClientOriginalName();
+            $filename = 'imports/'.Str::random(40).'.csv';
             Storage::put($filename, file_get_contents($file->getRealPath()));
 
             ImportSubscribersJob::dispatch($user->id, $filename, $tagIds ?? []);

@@ -42,6 +42,7 @@ class ProcessRecurringCampaigns extends Command
 
         if ($campaigns->isEmpty()) {
             $this->info('No campaigns ready for dispatch.');
+
             return 0;
         }
 
@@ -55,6 +56,7 @@ class ProcessRecurringCampaigns extends Command
         }
 
         $this->info("Successfully dispatched {$count} campaign(s).");
+
         return 0;
     }
 }

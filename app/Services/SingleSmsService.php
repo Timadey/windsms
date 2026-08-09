@@ -42,7 +42,12 @@ class SingleSmsService
         $subscriberId = null;
 
         if ($data['recipient_type'] === 'subscriber') {
-            $subscriber = Subscriber::find($data['subscriber_id']);
+            $subscriber = Subscriber::where('user_id', $user->id)->find($data['subscriber_id']);
+
+            if (! $subscriber) {
+                throw new \Exception('Subscriber not found.');
+            }
+
             $phoneNumber = $subscriber->phone_number;
             $subscriberId = $subscriber->id;
         } else {

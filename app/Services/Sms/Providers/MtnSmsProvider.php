@@ -55,16 +55,16 @@ class MtnSmsProvider implements SmsProviderInterface
         $response = curl_exec($ch);
         $error = curl_error($ch);
         $statusCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $headerSize = curl_getinfo($ch, CURLINFO_HEADER_SIZE);
+
+        $header = $headerSize > 0 ? substr($response, 0, $headerSize) : '';
+        $body = $headerSize > 0 ? substr($response, $headerSize) : $response;
 
         curl_close($ch);
 
         if ($error) {
             throw new Exception("cURL error: {$error}");
         }
-
-        $headerSize = curl_getinfo($ch, CURLINFO_HEADER_SIZE);
-        $header = substr($response, 0, $headerSize);
-        $body = substr($response, $headerSize);
 
         if (preg_match('/__Secure-bulksms\.mtn\.ng\.session-token=([^;]+)/', $header, $matches)) {
             $token = $matches[1];

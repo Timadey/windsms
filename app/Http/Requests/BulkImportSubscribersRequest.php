@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class BulkImportSubscribersRequest extends FormRequest
 {
@@ -16,7 +17,9 @@ class BulkImportSubscribersRequest extends FormRequest
         return [
             'file' => 'required|file|mimes:csv,txt|max:10240', // 10MB max
             'tag_ids' => 'nullable|array',
-            'tag_ids.*' => 'exists:tags,id',
+            'tag_ids.*' => [Rule::exists('tags')->where(function ($query) {
+                $query->where('user_id', $this->user()->id);
+            })],
         ];
     }
 }
