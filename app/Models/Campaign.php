@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Campaign extends Model
 {
     use HasFactory;
+
     protected $fillable = [
         'user_id',
         'name',
@@ -24,6 +25,7 @@ class Campaign extends Model
         'total_recipients',
         'sent_count',
         'failed_count',
+        'total_credits',
         'completed_at',
         'pending_count',
         'is_recurring',
@@ -43,6 +45,7 @@ class Campaign extends Model
         'next_run_at' => 'datetime',
         'completed_at' => 'datetime',
         'phone_numbers' => 'array',
+        'total_credits' => 'decimal:2',
     ];
 
     public function user(): BelongsTo

@@ -4,9 +4,9 @@ namespace App\Services\Sms;
 
 use App\Interfaces\SmsProviderInterface;
 use App\Services\SettingsService;
+use App\Services\Sms\Dto\SmsDeliveryResult;
 use App\Services\Sms\Providers\MtnSmsProvider;
 use App\Services\Sms\Providers\SmsLive247Provider;
-use Exception;
 
 class SmsService
 {
@@ -23,10 +23,12 @@ class SmsService
 
         return match ($provider) {
             'smslive247' => new SmsLive247Provider(
+                // todo: we can't save key in the db, it has to be in the .env. if we are usign the env then it has to be encrypted
+                // setting model must be able to encrypt and decypt some keys/fields
                 $this->settingsService->get('smslive247_api_key', '')
             ),
-            'mtn' => new MtnSmsProvider(),
-            default => new MtnSmsProvider(),
+            'mtn' => new MtnSmsProvider,
+            default => new MtnSmsProvider,
         };
     }
 
@@ -37,7 +39,7 @@ class SmsService
         string|array $msisdns,
         string $message,
         string $senderId
-    ): array {
+    ): SmsDeliveryResult {
         return $this->resolveProvider()->send($msisdns, $message, $senderId);
     }
 

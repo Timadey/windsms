@@ -7,7 +7,6 @@ import { edit } from '@/routes/profile';
 import { show } from '@/routes/two-factor';
 import { edit as editPassword } from '@/routes/user-password';
 import { Link } from '@inertiajs/react';
-import { subscription } from '@/routes/account-billing';
 import billing from '../../routes/billing/index.ts';
 
 const sidebarNavItems = [
@@ -27,7 +26,7 @@ const sidebarNavItems = [
         icon: null,
     },
     {
-        title: 'Subscription',
+        title: 'Billing',
         href: billing.index().url,
         icon: null,
     },

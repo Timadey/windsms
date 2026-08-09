@@ -34,7 +34,7 @@ class SpintaxService
         // Check if there are options inside braces
         if (preg_match_all('/{([^{}]*)}/', $text, $matches)) {
             foreach ($matches[1] as $content) {
-                if (!str_contains($content, '|')) {
+                if (! str_contains($content, '|')) {
                     return false;
                 }
             }
@@ -55,7 +55,7 @@ class SpintaxService
         while (count($variations) < $count && $attempts < $maxAttempts) {
             $variation = $this->process($text);
             logger()->info($variation);
-            if (!in_array($variation, $variations)) {
+            if (! in_array($variation, $variations)) {
                 $variations[] = $variation;
             }
             $attempts++;
@@ -66,16 +66,14 @@ class SpintaxService
 
     /**
      * Recursively expands a spintax string into all possible variations.
-     *
-     * @param string $spintax
-     * @return array
      */
-    public function expandSpintax(string $spintax): array {
+    public function expandSpintax(string $spintax): array
+    {
         // Regular expression to match the innermost {...} block
         $pattern = '/\{([^{}]*)\}/';
 
         // If no more braces, return the string itself
-        if (!preg_match($pattern, $spintax)) {
+        if (! preg_match($pattern, $spintax)) {
             return [$spintax];
         }
 
@@ -101,12 +99,10 @@ class SpintaxService
         return $results;
     }
 
-
     /**
      * Expand spintax and return a random sample with total possible combinations.
      *
-     * @param string $spintax
-     * @param int $sampleLimit Number of variations to return
+     * @param  int  $sampleLimit  Number of variations to return
      * @return array ['sample' => [...], 'total' => int]
      */
     public function spintaxOverview(string $spintax, int $sampleLimit = 100): array
@@ -114,7 +110,7 @@ class SpintaxService
 
         // Recursive function to count total variations
         $countVariations = function ($text) use (&$countVariations) {
-            if (!preg_match('/\{([^{}]*)\}/', $text, $matches)) {
+            if (! preg_match('/\{([^{}]*)\}/', $text, $matches)) {
                 return 1;
             }
             $options = explode('|', $matches[1]);
@@ -123,16 +119,16 @@ class SpintaxService
                 $newText = preg_replace('/\{([^{}]*)\}/', $option, $text, 1);
                 $total += $countVariations($newText);
             }
+
             return $total;
         };
-
 
         $total = $countVariations($spintax);
         logger()->info("total: $total");
 
         return [
             'sample' => $this->generateVariations($spintax, $sampleLimit),
-            'total' => $total
+            'total' => $total,
         ];
     }
 }

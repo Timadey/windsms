@@ -5,9 +5,7 @@ namespace App\Services;
 use App\Jobs\ImportSubscribersJob;
 use App\Models\Subscriber;
 use App\Models\User;
-use App\Shared\Enums\FeaturesEnum;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 use League\Csv\Reader;
 
@@ -18,27 +16,21 @@ class SubscriberService
      */
     public function createSubscribers(array $phoneNumbers, User $user, ?string $name = null, ?array $tagIds = null): int
     {
-        // Validate feature consumption
-        $numberOfContacts = count($phoneNumbers);
-        if ($user->cantConsume(FeaturesEnum::contacts->value, $numberOfContacts)) {
-            throw new \Exception('You do not have enough credits to add this number of contacts.');
-        }
-
-        $user->consume(FeaturesEnum::contacts->value, $numberOfContacts);
-
         $imported = 0;
 
         if (count($phoneNumbers) > 1) {
             foreach ($phoneNumbers as $phoneNumber) {
                 $formattedPhoneNumber = formatPhoneNumber($phoneNumber);
-                if (strlen($formattedPhoneNumber) != 11) continue;
+                if (strlen($formattedPhoneNumber) != 11) {
+                    continue;
+                }
 
                 $subscriber = Subscriber::updateOrCreate([
                     'phone_number' => $formattedPhoneNumber,
-                    'user_id' => $user->id
+                    'user_id' => $user->id,
                 ]);
 
-                if (!empty($tagIds)) {
+                if (! empty($tagIds)) {
                     $subscriber->tags()->sync($tagIds, false);
                 }
                 $imported++;
@@ -47,12 +39,12 @@ class SubscriberService
             $phone = $phoneNumbers[0];
             $subscriber = Subscriber::updateOrCreate([
                 'user_id' => $user->id,
-                'phone_number' => formatPhoneNumber($phone)
+                'phone_number' => formatPhoneNumber($phone),
             ], [
-                'name' => $name ?? null
+                'name' => $name ?? null,
             ]);
 
-            if (!empty($tagIds)) {
+            if (! empty($tagIds)) {
                 $subscriber->tags()->sync($tagIds, false);
             }
             $imported = 1;
@@ -100,7 +92,7 @@ class SubscriberService
         $hasPhoneNumber = in_array('phone_number', $headers);
         $hasPhone = in_array('phone', $headers);
 
-        if (!$hasPhoneNumber && !$hasPhone) {
+        if (! $hasPhoneNumber && ! $hasPhone) {
             throw new \Exception('CSV file must contain either "phone_number" or "phone" column header.');
         }
 
@@ -111,16 +103,9 @@ class SubscriberService
             throw new \Exception('CSV file is empty or contains no valid records.');
         }
 
-        // Check feature consumption
-        if ($user->cantConsume(FeaturesEnum::contacts->value, $totalRecords)) {
-            throw new \Exception('You do not have enough credits to add this number of contacts.');
-        }
-
-        $user->consume(FeaturesEnum::contacts->value, $totalRecords);
-
         // For large files, process in background
         if ($totalRecords > 500) {
-            $filename = 'imports/' . uniqid() . '_' . $file->getClientOriginalName();
+            $filename = 'imports/'.uniqid().'_'.$file->getClientOriginalName();
             Storage::put($filename, file_get_contents($file->getRealPath()));
 
             ImportSubscribersJob::dispatch($user->id, $filename, $tagIds ?? []);
@@ -128,7 +113,7 @@ class SubscriberService
             return [
                 'background' => true,
                 'total' => $totalRecords,
-                'message' => "Your import of {$totalRecords} subscribers has been queued and will be processed in the background."
+                'message' => "Your import of {$totalRecords} subscribers has been queued and will be processed in the background.",
             ];
         }
 
@@ -151,6 +136,7 @@ class SubscriberService
 
                 if (empty($phoneNumber)) {
                     $skipped++;
+
                     continue;
                 }
 
@@ -158,6 +144,7 @@ class SubscriberService
 
                 if (empty($phoneNumber)) {
                     $skipped++;
+
                     continue;
                 }
 
@@ -166,13 +153,13 @@ class SubscriberService
                     'phone_number' => $phoneNumber,
                 ]);
 
-                if (!empty($tagIds)) {
+                if (! empty($tagIds)) {
                     $subscriber->tags()->syncWithoutDetaching($tagIds);
                 }
 
                 $imported++;
             } catch (\Exception $e) {
-                $errors[] = "Row " . ($index + 2) . ": " . $e->getMessage();
+                $errors[] = 'Row '.($index + 2).': '.$e->getMessage();
             }
         }
 

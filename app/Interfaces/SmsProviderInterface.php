@@ -2,22 +2,17 @@
 
 namespace App\Interfaces;
 
+use App\Services\Sms\Dto\SmsDeliveryResult;
+
 interface SmsProviderInterface
 {
     /**
-     * Send SMS to one or multiple recipients
-     *
-     * @param array|string $phoneNumbers
-     * @param string $message
-     * @param string $senderId
-     * @return array
+     * Send SMS to one or multiple recipients.
      */
-    public function send(array|string $phoneNumbers, string $message, string $senderId): array;
+    public function send(array|string $phoneNumbers, string $message, string $senderId): SmsDeliveryResult;
 
     /**
-     * Get SMS balance
-     *
-     * @return array
+     * Get SMS balance.
      */
     public function getBalance(): array;
 }

@@ -16,7 +16,6 @@
         "laravel/tinker": "^2.10.1",
         "laravel/wayfinder": "^0.1.9",
         "league/csv": "^9.27",
-        "lucasdotvin/laravel-soulbscription": "^4.3",
         "openai-php/laravel": "^0.17.1"
     },
     "require-dev": {

@@ -39,9 +39,8 @@ class DashboardService
      */
     public function getMessageTrends(User $user): Collection
     {
-        return cache()->remember('message_trend_'. $user->id, 600, function () use ($user) {
-            return CampaignLog::whereHas('campaign', fn($q) =>
-                $q->where('user_id', $user->id)
+        return cache()->remember('message_trend_'.$user->id, 600, function () use ($user) {
+            return CampaignLog::whereHas('campaign', fn ($q) => $q->where('user_id', $user->id)
             )
                 ->selectRaw("
                     DATE(sent_at) as date,

@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Models\SenderId;
 use App\Models\User;
-use App\Shared\Enums\FeaturesEnum;
 
 class SenderIdService
 {
@@ -13,12 +12,6 @@ class SenderIdService
      */
     public function createSenderIdApplication(array $data, User $user): SenderId
     {
-        if ($user->cantConsume(FeaturesEnum::sender->value, 1)) {
-            throw new \Exception('You do not have enough credits to add a sender ID.');
-        }
-
-        $user->consume(FeaturesEnum::sender->value, 1);
-
         return SenderId::create([
             'user_id' => $user->id,
             'sender_id' => $data['sender_id'],
@@ -45,6 +38,7 @@ class SenderIdService
     public function approveSenderId(SenderId $senderId): SenderId
     {
         $senderId->approve();
+
         return $senderId;
     }
 
@@ -54,6 +48,7 @@ class SenderIdService
     public function rejectSenderId(SenderId $senderId, string $reason): SenderId
     {
         $senderId->reject($reason);
+
         return $senderId;
     }
 }

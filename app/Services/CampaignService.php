@@ -6,11 +6,14 @@ use App\Jobs\SendCampaignSms;
 use App\Models\Campaign;
 use App\Models\Subscriber;
 use App\Models\User;
-use App\Shared\Enums\FeaturesEnum;
 use Carbon\Carbon;
 
 class CampaignService
 {
+    public function __construct(
+        private CreditChargeService $chargeService
+    ) {}
+
     /**
      * Create a new campaign
      */
@@ -24,22 +27,10 @@ class CampaignService
             throw new \Exception('Please provide at least one valid recipient.');
         }
 
-        // Calculate required balance
-        $totalRequiredBalance = $this->calculateRequiredBalance($totalRecipients, $data['message']);
-
-        // Check subscription
-        $subscription = $user->subscription;
-        if (!$subscription || $subscription->expired()) {
-            throw new \Exception('Subscribe to a plan to start sending campaigns.');
+        // Non-deducting affordability check using the estimated cost
+        if (! $this->chargeService->canSendTotal($user, $totalRecipients, $data['message'])) {
+            throw new \Exception('You do not have sufficient credits to run this campaign. Reduce your contacts or buy more credits.');
         }
-
-        // Check balance
-        if ($user->cantConsume(FeaturesEnum::sms->value, $totalRequiredBalance)) {
-            throw new \Exception('You do not have sufficient sms units to run this campaign. Reduce your contact or buy more units');
-        }
-
-        // Charge user
-        $user->consume(FeaturesEnum::sms->value, $totalRequiredBalance);
 
         // Get valid dispatch time
         $dispatchTime = $this->getValidDispatchTime($data);
@@ -103,14 +94,6 @@ class CampaignService
     }
 
     /**
-     * Calculate required SMS balance
-     */
-    public function calculateRequiredBalance(int $recipientCount, string $message): int
-    {
-        return determineNumberOfSms($recipientCount, $message);
-    }
-
-    /**
      * Get valid dispatch time enforcing 8am - 8pm WAT hours
      */
     public function getValidDispatchTime(array $data): Carbon
@@ -129,7 +112,7 @@ class CampaignService
 
         $dispatchAt = Carbon::parse($data['dispatch_at'], $timezone);
 
-        if (!$this->isWithinAllowedHours($dispatchAt)) {
+        if (! $this->isWithinAllowedHours($dispatchAt)) {
             return $this->getNextAllowedTime($dispatchAt);
         }
 
@@ -142,6 +125,7 @@ class CampaignService
     private function isWithinAllowedHours(Carbon $time): bool
     {
         $hour = $time->hour;
+
         return $hour >= 8 && $hour < 20;
     }
 
@@ -207,7 +191,7 @@ class CampaignService
             $formattedTime = $dispatchTime->timezone($timezone)->format('M j, Y \a\t g:i A');
             $baseMessage .= " Scheduled for dispatch at {$formattedTime} WAT.";
         } elseif ($data['dispatch_now'] ?? false) {
-            if (!$this->isWithinAllowedHours(now($timezone))) {
+            if (! $this->isWithinAllowedHours(now($timezone))) {
                 $formattedTime = $dispatchTime->timezone($timezone)->format('M j, Y \a\t g:i A');
                 $baseMessage .= " SMS can only be sent between 8:00 AM - 8:00 PM WAT. Scheduled for {$formattedTime} WAT.";
             }
@@ -221,7 +205,7 @@ class CampaignService
      */
     public function restartCampaign(Campaign $campaign): void
     {
-        if (!in_array($campaign->status, ['paused', 'failed'])) {
+        if (! in_array($campaign->status, ['paused', 'failed'])) {
             throw new \Exception('Only paused or failed campaigns can be restarted.');
         }
 

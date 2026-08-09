@@ -17,6 +17,7 @@ export function TransactionHistory({ transactions }) {
                             <tr className="border-b">
                                 <th className="py-3 text-left">Date</th>
                                 <th className="py-3 text-left">Description</th>
+                                <th className="py-3 text-left">Credits</th>
                                 <th className="py-3 text-left">Amount</th>
                                 <th className="py-3 text-left">Status</th>
                                 <th className="py-3 text-left">Method</th>
@@ -32,10 +33,20 @@ export function TransactionHistory({ transactions }) {
                                             ).toLocaleDateString()}
                                         </td>
                                         <td className="py-3">
-                                            {t.description}
+                                            {t.description ||
+                                                (t.type === 'credit_purchase'
+                                                    ? 'Credit Purchase'
+                                                    : t.type)}
+                                        </td>
+                                        <td className="py-3">
+                                            {t.units
+                                                ? `${Number(t.units).toLocaleString()}`
+                                                : '—'}
                                         </td>
                                         <td className="py-3 font-medium">
-                                            ₦{t.amount.toLocaleString()}
+                                            {t.amount
+                                                ? `₦${Number(t.amount).toLocaleString()}`
+                                                : '—'}
                                         </td>
                                         <td className="py-3">
                                             <Badge
@@ -44,24 +55,33 @@ export function TransactionHistory({ transactions }) {
                                                         ? 'default'
                                                         : t.status === 'failed'
                                                           ? 'destructive'
-                                                          : 'secondary'
+                                                          : t.status ===
+                                                              'abandoned'
+                                                            ? 'secondary'
+                                                            : 'outline'
                                                 }
                                             >
                                                 {t.status}
                                             </Badge>
                                         </td>
                                         <td className="py-3 capitalize">
-                                            {t.payment_method.replace('_', ' ')}
+                                            {t.payment_method
+                                                ? t.payment_method.replace(
+                                                      '_',
+                                                      ' ',
+                                                  )
+                                                : '—'}
                                         </td>
                                     </tr>
                                 ))
                             ) : (
                                 <tr>
                                     <td
-                                        colSpan="5"
+                                        colSpan="6"
                                         className="py-8 text-center text-gray-500"
                                     >
-                                        No transactions yet. Subscribe to a plan to start a transaction.
+                                        No transactions yet. Buy credits to get
+                                        started.
                                     </td>
                                 </tr>
                             )}

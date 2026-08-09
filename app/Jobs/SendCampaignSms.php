@@ -5,12 +5,14 @@ namespace App\Jobs;
 use App\Models\Campaign;
 use App\Models\CampaignLog;
 use App\Models\Subscriber;
+use App\Models\User;
+use App\Services\CreditChargeService;
 use App\Services\Sms\SmsService;
 use App\Services\SpintaxService;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class SendCampaignSms implements ShouldQueue
 {
@@ -23,7 +25,7 @@ class SendCampaignSms implements ShouldQueue
         $this->campaign = $campaign;
     }
 
-    public function handle(SpintaxService $spintaxService, SmsService $smsService): void
+    public function handle(SpintaxService $spintaxService, SmsService $smsService, CreditChargeService $chargeService): void
     {
         if ($this->campaign->status !== 'processing') {
             $this->campaign->update(['status' => 'processing']);
@@ -36,6 +38,7 @@ class SendCampaignSms implements ShouldQueue
 
         if (empty($recipients)) {
             $this->completeCampaign();
+
             return;
         }
 
@@ -45,9 +48,8 @@ class SendCampaignSms implements ShouldQueue
 
         foreach ($recipients as $recipient) {
             // Check if already processed (prevent duplicates)
-            //TODO: PHONE NUMBER SHOULD BE THE SINGLE SOURCE FOR CAMPAIGN LOG, NO NEED OF SUBSCRIBER ID
             $existingLog = CampaignLog::where('campaign_id', $this->campaign->id)
-                ->where(function($q) use ($recipient) {
+                ->where(function ($q) use ($recipient) {
                     if (isset($recipient['subscriber_id'])) {
                         $q->where('subscriber_id', $recipient['subscriber_id']);
                     } else {
@@ -58,6 +60,7 @@ class SendCampaignSms implements ShouldQueue
 
             if ($existingLog) {
                 Log::info("Skipping {$recipient['phone_number']} - already processed");
+
                 continue;
             }
 
@@ -69,6 +72,21 @@ class SendCampaignSms implements ShouldQueue
                 ? $this->personalizeMessage($messageVariation, $recipient['subscriber'])
                 : $messageVariation;
 
+            $messageParts = determineNumberOfSms(1, $personalizedMessage);
+
+            // Validate the wallet against the estimated cost before sending
+            if (! $chargeService->canSend($this->campaign->user, $messageParts)) {
+                Log::warning('Campaign paused: insufficient credits', [
+                    'campaign_id' => $this->campaign->id,
+                    'user_id' => $this->campaign->user_id,
+                ]);
+
+                $this->campaign->update(['status' => 'paused']);
+                $this->fail(new \Exception('Campaign paused: insufficient credits to continue sending.'));
+
+                return;
+            }
+
             try {
                 $result = $smsService->composeSms(
                     msisdns: [$recipient['phone_number']],
@@ -76,10 +94,12 @@ class SendCampaignSms implements ShouldQueue
                     senderId: $this->campaign->sender_id ?? config('services.mtn_bulksms.default_sender_id', 'Windnotes')
                 );
 
-                if ($result && isset($result['success']) && $result['success']) {
-                    DB::transaction(function () use ($recipient, $personalizedMessage) {
+                if ($result && $result->success) {
+                    $charge = $chargeService->computeCharge($result->creditsCharged, $messageParts);
+
+                    DB::transaction(function () use ($recipient, $personalizedMessage, $charge, $messageParts) {
                         $exists = CampaignLog::where('campaign_id', $this->campaign->id)
-                            ->where(function($q) use ($recipient) {
+                            ->where(function ($q) use ($recipient) {
                                 if (isset($recipient['subscriber_id'])) {
                                     $q->where('subscriber_id', $recipient['subscriber_id']);
                                 } else {
@@ -89,30 +109,44 @@ class SendCampaignSms implements ShouldQueue
                             ->lockForUpdate()
                             ->exists();
 
-                        if (!$exists) {
+                        if (! $exists) {
+                            // Lock the user row so the recorded before/after
+                            // balances are consistent with the debit below.
+                            $user = User::query()->lockForUpdate()->find($this->campaign->user_id);
+                            $balanceBefore = (float) $user->credit_balance;
+                            $balanceAfter = round($balanceBefore - $charge['credits_charged'], 2);
+
                             CampaignLog::create([
                                 'campaign_id' => $this->campaign->id,
                                 'subscriber_id' => $recipient['subscriber_id'] ?? null,
                                 'phone_number' => $recipient['phone_number'],
                                 'message_sent' => $personalizedMessage,
+                                'provider_charge' => $charge['provider_charge'],
+                                'credits_charged' => $charge['credits_charged'],
+                                'message_parts' => $messageParts,
+                                'credit_balance_before' => $balanceBefore,
+                                'credit_balance_after' => $balanceAfter,
                                 'status' => 'sent',
                                 'sent_at' => now(),
                             ]);
+
+                            $user->decrement('credit_balance', $charge['credits_charged']);
+                            $this->campaign->increment('total_credits', $charge['credits_charged']);
                         }
                     }, 3);
 
                     $sentCount++;
                 } else {
-                    throw new \Exception($result['error'] ?? 'SMS sending failed');
+                    throw new \Exception($result->error ?? 'SMS sending failed');
                 }
 
                 usleep(100000);
             } catch (\Exception $e) {
                 $isTemporaryIssue = $this->isTemporaryIssue($e);
 
-                DB::transaction(function () use (&$failedCount, &$pendingCount, $isTemporaryIssue, $recipient, $personalizedMessage, $e) {
+                DB::transaction(function () use (&$failedCount, &$pendingCount, $isTemporaryIssue, $recipient, $personalizedMessage, $e, $messageParts) {
                     $exists = CampaignLog::where('campaign_id', $this->campaign->id)
-                        ->where(function($q) use ($recipient) {
+                        ->where(function ($q) use ($recipient) {
                             if (isset($recipient['subscriber_id'])) {
                                 $q->where('subscriber_id', $recipient['subscriber_id']);
                             } else {
@@ -122,7 +156,7 @@ class SendCampaignSms implements ShouldQueue
                         ->lockForUpdate()
                         ->exists();
 
-                    if (!$exists) {
+                    if (! $exists) {
                         $status = $isTemporaryIssue ? 'pending' : 'failed';
 
                         CampaignLog::create([
@@ -130,6 +164,9 @@ class SendCampaignSms implements ShouldQueue
                             'subscriber_id' => $recipient['subscriber_id'] ?? null,
                             'phone_number' => $recipient['phone_number'],
                             'message_sent' => $personalizedMessage ?? '',
+                            'provider_charge' => null,
+                            'credits_charged' => 0,
+                            'message_parts' => $messageParts,
                             'status' => $status,
                             'error_message' => $e->getMessage(),
                             'retry_count' => 0,
@@ -177,7 +214,7 @@ class SendCampaignSms implements ShouldQueue
         $unsentNumbers = array_diff($phoneNumbers, $processedNumbers);
 
         // Format as recipient array
-        return array_map(function($phoneNumber) {
+        return array_map(function ($phoneNumber) {
             return [
                 'phone_number' => $phoneNumber,
                 'subscriber_id' => null,
@@ -201,7 +238,7 @@ class SendCampaignSms implements ShouldQueue
             ->distinct()
             ->get();
 
-        return $subscribers->map(function($subscriber) {
+        return $subscribers->map(function ($subscriber) {
             return [
                 'phone_number' => $subscriber->phone_number,
                 'subscriber_id' => $subscriber->id,
@@ -267,7 +304,7 @@ class SendCampaignSms implements ShouldQueue
             } else {
                 $this->campaign->update([
                     'status' => 'completed',
-                    'completed_at' => now()
+                    'completed_at' => now(),
                 ]);
                 Log::info("Campaign {$this->campaign->id} completed. Sent: {$this->campaign->sent_count}, Failed: {$this->campaign->failed_count}");
 
@@ -294,13 +331,15 @@ class SendCampaignSms implements ShouldQueue
     {
         if ($this->campaign->recurrence_end_date && now()->isAfter($this->campaign->recurrence_end_date)) {
             Log::info("Campaign {$this->campaign->id} has reached its end date.");
+
             return;
         }
 
         $nextRunAt = $this->calculateNextRun();
 
-        if (!$nextRunAt) {
+        if (! $nextRunAt) {
             Log::error("Failed to calculate next run time for campaign {$this->campaign->id}");
+
             return;
         }
 

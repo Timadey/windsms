@@ -53,6 +53,9 @@ export default function Index({ logs }) {
                                         <TableHead>Recipient</TableHead>
                                         <TableHead>Message</TableHead>
                                         <TableHead>Status</TableHead>
+                                        <TableHead>Credits Charged</TableHead>
+                                        <TableHead>Balance Before</TableHead>
+                                        <TableHead>Balance After</TableHead>
                                         <TableHead>Sent At</TableHead>
                                         <TableHead>Type</TableHead>
                                     </TableRow>
@@ -82,6 +85,21 @@ export default function Index({ logs }) {
                                                 >
                                                     {log.status}
                                                 </Badge>
+                                            </TableCell>
+                                            <TableCell>
+                                                {Number(log.credits_charged) > 0
+                                                    ? `${Number(log.credits_charged).toLocaleString()}`
+                                                    : '—'}
+                                            </TableCell>
+                                            <TableCell>
+                                                {log.credit_balance_before != null
+                                                    ? `${Number(log.credit_balance_before).toLocaleString()}`
+                                                    : '—'}
+                                            </TableCell>
+                                            <TableCell>
+                                                {log.credit_balance_after != null
+                                                    ? `${Number(log.credit_balance_after).toLocaleString()}`
+                                                    : '—'}
                                             </TableCell>
                                             <TableCell>
                                                 {log.sent_at
