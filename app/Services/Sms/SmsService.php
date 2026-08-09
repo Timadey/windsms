@@ -3,29 +3,24 @@
 namespace App\Services\Sms;
 
 use App\Interfaces\SmsProviderInterface;
-use App\Services\SettingsService;
+use App\Models\AppSettings;
+use App\Models\AppSettingsEnum;
 use App\Services\Sms\Dto\SmsDeliveryResult;
 use App\Services\Sms\Providers\MtnSmsProvider;
 use App\Services\Sms\Providers\SmsLive247Provider;
 
 class SmsService
 {
-    public function __construct(
-        private SettingsService $settingsService
-    ) {}
-
     /**
      * Resolve the active SMS provider
      */
     public function resolveProvider(): SmsProviderInterface
     {
-        $provider = $this->settingsService->get('sms_provider', 'mtn');
+        $provider = AppSettings::get(AppSettingsEnum::SMS_PROVIDER);
 
         return match ($provider) {
             'smslive247' => new SmsLive247Provider(
-                // todo: we can't save key in the db, it has to be in the .env. if we are usign the env then it has to be encrypted
-                // setting model must be able to encrypt and decypt some keys/fields
-                $this->settingsService->get('smslive247_api_key', '')
+                AppSettings::get(AppSettingsEnum::SMSLIVE247_API_KEY)
             ),
             'mtn' => new MtnSmsProvider,
             default => new MtnSmsProvider,

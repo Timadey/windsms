@@ -32,8 +32,8 @@ class SendCampaignSms implements ShouldQueue
         }
 
         // Read the pricing settings once instead of once per recipient. Each
-        // SettingsService->get() is a cached DB round-trip when the cache
-        // store is the database, so hoisting saves 2 queries per SMS.
+        // AppSettings read is a cached DB round-trip when the cache store is
+        // the database, so hoisting saves 2 queries per SMS.
         $chargeService->withPrices();
 
         $sentCount = 0;

@@ -2,9 +2,10 @@
 
 namespace Tests\Unit;
 
+use App\Models\AppSettings;
+use App\Models\AppSettingsEnum;
 use App\Models\User;
 use App\Services\CreditChargeService;
-use App\Services\SettingsService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -14,11 +15,10 @@ class CreditChargeServiceTest extends TestCase
 
     private function service(float $pricePerPart = 5.0, float $markupPercent = 0.0): CreditChargeService
     {
-        $settings = app(SettingsService::class);
-        $settings->set(CreditChargeService::SETTING_PRICE_PER_PART, $pricePerPart);
-        $settings->set(CreditChargeService::SETTING_MARKUP_PERCENT, $markupPercent);
+        AppSettings::set(AppSettingsEnum::SMS_PRICE_PER_PART, $pricePerPart);
+        AppSettings::set(AppSettingsEnum::CREDIT_MARKUP_PERCENT, $markupPercent);
 
-        return new CreditChargeService($settings);
+        return app(CreditChargeService::class);
     }
 
     public function test_estimate_charge_is_parts_times_price_per_part(): void

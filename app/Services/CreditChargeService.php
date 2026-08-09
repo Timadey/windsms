@@ -2,21 +2,15 @@
 
 namespace App\Services;
 
+use App\Models\AppSettings;
+use App\Models\AppSettingsEnum;
 use App\Models\User;
 
 class CreditChargeService
 {
-    public const SETTING_PRICE_PER_PART = 'sms_price_per_part';
-
-    public const SETTING_MARKUP_PERCENT = 'credit_markup_percent';
-
     private ?float $pricePerPart = null;
 
     private ?float $markupPercent = null;
-
-    public function __construct(
-        private SettingsService $settingsService
-    ) {}
 
     /**
      * Warm the pricing settings. Call once before a batch of sends to avoid
@@ -36,7 +30,7 @@ class CreditChargeService
     public function pricePerPart(): float
     {
         return $this->pricePerPart
-            ?? (float) $this->settingsService->get(self::SETTING_PRICE_PER_PART, 5.0);
+            ?? (float) AppSettings::get(AppSettingsEnum::SMS_PRICE_PER_PART);
     }
 
     /**
@@ -45,7 +39,7 @@ class CreditChargeService
     public function markupPercent(): float
     {
         return $this->markupPercent
-            ?? (float) $this->settingsService->get(self::SETTING_MARKUP_PERCENT, 0.0);
+            ?? (float) AppSettings::get(AppSettingsEnum::CREDIT_MARKUP_PERCENT);
     }
 
     /**

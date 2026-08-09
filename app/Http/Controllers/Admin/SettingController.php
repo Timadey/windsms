@@ -3,21 +3,25 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Services\SettingsService;
+use App\Models\AppSettings;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 class SettingController extends Controller
 {
-    // TODO: settings should be cached for performance and encrypted where necessary
-    public function __construct(
-        private readonly SettingsService $settingsService
-    ) {}
-
     public function index()
     {
+        $all = AppSettings::allSettings();
+
+        // Never leak secrets to the UI; expose a placeholder instead.
+        foreach (AppSettings::enumCases() as $case) {
+            if ($case->encrypt()) {
+                $all[$case->value] = '';
+            }
+        }
+
         return Inertia::render('admin/Settings/Index', [
-            'settings' => $this->settingsService->all(),
+            'settings' => $all,
         ]);
     }
 
@@ -31,18 +35,15 @@ class SettingController extends Controller
         ]);
 
         foreach ($validated['settings'] as $setting) {
+            $case = AppSettings::caseForKey($setting['key']);
+
             // Skip blank values for sensitive settings so a masked field
             // does not wipe the stored secret.
-            if ($this->settingsService->isSensitiveKey($setting['key']) && ($setting['value'] === '' || $setting['value'] === null)) {
+            if ($case?->encrypt() && ($setting['value'] === '' || $setting['value'] === null)) {
                 continue;
             }
 
-            $this->settingsService->set(
-                $setting['key'],
-                $setting['value'],
-                'string', // Defaulting to string for now, can be enhanced
-                $setting['group'] ?? 'general'
-            );
+            AppSettings::setByKey($setting['key'], $setting['value']);
         }
 
         return redirect()->back()->with('success', 'Settings updated successfully.');

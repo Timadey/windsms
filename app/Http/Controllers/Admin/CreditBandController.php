@@ -3,19 +3,15 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\AppSettings;
+use App\Models\AppSettingsEnum;
 use App\Models\CreditBand;
-use App\Services\CreditChargeService;
-use App\Services\SettingsService;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
 class CreditBandController extends Controller
 {
-    public function __construct(
-        private SettingsService $settingsService
-    ) {}
-
     public function index()
     {
         return Inertia::render('admin/credit-bands/index', [
@@ -28,8 +24,8 @@ class CreditBandController extends Controller
                 ];
             }),
             'settings' => [
-                'sms_price_per_part' => $this->settingsService->get(CreditChargeService::SETTING_PRICE_PER_PART, 5.0),
-                'credit_markup_percent' => $this->settingsService->get(CreditChargeService::SETTING_MARKUP_PERCENT, 0.0),
+                'sms_price_per_part' => AppSettings::get(AppSettingsEnum::SMS_PRICE_PER_PART),
+                'credit_markup_percent' => AppSettings::get(AppSettingsEnum::CREDIT_MARKUP_PERCENT),
             ],
         ]);
     }
@@ -92,19 +88,14 @@ class CreditBandController extends Controller
             'credit_markup_percent' => 'required|numeric|min:0',
         ]);
 
-        $this->settingsService->set(
-            CreditChargeService::SETTING_PRICE_PER_PART,
-            $validated['sms_price_per_part'],
-            'string',
-            'credits'
-        );
-        $this->settingsService->set(
-            CreditChargeService::SETTING_MARKUP_PERCENT,
-            $validated['credit_markup_percent'],
-            'string',
-            'credits'
-        );
+        $this->storeSettings($validated);
 
         return redirect()->back()->with('success', 'Pricing settings updated successfully.');
+    }
+
+    private function storeSettings(array $validated): void
+    {
+        AppSettings::set(AppSettingsEnum::SMS_PRICE_PER_PART, $validated['sms_price_per_part']);
+        AppSettings::set(AppSettingsEnum::CREDIT_MARKUP_PERCENT, $validated['credit_markup_percent']);
     }
 }

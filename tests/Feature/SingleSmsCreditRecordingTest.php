@@ -2,9 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Models\AppSettings;
+use App\Models\AppSettingsEnum;
 use App\Models\CampaignLog;
 use App\Models\User;
-use App\Services\SettingsService;
 use App\Services\SingleSmsService;
 use App\Services\Sms\Dto\SmsDeliveryResult;
 use App\Services\Sms\SmsService;
@@ -27,7 +28,7 @@ class SingleSmsCreditRecordingTest extends TestCase
 
         $this->app->instance(SmsService::class, $sms);
 
-        app(SettingsService::class)->set('sms_price_per_part', 5.0);
+        AppSettings::set(AppSettingsEnum::SMS_PRICE_PER_PART, 5.0);
     }
 
     public function test_single_sms_records_balance_before_and_after(): void

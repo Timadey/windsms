@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "c9f537a18d48886e23ba3f54b0f1004b",
+    "content-hash": "ac6cec7e50274fe1ca66ccf50cdbb898",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -6684,6 +6684,70 @@
                 "source": "https://github.com/tijsverkoyen/CssToInlineStyles/tree/v2.3.0"
             },
             "time": "2024-12-21T16:25:41+00:00"
+        },
+        {
+            "name": "timadey/laravel-lazy-settings",
+            "version": "0.1.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/Timadey/laravel-lazy-settings.git",
+                "reference": "da61daf7b1828c0e97a4ab601049c5139bdcaf23"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/Timadey/laravel-lazy-settings/zipball/da61daf7b1828c0e97a4ab601049c5139bdcaf23",
+                "reference": "da61daf7b1828c0e97a4ab601049c5139bdcaf23",
+                "shasum": ""
+            },
+            "require": {
+                "illuminate/cache": "^10.0|^11.0|^12.0",
+                "illuminate/console": "^10.0|^11.0|^12.0",
+                "illuminate/contracts": "^10.0|^11.0|^12.0",
+                "illuminate/database": "^10.0|^11.0|^12.0",
+                "illuminate/encryption": "^10.0|^11.0|^12.0",
+                "illuminate/support": "^10.0|^11.0|^12.0",
+                "php": "^8.2"
+            },
+            "require-dev": {
+                "orchestra/testbench": "^8.0|^9.0|^10.0",
+                "pestphp/pest": "^2.0|^3.0"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Timadey\\LazySettings\\SettingsServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Timadey\\LazySettings\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Timadey"
+                }
+            ],
+            "description": "Enum-driven, per-scope settings for Laravel with lazy persistence: definitions live in an enum, values are only stored when changed, reads fall back to declared defaults.",
+            "keywords": [
+                "Settings",
+                "config",
+                "enums",
+                "laravel",
+                "lazy",
+                "scoped"
+            ],
+            "support": {
+                "issues": "https://github.com/Timadey/laravel-lazy-settings/issues",
+                "source": "https://github.com/Timadey/laravel-lazy-settings/tree/v1.0.0"
+            },
+            "time": "2026-08-09T18:50:48+00:00"
         },
         {
             "name": "vlucas/phpdotenv",

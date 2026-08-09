@@ -3,13 +3,14 @@
 namespace Tests\Feature;
 
 use App\Jobs\SendCampaignSms;
+use App\Models\AppSettings;
+use App\Models\AppSettingsEnum;
 use App\Models\Campaign;
 use App\Models\CampaignLog;
 use App\Models\Subscriber;
 use App\Models\Tag;
 use App\Models\User;
 use App\Services\CreditChargeService;
-use App\Services\SettingsService;
 use App\Services\Sms\Dto\SmsDeliveryResult;
 use App\Services\Sms\SmsService;
 use App\Services\SpintaxService;
@@ -51,8 +52,8 @@ class SendCampaignSmsTest extends TestCase
             'pending_count' => 1,
         ]);
 
-        app(SettingsService::class)->set(CreditChargeService::SETTING_PRICE_PER_PART, 5.0);
-        app(SettingsService::class)->set(CreditChargeService::SETTING_MARKUP_PERCENT, 0.0);
+        AppSettings::set(AppSettingsEnum::SMS_PRICE_PER_PART, 5.0);
+        AppSettings::set(AppSettingsEnum::CREDIT_MARKUP_PERCENT, 0.0);
 
         $sms = $this->stubSmsService(3.4);
 
@@ -94,7 +95,7 @@ class SendCampaignSmsTest extends TestCase
             'pending_count' => 0,
         ]);
 
-        app(SettingsService::class)->set(CreditChargeService::SETTING_PRICE_PER_PART, 5.0);
+        AppSettings::set(AppSettingsEnum::SMS_PRICE_PER_PART, 5.0);
 
         $sms = Mockery::mock(SmsService::class);
         $sms->shouldReceive('composeSms')
