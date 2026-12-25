@@ -3,47 +3,47 @@
 namespace App\Services\Sms\Providers;
 
 use App\Interfaces\SmsProviderInterface;
+use App\Services\Sms\Dto\SmsDeliveryResult;
+use Exception;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
-use Exception;
 
 class SmsLive247Provider implements SmsProviderInterface
 {
-    private string $baseUrl = 'https://api.smslive247.com/api/v4';
+    private string $baseUrl = 'https://api.smslive247.com/api/v5';
 
     public function __construct(
         private string $apiKey
     ) {}
 
-    public function send(array|string $phoneNumbers, string $message, string $senderId): array
+    public function send(array|string $phoneNumbers, string $message, string $senderId): SmsDeliveryResult
     {
         try {
             $msisdns = is_array($phoneNumbers) ? $phoneNumbers : explode(',', $phoneNumbers);
 
-            // Ensure numbers are in international format without +
-            // SMSLive247 might expect specific format, usually 234...
-            // Assuming formatPhoneNumber helper handles basic cleaning, but might need adjustment.
-
             $response = Http::withHeaders([
-                'Authorization' => 'Bearer ' . $this->apiKey,
+                'Authorization' => 'Bearer '.$this->apiKey,
                 'Content-Type' => 'application/json',
                 'Accept' => 'application/json',
-            ])->post("{$this->baseUrl}/sms", [
+            ])->post("{$this->baseUrl}/sms/batch", [
                 'senderID' => $senderId,
                 'messageText' => $message,
-                'mobileNumber' => implode(',', $msisdns),
+                'phoneNumbers' => array_values($msisdns),
             ]);
 
+            $body = $response->json() ?? [];
+
             if ($response->successful()) {
-                Log::info('✅ SMS sent successfully (SMSLive247)', ['data' => $response->json()]);
-                return ['success' => true, 'data' => $response->json()];
+                Log::info('✅ SMS sent successfully (SMSLive247)', ['data' => $body]);
+
+                return SmsDeliveryResult::fromArray($response->json('data') ?? $body, true);
             }
 
             throw new Exception($response->body());
-
         } catch (Exception $e) {
             Log::error('❌ Failed to send SMS (SMSLive247)', ['error' => $e->getMessage()]);
-            return ['success' => false, 'error' => $e->getMessage()];
+
+            return SmsDeliveryResult::failure($e->getMessage());
         }
     }
 
@@ -51,17 +51,24 @@ class SmsLive247Provider implements SmsProviderInterface
     {
         try {
             $response = Http::withHeaders([
-                'Authorization' => 'Bearer ' . $this->apiKey,
+                'Authorization' => 'Bearer '.$this->apiKey,
                 'Accept' => 'application/json',
-            ])->get("{$this->baseUrl}/account");
+            ])->get("{$this->baseUrl}/accounts/self");
 
             if ($response->successful()) {
-                return ['success' => true, 'data' => $response->json()];
+                $data = $response->json('data') ?? [];
+
+                return [
+                    'success' => true,
+                    'balance' => $data['credits'] ?? null,
+                    'data' => $data,
+                ];
             }
 
             throw new Exception($response->body());
         } catch (Exception $e) {
             Log::error('❌ Failed to get balance (SMSLive247)', ['error' => $e->getMessage()]);
+
             return ['success' => false, 'error' => $e->getMessage()];
         }
     }

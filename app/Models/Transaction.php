@@ -10,31 +10,37 @@ class Transaction extends Model
 {
     use HasFactory;
 
+    // todo: we need to use php enum cases in all places where we have used class constants and in places we have used bare strings
     // Transaction statuses
     const STATUS_PENDING = 'pending';
+
     const STATUS_COMPLETED = 'completed';
+
     const STATUS_FAILED = 'failed';
+
     const STATUS_REFUNDED = 'refunded';
 
+    const STATUS_ABANDONED = 'abandoned';
+
     // Transaction types
-    const TYPE_SUBSCRIPTION = 'subscription';
-    const TYPE_RENEWAL = 'renewal';
-    const TYPE_EXTRA_SMS = 'extra_sms';
+    const TYPE_CREDIT_PURCHASE = 'credit_purchase';
 
     protected $fillable = [
         'user_id',
         'type',
         'amount',
+        'units',
+        'price_per_unit',
         'description',
         'status',
         'payment_method',
         'reference',
-        'metadata',
     ];
 
     protected $casts = [
         'amount' => 'decimal:2',
-        'metadata' => 'array',
+        'units' => 'integer',
+        'price_per_unit' => 'decimal:2',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];
@@ -69,14 +75,6 @@ class Transaction extends Model
     public function scopeFailed($query)
     {
         return $query->where('status', self::STATUS_FAILED);
-    }
-
-    /**
-     * Scope for subscription transactions
-     */
-    public function scopeSubscriptions($query)
-    {
-        return $query->whereIn('type', [self::TYPE_SUBSCRIPTION, self::TYPE_RENEWAL]);
     }
 
     /**
@@ -120,11 +118,19 @@ class Transaction extends Model
     }
 
     /**
+     * Mark transaction as abandoned
+     */
+    public function markAsAbandoned(): bool
+    {
+        return $this->update(['status' => self::STATUS_ABANDONED]);
+    }
+
+    /**
      * Get formatted amount
      */
     public function getFormattedAmountAttribute(): string
     {
-        return '₦' . number_format($this->amount, 2);
+        return '₦'.number_format($this->amount, 2);
     }
 
     /**
@@ -132,10 +138,8 @@ class Transaction extends Model
      */
     public function getTypeLabel(): string
     {
-        return match($this->type) {
-            self::TYPE_SUBSCRIPTION => 'Subscription',
-            self::TYPE_RENEWAL => 'Renewal',
-            self::TYPE_EXTRA_SMS => 'Extra SMS Units',
+        return match ($this->type) {
+            self::TYPE_CREDIT_PURCHASE => 'Credit Purchase',
             default => ucfirst($this->type),
         };
     }
@@ -145,11 +149,12 @@ class Transaction extends Model
      */
     public function getStatusColor(): string
     {
-        return match($this->status) {
+        return match ($this->status) {
             self::STATUS_PENDING => 'yellow',
             self::STATUS_COMPLETED => 'green',
             self::STATUS_FAILED => 'red',
             self::STATUS_REFUNDED => 'blue',
+            self::STATUS_ABANDONED => 'gray',
             default => 'gray',
         };
     }

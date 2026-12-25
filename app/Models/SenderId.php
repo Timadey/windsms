@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class SenderId extends Model
 {
     use HasFactory;
+
     protected $fillable = [
         'user_id',
         'sender_id',
@@ -55,7 +56,7 @@ class SenderId extends Model
      */
     public function getStatusColorAttribute(): string
     {
-        return match($this->status) {
+        return match ($this->status) {
             'approved' => 'green',
             'pending' => 'yellow',
             'rejected' => 'red',

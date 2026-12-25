@@ -3,12 +3,13 @@
 namespace App\Services\Ai;
 
 use App\Contracts\AiProviderInterface;
-use Illuminate\Support\Facades\Log;
 use Exception;
+use Illuminate\Support\Facades\Log;
 
 class CohereService implements AiProviderInterface
 {
     protected string $baseUrl;
+
     protected string $apiKey;
 
     public function __construct()
@@ -35,7 +36,7 @@ class CohereService implements AiProviderInterface
             // CURLOPT_TIMEOUT => 60,
             CURLOPT_HTTPHEADER => [
                 "Authorization: Bearer {$this->apiKey}",
-                "Content-Type: application/json",
+                'Content-Type: application/json',
             ],
             CURLOPT_POST => true,
             CURLOPT_POSTFIELDS => json_encode($payload),
@@ -77,6 +78,7 @@ class CohereService implements AiProviderInterface
             return trim($data['message']['content'][0]['text'] ?? '');
         } catch (Exception $e) {
             Log::error('❌ Cohere /chat API Error', ['error' => $e->getMessage()]);
+
             return '';
         }
     }
@@ -93,17 +95,18 @@ class CohereService implements AiProviderInterface
                     'content' => 'You are a spintax generator.
                     Convert the user\'s message into spintax format using {option1|option2|option3}.
                     Generate at least 10 variations per key words and phrase while keeping meaning intact.
-                    Return only the spintax text, no explanations.'
+                    Return only the spintax text, no explanations.',
                 ],
                 [
                     'role' => 'user',
-                    'content' => "Convert this message to spintax format:\n\n{$message}"
-                ]
+                    'content' => "Convert this message to spintax format:\n\n{$message}",
+                ],
             ];
 
             return $this->chat($messages);
         } catch (Exception $e) {
             Log::error('❌ Cohere Spintax Generation Failed', ['error' => $e->getMessage()]);
+
             return $message;
         }
     }
@@ -117,15 +120,17 @@ class CohereService implements AiProviderInterface
             $messages = [
                 [
                     'role' => 'user',
-                    'content' => 'Say OK'
-                ]
+                    'content' => 'Say OK',
+                ],
             ];
 
             $response = $this->chat($messages);
+
             return $response ?: 'No response from Cohere.';
         } catch (Exception $e) {
             Log::error('❌ Cohere /test Exception', ['error' => $e->getMessage()]);
-            return 'Error: ' . $e->getMessage();
+
+            return 'Error: '.$e->getMessage();
         }
     }
 }

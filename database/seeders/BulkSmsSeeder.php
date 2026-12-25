@@ -7,7 +7,6 @@ use App\Models\CampaignLog;
 use App\Models\Subscriber;
 use App\Models\Tag;
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class BulkSmsSeeder extends Seeder

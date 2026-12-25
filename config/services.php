@@ -44,6 +44,6 @@ return [
 
     'mtn_bulksms' => [
         'session_cookie' => env('MTN_BULKSMS_COOKIE'),
-    ]
+    ],
 
 ];

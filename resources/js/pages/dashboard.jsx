@@ -1,5 +1,5 @@
 import { Head, Link } from '@inertiajs/react';
-import { BarChart3, Users, Send, AlertCircle, PlusCircle, Upload, Tag, Zap, CreditCard, AlertTriangle } from 'lucide-react';
+import { BarChart3, Users, Send, AlertCircle, PlusCircle, Upload, Tag } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -12,59 +12,12 @@ import {
 import { index as subscriberIndex } from '@/routes/subscribers/index';
 import { index as tagIndex } from '@/routes/tags/index';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip } from 'recharts';
-import dayjs from 'dayjs';
 import BillingStat from '../components/billing/billing-stats.jsx';
-import billing from '../routes/billing/index.ts';
+import { index as billingIndex } from '../routes/billing/index.ts';
 import BillingAlert from '../components/billing/billing-alert.jsx';
-import { AlertBanners } from '../components/billing/subscription-alert.jsx';
-import { SubscriptionStat } from '../components/billing/subscription-stat.jsx';
 
-export default function Dashboard({ stats, recentCampaigns, messageTrends, smsBalance, currentSubscription }) {
+export default function Dashboard({ stats, recentCampaigns, messageTrends, creditBalance }) {
     const breadcrumbs = [{ title: 'Dashboard', href: campaignIndex().url }];
-
-    // Build standard subscription structure
-    const normalizedSubscription = currentSubscription
-        ? {
-              ...currentSubscription,
-              is_active: currentSubscription.expired_at
-                  ? dayjs().isBefore(dayjs(currentSubscription.expired_at))
-                  : true,
-              days_remaining: currentSubscription.expired_at
-                  ? Math.max(
-                      0,
-                      dayjs(currentSubscription.expired_at).diff(dayjs(), 'day'),
-                      )
-                  :'forever',
-          }
-        : null;
-
-    // console.log(normalizedSubscription);
-
-
-    const isActive = normalizedSubscription?.is_active;
-
-    // Flag to enable demo charts when real data doesn't exist
-    const showDemoChart = false;
-
-// Demo chart data
-    const demoChartData = Array.from({ length: 30 }).map((_, i) => {
-        const date = dayjs().subtract(29 - i, "day").format("MMM DD");
-
-        return {
-            date,
-            sent: Math.floor(Math.random() * 150) + 20,
-            failed: Math.floor(Math.random() * 20),
-        };
-    });
-
-// Determine which dataset to show
-    const chartData =
-        messageTrends?.length && !showDemoChart
-            ? messageTrends
-            : showDemoChart
-                ? demoChartData
-                : [];
-
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
@@ -110,15 +63,25 @@ export default function Dashboard({ stats, recentCampaigns, messageTrends, smsBa
                     </div>
                 </div>
 
-                <AlertBanners
-                    normalizedSubscription={normalizedSubscription}
-                    smsBalance={smsBalance}
-                />
+                {Number(creditBalance) <= 0 && (
+                    <BillingAlert
+                        variant="attention"
+                        title="No SMS credits"
+                        message="You need credits to send SMS. Buy credits to start sending messages."
+                        actionText="Buy Credits"
+                        actionUrl={billingIndex().url}
+                    />
+                )}
 
-                <SubscriptionStat
-                    normalizedSubscription={normalizedSubscription}
-                    smsBalance={smsBalance}
-                />
+                {Number(creditBalance) > 0 && Number(creditBalance) < 100 && (
+                    <BillingAlert
+                        variant="warning"
+                        title="Low credit balance"
+                        message={`You have ${Number(creditBalance).toLocaleString()} credits left. Top up to avoid interruptions.`}
+                        actionText="Top Up"
+                        actionUrl={billingIndex().url}
+                    />
+                )}
 
                 {/* Stats Section */}
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
@@ -189,9 +152,9 @@ export default function Dashboard({ stats, recentCampaigns, messageTrends, smsBa
                         <CardTitle>Message Trends (Last 30 Days)</CardTitle>
                     </CardHeader>
                     <CardContent className="h-64">
-                        {chartData.length ? (
+                        {messageTrends?.length ? (
                             <ResponsiveContainer width="100%" height="100%">
-                                <LineChart data={chartData}>
+                                <LineChart data={messageTrends}>
                                     <XAxis dataKey="date" />
                                     <YAxis />
                                     <Tooltip />

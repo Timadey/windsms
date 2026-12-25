@@ -24,7 +24,7 @@ class SubscriberController extends Controller
             ->when($request->search, function ($query, $search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('phone_number', 'like', "%{$search}%")
-                      ->orWhere('name', 'like', "%{$search}%");
+                        ->orWhere('name', 'like', "%{$search}%");
                 });
             })
             ->when($request->tag_id, function ($query, $tagId) {
@@ -68,6 +68,7 @@ class SubscriberController extends Controller
 
         try {
             $this->subscriberService->updateSubscriber($subscriber, $request->validated());
+
             return redirect()->back()->with('success', 'Subscriber updated successfully.');
         } catch (\Exception $e) {
             return back()->with('error', $e->getMessage());
@@ -102,10 +103,10 @@ class SubscriberController extends Controller
             if ($result['skipped'] > 0) {
                 $message .= " {$result['skipped']} rows skipped (empty phone numbers).";
             }
-            if (!empty($result['errors']) && count($result['errors']) <= 10) {
-                $message .= " Errors: " . implode(', ', $result['errors']);
-            } elseif (!empty($result['errors'])) {
-                $message .= " " . count($result['errors']) . " errors occurred.";
+            if (! empty($result['errors']) && count($result['errors']) <= 10) {
+                $message .= ' Errors: '.implode(', ', $result['errors']);
+            } elseif (! empty($result['errors'])) {
+                $message .= ' '.count($result['errors']).' errors occurred.';
             }
 
             return redirect()->back()->with('success', $message);

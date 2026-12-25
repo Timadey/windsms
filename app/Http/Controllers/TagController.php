@@ -31,6 +31,7 @@ class TagController extends Controller
     {
         try {
             $this->tagService->createTag($request->validated(), $request->user());
+
             return redirect()->back()->with('success', 'Tag created successfully.');
         } catch (\Exception $e) {
             return back()->with('error', $e->getMessage());

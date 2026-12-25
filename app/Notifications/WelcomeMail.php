@@ -22,7 +22,7 @@ class WelcomeMail extends Notification implements ShouldQueue
     {
         return (new MailMessage)
             ->subject('Welcome to WindSMS 🎉')
-            ->greeting('Hi ' . $this->user->name . ',')
+            ->greeting('Hi '.$this->user->name.',')
             ->line('Welcome to **WindSMS**, your all-in-one bulk SMS and messaging platform.')
             ->line('We’re excited to have you onboard!')
             ->line('As a welcome gift from us, you just got 🎁 **10 FREE SMS Unit** to enjoy our service before even committing to our plans. You can now start sending SMS campaigns, manage delivery, and reach your audience faster.')

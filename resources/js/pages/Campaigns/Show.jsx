@@ -446,6 +446,15 @@ export default function Show({ campaign }) {
                                                         Message Sent
                                                     </TableHead>
                                                     <TableHead className="font-semibold">
+                                                        Credits Charged
+                                                    </TableHead>
+                                                    <TableHead className="font-semibold">
+                                                        Balance Before
+                                                    </TableHead>
+                                                    <TableHead className="font-semibold">
+                                                        Balance After
+                                                    </TableHead>
+                                                    <TableHead className="font-semibold">
                                                         Sent At
                                                     </TableHead>
                                                 </TableRow>
@@ -513,6 +522,31 @@ export default function Show({ campaign }) {
                                                                         }
                                                                     </p>
                                                                 </div>
+                                                            </TableCell>
+                                                            <TableCell className="text-sm">
+                                                                {Number(
+                                                                    log.credits_charged,
+                                                                ) > 0
+                                                                    ? `${Number(
+                                                                          log.credits_charged,
+                                                                      ).toLocaleString()}`
+                                                                    : '—'}
+                                                            </TableCell>
+                                                            <TableCell className="text-sm text-gray-600">
+                                                                {log.credit_balance_before !=
+                                                                null
+                                                                    ? `${Number(
+                                                                          log.credit_balance_before,
+                                                                      ).toLocaleString()}`
+                                                                    : '—'}
+                                                            </TableCell>
+                                                            <TableCell className="text-sm text-gray-600">
+                                                                {log.credit_balance_after !=
+                                                                null
+                                                                    ? `${Number(
+                                                                          log.credit_balance_after,
+                                                                      ).toLocaleString()}`
+                                                                    : '—'}
                                                             </TableCell>
                                                             <TableCell className="text-sm text-gray-600">
                                                                 {log.sent_at

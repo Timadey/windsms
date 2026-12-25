@@ -9,7 +9,6 @@ use App\Models\SenderId;
 use App\Models\Tag;
 use App\Services\Ai\AiServiceManager;
 use App\Services\CampaignService;
-use App\Shared\Enums\FeaturesEnum;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -85,17 +84,9 @@ class CampaignController extends Controller
     {
         $user = $request->user();
 
-        if ($user->cantConsume(FeaturesEnum::mixer->value, 1)) {
-            return response()->json(['error' => 'You do not have enough credits to use this feature.']);
-        }
-
         $spintax = $aiService->generateSpintax($request->validated()['message']);
 
-        if (!empty($spintax)) {
-            $user->consume(FeaturesEnum::mixer->value, 1);
-        }
-
-        logger()->debug("Debug spintax: sending response now");
+        logger()->debug('Debug spintax: sending response now');
 
         return response()->json([
             'spintax' => $spintax,
@@ -110,6 +101,7 @@ class CampaignController extends Controller
 
         try {
             $this->campaignService->restartCampaign($campaign);
+
             return redirect()->back()->with('success', 'Campaign restarted successfully.');
         } catch (\Exception $e) {
             return redirect()->back()->with('error', $e->getMessage());

@@ -1,6 +1,5 @@
 <?php
 
-
 return [
     'default' => env('AI_PROVIDER', 'cohere'),
 
@@ -11,6 +10,6 @@ return [
         ],
         'gemini' => [
             'api_key' => env('GEMINI_API_KEY'),
-        ]
-    ]
+        ],
+    ],
 ];

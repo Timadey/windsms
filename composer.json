@@ -16,8 +16,8 @@
         "laravel/tinker": "^2.10.1",
         "laravel/wayfinder": "^0.1.9",
         "league/csv": "^9.27",
-        "lucasdotvin/laravel-soulbscription": "^4.3",
-        "openai-php/laravel": "^0.17.1"
+        "openai-php/laravel": "^0.17.1",
+        "timadey/laravel-lazy-settings": "^0.1.0"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",

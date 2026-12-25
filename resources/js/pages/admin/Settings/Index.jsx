@@ -25,7 +25,7 @@ export default function SettingsIndex({ settings }) {
             },
             {
                 key: 'smslive247_api_key',
-                value: settings.smslive247_api_key || '',
+                value: '',
                 group: 'sms',
                 label: 'SMSLive247 API Key',
                 type: 'password',
@@ -92,7 +92,8 @@ export default function SettingsIndex({ settings }) {
                                                 value={setting.value}
                                                 onChange={(e) => updateSetting(index, e.target.value)}
                                                 className="w-full md:w-1/2"
-                                                placeholder={setting.label}
+                                                placeholder={setting.type === 'password' ? 'Leave blank to keep current value' : setting.label}
+                                                autoComplete="off"
                                             />
                                         )}
 

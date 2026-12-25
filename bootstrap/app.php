@@ -22,10 +22,13 @@ return Application::configure(basePath: dirname(__DIR__))
             HandleAppearance::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
+            \App\Http\Middleware\ThrottleForgotPassword::class,
         ]);
 
         $middleware->alias([
             'admin' => \App\Http\Middleware\AdminMiddleware::class,
+            'admin.two-factor' => \App\Http\Middleware\RequireAdminTwoFactor::class,
+            'throttle.forgot-password' => \App\Http\Middleware\ThrottleForgotPassword::class,
             'paystack.webhook' => \App\Http\Middleware\VerifyPaystackWebhook::class,
         ]);
     })

@@ -64,6 +64,7 @@ class SenderIdController extends Controller
 
         try {
             $this->senderIdService->deleteSenderId($senderId);
+
             return redirect()->route('sender-ids.index')
                 ->with('success', 'Sender ID deleted successfully.');
         } catch (\Exception $e) {

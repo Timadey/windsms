@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateSubscriberRequest extends FormRequest
 {
@@ -17,7 +18,9 @@ class UpdateSubscriberRequest extends FormRequest
             'phone_number' => 'required|string',
             'name' => 'nullable|string|max:255',
             'tag_ids' => 'nullable|array',
-            'tag_ids.*' => 'exists:tags,id',
+            'tag_ids.*' => [Rule::exists('tags')->where(function ($query) {
+                $query->where('user_id', $this->user()->id);
+            })],
         ];
     }
 }

@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Subscriber extends Model
 {
     use HasFactory;
+
     protected $fillable = [
         'user_id',
         'phone_number',

@@ -3,11 +3,8 @@
 namespace App\Console\Commands;
 
 use App\Jobs\RetryPendingSmsJob;
-use App\Jobs\SendCampaignSms;
-use App\Models\Campaign;
 use App\Models\CampaignLog;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\Log;
 
 class ReprocessPendingSms extends Command
 {
@@ -27,7 +24,6 @@ class ReprocessPendingSms extends Command
 
     public int $maxRetries = 5; // Maximum retry attempts per message
 
-
     /**
      * Execute the console command.
      */
@@ -41,12 +37,14 @@ class ReprocessPendingSms extends Command
             ->where('retry_count', '<', $this->maxRetries)
             ->exists();
 
-        if (!$pendingLogs) {
+        if (! $pendingLogs) {
             $this->info('No pending SMS messages to retry');
+
             return 0;
         }
         RetryPendingSmsJob::dispatch();
         $this->info('Dispatched pending SMS messages for retry');
+
         return 0;
     }
 }

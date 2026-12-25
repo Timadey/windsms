@@ -17,7 +17,7 @@ return new class extends Migration
             $table->string('name');
             $table->string('color')->default('#3b82f6');
             $table->timestamps();
-            
+
             $table->unique(['user_id', 'name']);
         });
     }

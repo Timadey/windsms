@@ -3,30 +3,27 @@
 namespace App\Services\Sms;
 
 use App\Interfaces\SmsProviderInterface;
-use App\Services\SettingsService;
+use App\Models\AppSettings;
+use App\Models\AppSettingsEnum;
+use App\Services\Sms\Dto\SmsDeliveryResult;
 use App\Services\Sms\Providers\MtnSmsProvider;
 use App\Services\Sms\Providers\SmsLive247Provider;
-use Exception;
 
 class SmsService
 {
-    public function __construct(
-        private SettingsService $settingsService
-    ) {}
-
     /**
      * Resolve the active SMS provider
      */
     public function resolveProvider(): SmsProviderInterface
     {
-        $provider = $this->settingsService->get('sms_provider', 'mtn');
+        $provider = AppSettings::get(AppSettingsEnum::SMS_PROVIDER);
 
         return match ($provider) {
             'smslive247' => new SmsLive247Provider(
-                $this->settingsService->get('smslive247_api_key', '')
+                AppSettings::get(AppSettingsEnum::SMSLIVE247_API_KEY)
             ),
-            'mtn' => new MtnSmsProvider(),
-            default => new MtnSmsProvider(),
+            'mtn' => new MtnSmsProvider,
+            default => new MtnSmsProvider,
         };
     }
 
@@ -37,7 +34,7 @@ class SmsService
         string|array $msisdns,
         string $message,
         string $senderId
-    ): array {
+    ): SmsDeliveryResult {
         return $this->resolveProvider()->send($msisdns, $message, $senderId);
     }
 

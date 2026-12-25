@@ -79,6 +79,11 @@ const adminNavItems = [
         icon: Settings,
     },
     {
+        title: 'Credit Bands',
+        href: '/admin/credit-bands',
+        icon: Coins,
+    },
+    {
         title: 'Sender ID Approvals',
         href: admin.senderIds.index().url,
         icon: ShieldCheck,

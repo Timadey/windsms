@@ -4,26 +4,33 @@ namespace App\Jobs;
 
 use App\Models\Campaign;
 use App\Models\CampaignLog;
+use App\Models\User;
+use App\Services\CreditChargeService;
 use App\Services\Sms\SmsService;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class RetryPendingSmsJob implements ShouldQueue
 {
     use Queueable;
 
     public int $tries = 2;
+
     public int $timeout = 300;
+
     public int $maxRetries = 5; // Maximum retry attempts per message
 
     /**
      * Execute the job - Retry all pending SMS messages
      */
-    public function handle(SmsService $smsService): void
+    public function handle(SmsService $smsService, CreditChargeService $chargeService): void
     {
         Log::info('Starting retry job for pending SMS messages');
+
+        // Read pricing settings once instead of once per pending message.
+        $chargeService->withPrices();
 
         // Get all pending logs that are due for retry
         $pendingLogs = CampaignLog::where('status', 'pending')
@@ -38,6 +45,7 @@ class RetryPendingSmsJob implements ShouldQueue
 
         if ($pendingLogs->isEmpty()) {
             Log::info('No pending SMS messages to retry');
+
             return;
         }
 
@@ -48,7 +56,14 @@ class RetryPendingSmsJob implements ShouldQueue
         foreach ($pendingLogs as $log) {
             try {
                 // Skip if campaign is not active
-                if (!in_array($log->campaign->status, ['processing', 'scheduled'])) {
+                if (! in_array($log->campaign->status, ['processing', 'scheduled'])) {
+                    continue;
+                }
+
+                // Validate the wallet against the estimated cost before retrying
+                if (! $chargeService->canSend($log->campaign->user, $log->message_parts)) {
+                    Log::info('Skipping retry - insufficient credits', ['log_id' => $log->id]);
+
                     continue;
                 }
 
@@ -59,14 +74,29 @@ class RetryPendingSmsJob implements ShouldQueue
                     senderId: $log->campaign->sender_id ?? config('services.mtn_bulksms.default_sender_id', 'Windnotes')
                 );
 
-                if ($result && isset($result['success']) && $result['success']) {
-                    // Success! Update to sent
-                    DB::transaction(function () use ($log, $result) {
+                if ($result && $result->success) {
+                    $charge = $chargeService->computeCharge($result->creditsCharged, $log->message_parts);
+
+                    // Lock the user row so the recorded before/after balances
+                    // are consistent with the debit, all in one transaction.
+                    DB::transaction(function () use ($log, $charge) {
+                        $user = User::query()->lockForUpdate()->find($log->campaign->user_id);
+                        $balanceBefore = (float) $user->credit_balance;
+                        $balanceAfter = round($balanceBefore - $charge['credits_charged'], 2);
+
                         $log->update([
+                            'user_id' => $log->campaign->user_id,
                             'status' => 'sent',
                             'sent_at' => now(),
                             'error_message' => null,
+                            'provider_charge' => $charge['provider_charge'],
+                            'credits_charged' => $charge['credits_charged'],
+                            'credit_balance_before' => $balanceBefore,
+                            'credit_balance_after' => $balanceAfter,
                         ]);
+                        $log->campaign->increment('total_credits', $charge['credits_charged']);
+
+                        $user->decrement('credit_balance', $charge['credits_charged']);
                     });
 
                     // Update campaign sent count
@@ -76,7 +106,7 @@ class RetryPendingSmsJob implements ShouldQueue
                     $successCount++;
                     Log::info("Retry successful for {$log->phone_number}");
                 } else {
-                    throw new \Exception($result['error'] ?? 'SMS sending failed');
+                    throw new \Exception($result->error ?? 'SMS sending failed');
                 }
 
                 usleep(150000); // 150ms delay between retries
@@ -92,7 +122,7 @@ class RetryPendingSmsJob implements ShouldQueue
                         $log->update([
                             'status' => 'failed',
                             'retry_count' => $newRetryCount,
-                            'error_message' => "Max retries reached: " . $e->getMessage(),
+                            'error_message' => 'Max retries reached: '.$e->getMessage(),
                             'next_retry_at' => null,
                         ]);
                     });
@@ -111,7 +141,7 @@ class RetryPendingSmsJob implements ShouldQueue
                         $log->update([
                             'retry_count' => $newRetryCount,
                             'next_retry_at' => now()->addMinutes($retryDelay),
-                            'error_message' => "Retry #{$newRetryCount}: " . $e->getMessage(),
+                            'error_message' => "Retry #{$newRetryCount}: ".$e->getMessage(),
                         ]);
                     });
 
@@ -121,7 +151,7 @@ class RetryPendingSmsJob implements ShouldQueue
             }
         }
 
-        Log::info("Retry job completed", [
+        Log::info('Retry job completed', [
             'success' => $successCount,
             'still_pending' => $stillPendingCount,
             'permanent_fail' => $permanentFailCount,
@@ -176,14 +206,16 @@ class RetryPendingSmsJob implements ShouldQueue
         // Check if we've passed the end date
         if ($campaign->recurrence_end_date && now()->isAfter($campaign->recurrence_end_date)) {
             Log::info("Campaign {$campaign->id} has reached its end date. Not scheduling next occurrence.");
+
             return;
         }
 
         // Calculate next run time
         $nextRunAt = $this->calculateNextRun();
 
-        if (!$nextRunAt) {
+        if (! $nextRunAt) {
             Log::error("Failed to calculate next run time for campaign {$campaign->id}");
+
             return;
         }
 
@@ -191,7 +223,7 @@ class RetryPendingSmsJob implements ShouldQueue
         $newCampaign = Campaign::create([
             'user_id' => $campaign->user_id,
             'name' => $campaign->name,
-            'message' =>$campaign->message,
+            'message' => $campaign->message,
             'spintax_message' => $campaign->spintax_message,
             'tag_ids' => $campaign->tag_ids,
             'phone_numbers' => $campaign->phone_numbers,
