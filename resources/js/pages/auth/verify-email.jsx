@@ -1,13 +1,11 @@
 import Kito from '@/components/kito';
+import CodeInput from '@/components/phone/code-input';
 import Field from '@/components/phone/field';
 import { Button } from '@/components/ui/button';
-import { InputOTP, InputOTPSlot } from '@/components/ui/input-otp';
 import { Spinner } from '@/components/ui/spinner';
-import { cn } from '@/lib/utils';
 import { logout } from '@/routes';
 import { address, code as codeRoute, send } from '@/routes/verification';
 import { Head, router, useForm } from '@inertiajs/react';
-import { REGEXP_ONLY_DIGITS } from 'input-otp';
 import { ChevronLeft, Mail } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
@@ -115,32 +113,7 @@ export default function VerifyEmail({ email, resendIn }) {
                             <strong className="wrap-break-word text-foreground">{email}</strong>. Enter it below to
                             confirm it's you.
                         </p>
-                        <InputOTP
-                            aria-label="6-digit code"
-                            maxLength={6}
-                            pattern={REGEXP_ONLY_DIGITS}
-                            autoComplete="one-time-code"
-                            autoFocus
-                            value={form.data.code}
-                            onChange={(value) => form.setData('code', value)}
-                            containerClassName="mt-1.5 gap-2"
-                        >
-                            {[0, 1, 2, 3, 4, 5].map((index) => (
-                                <InputOTPSlot
-                                    key={index}
-                                    index={index}
-                                    className={cn(
-                                        'h-[54px] w-11 rounded-[10px] border-[1.5px] bg-card text-[22px] font-bold shadow-none first:rounded-l-[10px] first:border-l-[1.5px] last:rounded-r-[10px]',
-                                        form.errors.code && 'border-destructive',
-                                    )}
-                                />
-                            ))}
-                        </InputOTP>
-                        {form.errors.code && (
-                            <p role="alert" className="text-[13px] font-semibold text-danger">
-                                {form.errors.code}
-                            </p>
-                        )}
+                        <CodeInput value={form.data.code} onChange={(value) => form.setData('code', value)} error={form.errors.code} />
                         <Resend key={`${email}-${resendIn}`} resendIn={resendIn} />
                     </>
                 )}

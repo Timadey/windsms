@@ -1,127 +1,63 @@
-import InputError from '@/components/input-error';
+import CodeInput from '@/components/phone/code-input';
+import Field from '@/components/phone/field';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import {
-    InputOTP,
-    InputOTPGroup,
-    InputOTPSlot,
-} from '@/components/ui/input-otp';
-import { OTP_MAX_LENGTH } from '@/hooks/use-two-factor-auth';
+import { Spinner } from '@/components/ui/spinner';
 import AuthLayout from '@/layouts/auth-layout';
+import { login } from '@/routes';
 import { store } from '@/routes/two-factor/login';
-import { Form, Head } from '@inertiajs/react';
-import { REGEXP_ONLY_DIGITS } from 'input-otp';
-import { useMemo, useState } from 'react';
+import { useForm } from '@inertiajs/react';
+import { useState } from 'react';
 
 export default function TwoFactorChallenge() {
-    const [showRecoveryInput, setShowRecoveryInput] = useState(false);
-    const [code, setCode] = useState('');
+    const [recovering, setRecovering] = useState(false);
+    const form = useForm({ code: '', recovery_code: '' });
+    const ready = recovering ? form.data.recovery_code.trim() : form.data.code.length === 6;
 
-    const authConfigContent = useMemo(() => {
-        if (showRecoveryInput) {
-            return {
-                title: 'Recovery Code',
-                description:
-                    'Please confirm access to your account by entering one of your emergency recovery codes.',
-                toggleText: 'login using an authentication code',
-            };
-        }
-
-        return {
-            title: 'Authentication Code',
-            description:
-                'Enter the authentication code provided by your authenticator application.',
-            toggleText: 'login using a recovery code',
-        };
-    }, [showRecoveryInput]);
-
-    const toggleRecoveryMode = (clearErrors) => {
-        setShowRecoveryInput(!showRecoveryInput);
-        clearErrors();
-        setCode('');
+    const submit = (e) => {
+        e.preventDefault();
+        form.transform((data) => (recovering ? { recovery_code: data.recovery_code.trim() } : { code: data.code }));
+        form.post(store().url, { onError: () => form.reset() });
+    };
+    const swap = () => {
+        form.reset();
+        form.clearErrors();
+        setRecovering(!recovering);
     };
 
     return (
         <AuthLayout
-            title={authConfigContent.title}
-            description={authConfigContent.description}
+            title="Two-step sign-in"
+            heading={recovering ? 'Use a recovery code' : 'Enter your code'}
+            lead={
+                recovering
+                    ? 'One of the codes you saved when you turned on two-step sign-in. Each works once.'
+                    : 'Open your authenticator app and type the 6 digits it shows for windsms.'
+            }
+            pose="waiting"
+            link={{ href: login(), label: 'Start again' }}
         >
-            <Head title="Two-Factor Authentication" />
-
-            <div className="space-y-6">
-                <Form
-                    {...store.form()}
-                    className="space-y-4"
-                    resetOnError
-                    resetOnSuccess={!showRecoveryInput}
-                >
-                    {({ errors, processing, clearErrors }) => (
-                        <>
-                            {showRecoveryInput ? (
-                                <>
-                                    <Input
-                                        name="recovery_code"
-                                        type="text"
-                                        placeholder="Enter recovery code"
-                                        autoFocus={showRecoveryInput}
-                                        required
-                                    />
-                                    <InputError
-                                        message={errors.recovery_code}
-                                    />
-                                </>
-                            ) : (
-                                <div className="flex flex-col items-center justify-center space-y-3 text-center">
-                                    <div className="flex w-full items-center justify-center">
-                                        <InputOTP
-                                            name="code"
-                                            maxLength={OTP_MAX_LENGTH}
-                                            value={code}
-                                            onChange={(value) => setCode(value)}
-                                            disabled={processing}
-                                            pattern={REGEXP_ONLY_DIGITS}
-                                        >
-                                            <InputOTPGroup>
-                                                {Array.from(
-                                                    { length: OTP_MAX_LENGTH },
-                                                    (_, index) => (
-                                                        <InputOTPSlot
-                                                            key={index}
-                                                            index={index}
-                                                        />
-                                                    ),
-                                                )}
-                                            </InputOTPGroup>
-                                        </InputOTP>
-                                    </div>
-                                    <InputError message={errors.code} />
-                                </div>
-                            )}
-
-                            <Button
-                                type="submit"
-                                className="w-full"
-                                disabled={processing}
-                            >
-                                Continue
-                            </Button>
-
-                            <div className="text-center text-sm text-muted-foreground">
-                                <span>or you can </span>
-                                <button
-                                    type="button"
-                                    className="cursor-pointer text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"
-                                    onClick={() =>
-                                        toggleRecoveryMode(clearErrors)
-                                    }
-                                >
-                                    {authConfigContent.toggleText}
-                                </button>
-                            </div>
-                        </>
-                    )}
-                </Form>
-            </div>
+            <form onSubmit={submit} className="flex flex-col gap-3.5">
+                {recovering ? (
+                    <Field
+                        label="Recovery code"
+                        autoFocus
+                        autoComplete="off"
+                        autoCapitalize="off"
+                        value={form.data.recovery_code}
+                        onChange={(e) => form.setData('recovery_code', e.target.value)}
+                        error={form.errors.recovery_code}
+                    />
+                ) : (
+                    <CodeInput value={form.data.code} onChange={(code) => form.setData('code', code)} error={form.errors.code} />
+                )}
+                <Button type="submit" size="xl" disabled={!ready || form.processing} className="mt-1.5">
+                    {form.processing && <Spinner />}
+                    Log in
+                </Button>
+                <button type="button" onClick={swap} className="min-h-11 text-sm font-bold text-primary">
+                    {recovering ? 'Use my authenticator app' : "Can't use your app? Use a recovery code"}
+                </button>
+            </form>
         </AuthLayout>
     );
 }
