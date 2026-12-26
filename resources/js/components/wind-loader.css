@@ -62,7 +62,7 @@
   transition: opacity .18s ease, transform .18s ease;
 }
 /* Hidden but still in the page, so it must not keep the phone busy. */
-.wl-nav:not(.is-on) .wl * { animation-play-state: paused; }
+.wl-nav:not(.is-on) .wl, .wl-nav:not(.is-on) .wl * { animation-play-state: paused; }
 .wl-nav.is-on { opacity: 1; transform: translate(-50%, 0); }
 .dark .wl-nav { background: #13294B; color: #FFFFFF; border-color: #22406B; box-shadow: 0 6px 20px rgba(0, 0, 0, .35); }
 @media (prefers-reduced-motion: reduce) { .wl-nav { transition: opacity .18s ease; transform: translate(-50%, 0); } }
