@@ -7,7 +7,7 @@ use App\Models\AppSettingsEnum;
 use App\Models\Campaign;
 use App\Models\Transaction;
 use App\Models\User;
-use App\Notifications\LowBalance;
+use App\Notifications\LowWalletBalance;
 use App\Services\Wallet\PaystackFee;
 use App\Services\Wallet\WalletService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -148,7 +148,7 @@ class TopUpTest extends TestCase
         $wallet->hold($this->user->id, 100_000, 'Crosses');
         $wallet->hold($this->user->id, 10_000, 'Already below');
 
-        Notification::assertSentToTimes($this->user, LowBalance::class, 1);
+        Notification::assertSentToTimes($this->user, LowWalletBalance::class, 1);
 
         $this->put(route('billing.reminder'), ['low_balance_kobo' => null])->assertSessionHasNoErrors();
         $this->assertNull($this->user->fresh()->low_balance_kobo);

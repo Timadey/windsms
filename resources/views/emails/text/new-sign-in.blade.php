@@ -5,7 +5,6 @@ Hi {!! $firstName !!}, your windsms account was just signed in to from a device 
 
 When: {!! $signedInAt !!}
 Device: {!! $device !!}
-Near: {!! $location !!}
 
 If this was you, there's nothing to do. If not, reset your password now.
 

@@ -97,3 +97,9 @@ To change copy, edit `spec.py` and run `python3 build.py <out> && python3 page.p
 - **topup-received**: a Notification, not a Mailable. Sent once, when the wallet is credited: by the webhook, or by our own check with Paystack when the customer gets back first. Never on the word of the redirect alone.
 - **campaign-paused-balance**: the full cost is set aside before sending, so a campaign never runs out halfway. The email says nothing has gone out yet, and the button to use is Send now. Uses $totalCount, $amountNeeded and $balance; $sentCount and $remainingCount are gone.
 - **campaign-report** and **refund-added**: sent by `campaigns:send-emails`, every ten minutes. Repeating campaigns get no report, only refunds. If nothing was sent there is no report either.
+- **low-balance**: uses the reminder on the Wallet page. It is off until someone turns it on and picks an amount, so there is no fixed ₦1,000.
+- **topup-not-completed**: Paystack is asked first, so a payment we missed is credited instead. One email however many tries, and none after a later payment.
+- **import-finished**: not sent. A list is now read, checked and saved while the person watches, so nothing finishes later.
+- **email-changed**: only when the old address had been confirmed.
+- **two-factor-changed**: "on" is sent when setup is confirmed, not when it is started.
+- **new-sign-in**: browsers are recognised by a cookie, so a private window counts as new. No location: finding it means sending customers' IP addresses to another company.
