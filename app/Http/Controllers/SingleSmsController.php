@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\DeliveryStatus;
 use App\Exceptions\InsufficientBalanceException;
 use App\Http\Requests\StoreSingleSmsRequest;
 use App\Models\CampaignLog;
 use App\Models\SenderId;
 use App\Services\SingleSmsService;
 use App\Services\Wallet\PricingService;
+use App\Services\Wallet\SmsBillingService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -19,22 +21,40 @@ class SingleSmsController extends Controller
 
     public function index(Request $request)
     {
-        $logs = CampaignLog::with(['subscriber', 'campaign'])
-            ->where('user_id', $request->user()->id)
-            ->latest()
-            ->paginate(20);
-
         return Inertia::render('SingleSms/Index', [
-            'logs' => $logs,
+            'messages' => CampaignLog::where('user_id', $request->user()->id)
+                ->whereNull('campaign_id') // Campaigns have their own reports.
+                ->with('subscriber:id,name')
+                ->latest('id')
+                ->paginate(20)
+                ->through(fn (CampaignLog $log) => [
+                    'id' => $log->id,
+                    'name' => $log->subscriber?->name,
+                    'phone' => formatPhoneNumber($log->phone_number),
+                    'text' => $log->message_sent,
+                    'state' => match (true) {
+                        $log->delivery_status === DeliveryStatus::Delivered => 'delivered',
+                        $log->delivery_status === DeliveryStatus::Checking => 'checking',
+                        $log->failureReason() !== null => 'failed',
+                        $log->delivery_status === DeliveryStatus::Unconfirmed => 'unconfirmed',
+                        default => 'sending',
+                    },
+                    'reason' => $log->failureReason(),
+                    'price_kobo' => $log->price_kobo,
+                    'refunded' => $log->billing_status === SmsBillingService::REFUNDED,
+                    'at' => ($log->sent_at ?? $log->created_at)->toIso8601String(),
+                ]),
         ]);
     }
 
-    public function create(PricingService $pricing)
+    public function create(Request $request, PricingService $pricing)
     {
         return Inertia::render('SingleSms/Create', [
             'prices' => $pricing->all(),
-            'balanceKobo' => auth()->user()->wallet_balance_kobo,
-            'senderIds' => SenderId::where('user_id', auth()->id())->where('status', 'approved')->get(),
+            'balanceKobo' => $request->user()->wallet_balance_kobo,
+            'senderIds' => $request->user()->senderIds()->whereIn('status', ['approved', 'pending'])->latest('approved_at')
+                ->get(['sender_id', 'status', 'corporate_approved_at']),
+            'sharedSender' => SenderId::SHARED,
         ]);
     }
 
@@ -58,9 +78,7 @@ class SingleSmsController extends Controller
 
     public function searchSubscribers(Request $request)
     {
-        $search = $request->input('query');
-
-        $subscribers = $this->singleSmsService->searchSubscribers($search, $request->user());
+        $subscribers = $this->singleSmsService->searchSubscribers(trim((string) $request->query('query')), $request->user());
 
         return response()->json($subscribers);
     }

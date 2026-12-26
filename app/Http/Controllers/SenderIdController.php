@@ -18,7 +18,7 @@ class SenderIdController extends Controller
     {
         $senderIds = SenderId::where('user_id', $request->user()->id)
             ->latest()
-            ->paginate(10);
+            ->paginate(20, ['id', 'sender_id', 'status', 'corporate_approved_at', 'created_at']);
 
         return Inertia::render('senderIds/index', [
             'senderIds' => $senderIds,
@@ -52,7 +52,10 @@ class SenderIdController extends Controller
         }
 
         return Inertia::render('senderIds/show', [
-            'senderId' => $senderId,
+            'senderId' => $senderId->only([
+                'id', 'sender_id', 'purpose', 'status', 'rejection_reason',
+                'created_at', 'approved_at', 'rejected_at', 'corporate_approved_at',
+            ]),
         ]);
     }
 
@@ -66,7 +69,7 @@ class SenderIdController extends Controller
             $this->senderIdService->deleteSenderId($senderId);
 
             return redirect()->route('sender-ids.index')
-                ->with('success', 'Sender ID deleted successfully.');
+                ->with('success', 'Sender ID deleted.');
         } catch (\Exception $e) {
             return redirect()->back()
                 ->with('error', $e->getMessage());

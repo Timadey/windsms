@@ -1,181 +1,70 @@
-import StatusBadge from '@/components/status-badge';
-import { Head, Link, router } from '@inertiajs/react';
-import { Plus, Eye, Trash2, CheckCircle, XCircle, Clock } from 'lucide-react';
+import Kito from '@/components/kito';
+import Chip from '@/components/phone/chip';
+import Pager from '@/components/phone/pager';
 import { Button } from '@/components/ui/button';
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from '@/components/ui/table';
-import Pagination from '../../components/pagination.jsx';
-import AppLayout from '../../layouts/app-layout.jsx';
-import { destroy, index, create, show } from '../../routes/sender-ids';
+import PhoneLayout from '@/layouts/phone-layout';
+import { dashboard } from '@/routes';
+import { Link } from '@inertiajs/react';
+import { ChevronRight, Plus } from 'lucide-react';
+import { senderStates } from '../../lib/sender-states.js';
+import { formatDay } from '../../lib/when.js';
+import senderIdRoutes from '../../routes/sender-ids/index.ts';
 
-const statusIcons = {
-    approved: CheckCircle,
-    pending: Clock,
-    rejected: XCircle,
-};
-
-export default function Index({ senderIds }) {
-    const paginationLinks = senderIds?.links || [];
-
-    const handleDelete = (senderIdRecord) => {
-        if (senderIdRecord.status === 'approved') {
-            alert('Cannot delete approved sender IDs. Please contact support.');
-            return;
-        }
-
-        if (confirm(`Are you sure you want to delete sender ID "${senderIdRecord.sender_id}"?`)) {
-            router.delete(destroy(senderIdRecord.id).url);
-            // router.delete(`/sender-ids/${senderIdRecord.id}`);
-        }
-    };
-
-    const breadcrumbs = [
-        { title: 'Dashboard', href: '/dashboard' },
-    ];
+export default function SenderIds({ senderIds }) {
+    const empty = senderIds.data.length === 0;
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title="Sender IDs" />
-
-            <div className="py-4 sm:py-8">
-                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                    <div className="overflow-hidden rounded-2xl border bg-card">
-                        <div className="border-b p-4 sm:p-6">
-                            <div className="flex flex-wrap items-center justify-between gap-3">
-                                <div>
-                                    <h2 className="text-2xl font-semibold">Sender IDs</h2>
-                                    <p className="text-sm text-muted-foreground mt-1">
-                                        Manage your sender IDs for SMS campaigns
-                                    </p>
-                                </div>
-                                <Link href={create().url}>
-                                    <Button>
-                                        <Plus />
-                                        Apply for Sender ID
-                                    </Button>
-                                </Link>
-                            </div>
-                        </div>
-
-                        <div className="p-4 sm:p-6">
-                            {senderIds.data.length > 0 ? (
-                                <>
-                                    <Table className="stack-on-phone">
-                                        <TableHeader>
-                                            <TableRow>
-                                                <TableHead>Sender ID</TableHead>
-                                                <TableHead>Purpose</TableHead>
-                                                <TableHead>Status</TableHead>
-                                                <TableHead>Applied On</TableHead>
-                                                <TableHead>Actions</TableHead>
-                                            </TableRow>
-                                        </TableHeader>
-                                        <TableBody>
-                                            {senderIds.data.map((senderIdRecord) => {
-                                                const StatusIcon = statusIcons[senderIdRecord.status];
-                                                return (
-                                                    <TableRow
-                                                        key={senderIdRecord.id}
-                                                    >
-                                                        <TableCell className="font-mono font-medium">
-                                                            {
-                                                                senderIdRecord.sender_id
-                                                            }
-                                                        </TableCell>
-                                                        <TableCell className="max-w-md truncate">
-                                                            {
-                                                                senderIdRecord.purpose
-                                                            }
-                                                        </TableCell>
-                                                        <TableCell>
-                                                            <div className="flex items-center gap-2">
-                                                                <StatusIcon
-                                                                    className={`h-4 w-4 ${
-                                                                        senderIdRecord.status ===
-                                                                        'approved'
-                                                                            ? 'text-success'
-                                                                            : senderIdRecord.status ===
-                                                                                'pending'
-                                                                              ? 'text-warning'
-                                                                              : 'text-danger'
-                                                                    }`}
-                                                                />
-                                                                <StatusBadge status={senderIdRecord.status} />
-                                                            </div>
-                                                        </TableCell>
-                                                        <TableCell>
-                                                            {new Date(
-                                                                senderIdRecord.created_at,
-                                                            ).toLocaleDateString()}
-                                                        </TableCell>
-                                                        <TableCell>
-                                                            <div className="flex gap-2">
-                                                                <Link
-                                                                    href={
-                                                                        show(
-                                                                            senderIdRecord.id,
-                                                                        ).url
-                                                                    }
-                                                                >
-                                                                    <Button
-                                                                        variant="outline"
-                                                                        size="sm"
-                                                                    >
-                                                                        <Eye className="h-4 w-4" />
-                                                                    </Button>
-                                                                </Link>
-                                                                {senderIdRecord.status !==
-                                                                    'approved' && (
-                                                                    <Button
-                                                                        variant="outline"
-                                                                        size="sm"
-                                                                        onClick={() =>
-                                                                            handleDelete(
-                                                                                senderIdRecord,
-                                                                            )
-                                                                        }
-                                                                    >
-                                                                        <Trash2 className="h-4 w-4 text-danger" />
-                                                                    </Button>
-                                                                )}
-                                                            </div>
-                                                        </TableCell>
-                                                    </TableRow>
-                                                );
-                                            })}
-                                        </TableBody>
-                                    </Table>
-                                    <Pagination links={paginationLinks} />
-                                </>
-                            ) : (
-                                <div className="py-12 text-center">
-                                    <div className="mb-4 text-muted-foreground">
-                                        <Plus className="mx-auto h-12 w-12" />
-                                    </div>
-                                    <h3 className="mb-2 text-lg font-medium text-foreground">
-                                        No Sender IDs
-                                    </h3>
-                                    <p className="mb-4 text-muted-foreground">
-                                        You haven't applied for any sender IDs yet.
-                                    </p>
-                                    <Link href={create().url}>
-                                        <Button>
-                                            <Plus />
-                                            Apply for Your First Sender ID
-                                        </Button>
-                                    </Link>
-                                </div>
-                            )}
-                        </div>
-                    </div>
+        <PhoneLayout
+            title="Sender IDs"
+            back={dashboard().url}
+            footer={
+                !empty && (
+                    <Button asChild size="xl">
+                        <Link href={senderIdRoutes.create().url} prefetch>
+                            <Plus />
+                            Request a sender ID
+                        </Link>
+                    </Button>
+                )
+            }
+        >
+            {empty ? (
+                <div className="flex flex-1 flex-col items-center justify-center gap-3 py-8 text-center">
+                    <Kito pose="personal" className="w-28" />
+                    <h2 className="text-xl font-extrabold">Put your name on it</h2>
+                    <p className="max-w-[300px] text-sm text-muted-foreground">
+                        A sender ID is the name your customers see instead of a number, like BisiBakes. We get it
+                        approved in 24 to 72 hours.
+                    </p>
+                    <Button asChild size="xl">
+                        <Link href={senderIdRoutes.create().url} prefetch>Request a sender ID</Link>
+                    </Button>
                 </div>
-            </div>
-        </AppLayout>
+            ) : (
+                <>
+                    <p className="pb-2 text-sm text-muted-foreground">The names your customers see on your messages.</p>
+                    <ul>
+                        {senderIds.data.map((sender) => {
+                            const state = senderStates[sender.status];
+                            return (
+                                <li key={sender.id} className="border-b">
+                                    <Link href={senderIdRoutes.show(sender.id).url} prefetch className="flex min-h-[64px] items-center gap-2.5 py-2.5">
+                                        <span className="min-w-0 flex-1">
+                                            <span className="block truncate text-base font-bold">{sender.sender_id}</span>
+                                            <span className="block text-[13px] text-muted-foreground">
+                                                {sender.corporate_approved_at ? 'Promo and Corporate' : `Requested ${formatDay(sender.created_at)}`}
+                                            </span>
+                                        </span>
+                                        <Chip tone={state.tone}>{state.label}</Chip>
+                                        <ChevronRight className="size-[18px] text-muted-foreground" />
+                                    </Link>
+                                </li>
+                            );
+                        })}
+                    </ul>
+                    <Pager page={senderIds} />
+                </>
+            )}
+        </PhoneLayout>
     );
 }

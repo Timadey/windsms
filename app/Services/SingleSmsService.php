@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\SmsBatchStatus;
 use App\Enums\SmsRoute;
 use App\Jobs\SubmitSmsBatch;
+use App\Models\SenderId;
 use App\Models\SmsBatch;
 use App\Models\Subscriber;
 use App\Models\User;
@@ -46,7 +47,7 @@ class SingleSmsService
                 'user_id' => $user->id,
                 'route' => $route,
                 'provider' => $provider,
-                'sender_id' => $data['sender_id'] ?? 'Windnotes',
+                'sender_id' => $data['sender_id'] ?? SenderId::SHARED,
                 'message' => $message,
                 'message_parts' => $pages,
                 'recipient_count' => 1,
