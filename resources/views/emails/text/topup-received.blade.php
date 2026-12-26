@@ -5,7 +5,7 @@ Hi {!! $firstName !!}, your top-up is in. @if($approxMessages)That's about {!! $
 You're good to go.
 
 Goes into your wallet: {!! $amountCredited !!}
-Paystack fee: {!! $fee !!}
+Provider fee: {!! $fee !!}
 You paid: {!! $totalPaid !!}
 Paid with: {!! $paymentMethod !!}
 Date: {!! $paidAt !!}

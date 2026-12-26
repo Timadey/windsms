@@ -91,8 +91,8 @@ const messages = (count) => `${number(count)} ${Number(count) === 1 ? 'message' 
 /** The two lines of text for each kind of entry. */
 function describe({ type, campaign, messages: count, description, payment, at }) {
     if (type === 'top_up') {
-        const fee = payment?.fee_kobo ? `, ${formatNaira(payment.fee_kobo)} fee paid` : '';
-        return ['Top up', `Paystack${fee} · ${formatTime(at)}`];
+        const fee = payment?.fee_kobo ? `${formatNaira(payment.fee_kobo)} provider fee · ` : '';
+        return ['Top up', `${fee}${formatTime(at)}`];
     }
     if (campaign && type === 'refund') {
         return count

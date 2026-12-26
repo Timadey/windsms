@@ -24,7 +24,7 @@ class WalletTopUpReceipt extends BrandedEmail implements ShouldQueue
             'fee' => formatNaira($this->transaction->fee_kobo),
             'totalPaid' => formatNaira($this->transaction->totalKobo()),
             'approxMessages' => self::messages($this->transaction->amount_kobo),
-            'paymentMethod' => $this->transaction->paid_with ?? 'Paystack',
+            'paymentMethod' => $this->transaction->paid_with ?? 'Online payment',
             'paidAt' => self::when($credit->created_at),
             'reference' => $this->transaction->reference,
             'newBalance' => formatNaira($credit->balance_after_kobo),

@@ -95,7 +95,7 @@ class BillingController extends Controller
         } catch (\Exception $e) {
             logger()->error('Wallet top-up failed to start', ['error' => $e->getMessage(), 'user_id' => $request->user()->id]);
 
-            return back()->with('error', 'We could not open Paystack. Please try again.');
+            return back()->with('error', 'We could not open the payment page. Please try again.');
         }
     }
 

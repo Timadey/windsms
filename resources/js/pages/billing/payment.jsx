@@ -31,12 +31,12 @@ function Waiting({ payment }) {
                 <Kito pose="waiting" className="w-[150px]" />
                 <h1 className="text-[28px] font-extrabold">Finishing your payment</h1>
                 <p className="max-w-[300px] text-[15px] text-muted-foreground">
-                    Complete the {formatNaira(payment.total_kobo)} payment on Paystack's page.{' '}
-                    {whole(payment.amount_kobo)} lands in your wallet as soon as Paystack confirms it.
+                    Complete the {formatNaira(payment.total_kobo)} payment on the payment page.{' '}
+                    {whole(payment.amount_kobo)} lands in your wallet as soon as the payment is confirmed.
                 </p>
                 <p role="status" className="flex items-center gap-2 rounded-full bg-muted px-3.5 py-2.5 text-sm font-bold text-primary">
                     <span className="size-2 animate-pulse rounded-full bg-primary motion-reduce:animate-none" />
-                    Waiting for Paystack
+                    Waiting for your payment
                 </p>
             </div>
             <div className="flex w-full flex-col gap-2.5 pt-4">

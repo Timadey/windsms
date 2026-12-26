@@ -104,7 +104,7 @@ export default function TopUp({ balanceKobo, pricePerPage, fee, minimumKobo, max
 
             <Summary className="py-1">
                 <SummaryRow label="Goes into your wallet">{formatNaira(kobo)}</SummaryRow>
-                <SummaryRow label="Paystack fee">{formatNaira(feeKobo)}</SummaryRow>
+                <SummaryRow label="Provider fee">{formatNaira(feeKobo)}</SummaryRow>
                 <SummaryRow label="You pay" strong>{formatNaira(kobo + feeKobo)}</SummaryRow>
             </Summary>
         </PhoneLayout>
