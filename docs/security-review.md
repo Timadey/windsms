@@ -209,3 +209,40 @@ The dev site on the VPS (port 6990) runs in dev mode. Several current Vite advis
 - Whether serversideup's nginx adds any security headers, and how it handles real IPs behind Traefik (items 6, 10).
 - Whether the Symfony FileBag advisory is reachable through Laravel's upload handling (item 1). Updating removes the question.
 - `MtnSmsProvider` (session-cookie based) was only skimmed; it looks unused in production.
+
+---
+
+# Verification of branch `security-hardening` (d9d7753)
+
+Checked read-only on 26 Dec 2026 against the 19 findings above. Commits: 22c863c (packages), 01b4209 (Paystack key), 3a68451 (accounts, sessions, headers), 9147488 (sender IDs, limits). `composer audit` and `npm audit` on the new lock files: **0 advisories**. I couldn't run the test suite here, because the new lock needs PHP 8.4.1 and this machine has 8.3. The dev session reports 22 new tests passing on Postgres.
+
+| # | Finding | Status | Where |
+|---|---|---|---|
+| 1 | Outdated packages | **Fixed** | 22c863c: Laravel 12.78, Fortify 1.45, http-foundation 7.4.27, Guzzle 7.19.1; npm clean |
+| 2 | Spam / abuse controls | **Partly fixed, rest is Timothy's decision** | 9147488: throttles on campaign send (20/min), single SMS (30/min), sign-ups, AI mixer (100/day). First-campaign review, daily caps and link/bank-word flags are left for Timothy |
+| 3 | Sender IDs not unique | **Partly fixed** | 9147488 `SenderIdService::approveSenderId`, `SenderId::approvedElsewhere`: approval refused if another account holds the name (case and spaces ignored). No brand blocklist or proof-of-ownership yet |
+| 4 | Email change without password | **Fixed** | 3a68451 `ProfileUpdateRequest`: `current_password` required when the email changes |
+| 5 | Password change keeps other sessions | **Fixed** | 3a68451 `bootstrap/app.php` `authenticateSessions()`; also covers password reset |
+| 6 | Real visitor IP behind Coolify | **Not fixed, more urgent now** | `trustProxies` unchanged. The new per-IP limits (sign-up 20 per 10 min, reset 5/min) would apply to everyone at once if all visitors share Traefik's IP |
+| 7 | Paystack webhook logging | **Partly fixed, against Timothy's rule** | 01b4209 `VerifyPaystackWebhook`: now logs only after the signature check (good), but it **removes** `data.authorization`, `data.customer`, `data.ip_address`, `data.log` and re-encodes the JSON. Timothy asked to keep the format and fields and mask sensitive values in place |
+| 8 | Empty Paystack secret | **Fixed** | 01b4209: refuses with 503 when the key is empty; currency now required |
+| 9 | Revoked sender IDs keep sending | **Fixed** (one gap) | 9147488: checked when planning, before each batch, on restart and on test send; held money refunded. Gap: the campaign pauses silently, without emailing the owner |
+| 10 | Security headers | **Fixed** | 3a68451 `SecurityHeaders`: CSP with nonce, X-Frame-Options, nosniff, Referrer-Policy, HSTS. Checked: Paystack checkout still works (Inertia XHR then `location`), fonts are local, the inline theme script has its nonce |
+| 11 | Emails to log by default | **Fixed** | 01b4209: `MAIL_MAILER` required in compose |
+| 12 | `is_admin` mass-assignable | **Fixed** | 3a68451 `User::$fillable` |
+| 13 | Single SMS limits | **Mostly fixed** | 9147488: 30/min and the same length cap as campaigns. No per-number daily cap |
+| 14 | Spreadsheet memory | **Fixed** | 9147488 `ContactReader`: 50 columns, 200 characters a cell, 100 MB unpacked limit |
+| 15 | KudiSMS callback | **Not fixed** | No throttle, no status check before refund; only a deploy note |
+| 16 | Password rule | **Left for Timothy** | Still 8 characters; the leaked-password check is on his list |
+| 17 | Seeder test login | **Fixed** | 3a68451 `DatabaseSeeder`: skipped in production |
+| 18 | `LIKE` wildcards | **Partly fixed** | 9147488: searches capped at 100 characters; `%` and `_` still not escaped |
+| 19 | Vite dev server | **Not checked** | Server setup, not code. Check on the VPS |
+
+## New issues in the fixes
+
+1. **Paystack log doesn't follow Timothy's rule** (Medium, `app/Http/Middleware/VerifyPaystackWebhook.php`). Fix: log `$request->getContent()` as before (after the signature check), with values replaced in place: `data.authorization.authorization_code` → `"****"` + last 4, `data.authorization.signature` → `"****"`, `data.customer.email` → masked (`t***@gmail.com`), `data.customer.phone` → masked, `data.ip_address` → masked last octet. Keep every key and the order. Update `test_only_genuine_webhooks_are_logged_and_without_card_or_customer_details` to check masked values instead of missing keys.
+2. **The per-IP limits depend on item 6** (High until checked). If `request()->ip()` is the proxy's address in production, one busy minute blocks all sign-ups and password resets for everyone. Check after the first deploy, before announcing.
+3. **Silent pause on revoked sender** (Low, `app/Jobs/SendCampaignSms.php` plan). Email the owner (the same kind of notice as `CampaignPausedLowBalance`), so they know why the campaign stopped.
+4. **PHP version** (Low, `composer.json`): it still says `"php": "^8.2"`, but the new lock needs 8.4.1 (Symfony 8 packages). The Docker image is 8.4, so production is fine. Set `"php": "^8.4"` (or `config.platform.php`), so nobody installs on 8.3 and gets a broken vendor folder.
+
+Nothing else in the diff opens a new hole that I could see. The sender ID check uses a bound value, the error-message filter (`Controller::reason`) stops internal errors reaching customers, and `URL::forceRootUrl` stops forged reset links.
