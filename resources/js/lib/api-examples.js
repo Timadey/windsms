@@ -1,4 +1,10 @@
 const quote = (text) => `'${text.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
+/** Text with line breaks has to be in double quotes, where PHP also reads $ as a variable. */
+const quoteLines = (text, php) => {
+    const safe = text.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\r/g, '\\r').replace(/\n/g, '\\n');
+
+    return `"${php ? safe.replace(/\$/g, '\\$') : safe}"`;
+};
 const indent = (text, spaces) => text.replace(/\n/g, `\n${' '.repeat(spaces)}`);
 
 /** A JSON value as PHP or Python source. */
@@ -9,7 +15,7 @@ function literal(value, words, open, close, arrow, depth = 0) {
 
     if (value === null) return words[2];
     if (typeof value === 'boolean') return words[value ? 0 : 1];
-    if (typeof value === 'string') return quote(value);
+    if (typeof value === 'string') return /[\r\n]/.test(value) ? quoteLines(value, arrow === ' =>') : quote(value);
     if (Array.isArray(value)) return `[${value.map(next).join(', ')}]`;
     if (typeof value === 'object') {
         return `${open}\n${Object.entries(value).map(([key, item]) => `${pad}${quote(key)}${arrow} ${next(item)},`).join('\n')}\n${end}${close}`;
