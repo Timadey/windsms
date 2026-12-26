@@ -12,12 +12,11 @@ class OpenAIService implements AiProviderInterface
     public function complete(string $system, string $user): string
     {
         $response = OpenAI::chat()->create([
-            'model' => config('services.openai.model'),
+            'model' => config('openai.model'),
             'messages' => [
                 ['role' => 'system', 'content' => $system],
                 ['role' => 'user', 'content' => $user],
             ],
-            'temperature' => 0.8,
         ]);
 
         return trim((string) $response->choices[0]->message->content) ?: throw new Exception('OpenAI sent an empty answer.');
