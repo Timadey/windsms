@@ -76,9 +76,9 @@ class TagController extends Controller
 
         return $contacts->with('tags:id')
             ->when($search !== '', fn ($q) => $q->where(fn ($q) => $q
-                ->where('subscribers.name', 'like', "%{$search}%")
+                ->whereLike('subscribers.name', "%{$search}%")
                 // Typed with spaces or +234, saved without.
-                ->when($digits !== '', fn ($q) => $q->orWhere('phone_number', 'like', '%'.preg_replace('/^(234|0)/', '', $digits).'%'))))
+                ->when($digits !== '', fn ($q) => $q->orWhereLike('phone_number', '%'.preg_replace('/^(234|0)/', '', $digits).'%'))))
             ->orderByRaw("CASE WHEN subscribers.name IS NULL OR subscribers.name = '' THEN 1 ELSE 0 END")
             ->orderBy('subscribers.name')
             ->orderBy('subscribers.id')

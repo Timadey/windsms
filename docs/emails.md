@@ -24,7 +24,7 @@ To change copy, edit `spec.py` and run `python3 build.py <out> && python3 page.p
 - `firstName`: first word of the user's name.
 - Approx message count = amount / promo price per page, rounded, formatted.
 - Queue everything except the email code and password reset, which should go out straight away (sync or a high-priority queue).
-- From: `windsms <hello@windsms.com>`, reply-to `support@windsms.com` (assumed). MAIL_MAILER is `log` in .env.example; a real provider plus SPF/DKIM/DMARC on windsms.com is needed before launch.
+- From: `windsms <hello@windsms.com>`, reply-to `support@windsms.com` (assumed; set by `MAIL_FROM_ADDRESS` and `MAIL_REPLY_TO_ADDRESS`). MAIL_MAILER is `log` in .env.example; a real provider plus SPF/DKIM/DMARC on windsms.com is needed before launch.
 - Team emails go to a config address, e.g. `ADMIN_NOTIFY_EMAIL`.
 - Blade: the CSS contains `@media`, which Blade leaves alone. Don't run the views through a CSS inliner that strips `<style>`: the dark-mode and phone rules live there; everything else is already inline.
 

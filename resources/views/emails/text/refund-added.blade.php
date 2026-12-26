@@ -15,4 +15,4 @@ See which numbers failed: {!! $reportUrl !!}
 The windsms team
 
 --
-Questions? Reply to this email or write to support@windsms.com.
+Questions? Reply to this email or write to {{ config('mail.reply_to.address') }}.

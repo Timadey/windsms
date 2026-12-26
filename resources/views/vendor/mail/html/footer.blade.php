@@ -18,7 +18,7 @@
                     </p>
 
                     <div style="margin-top:20px;">
-                        <a href="https://windsms.com" style="color:#0284c7; font-weight:600; text-decoration:none;">windsms.com</a>
+                        <a href="{{ config('app.url') }}" style="color:#0284c7; font-weight:600; text-decoration:none;">{{ parse_url(config('app.url'), PHP_URL_HOST) }}</a>
                     </div>
                 </td>
             </tr>

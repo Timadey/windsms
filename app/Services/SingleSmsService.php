@@ -99,8 +99,8 @@ class SingleSmsService
     {
         return Subscriber::where('user_id', $user->id)
             ->where(function ($q) use ($query) {
-                $q->where('name', 'like', "%{$query}%")
-                    ->orWhere('phone_number', 'like', "%{$query}%");
+                $q->whereLike('name', "%{$query}%")
+                    ->orWhereLike('phone_number', "%{$query}%");
             })
             ->limit(20)
             ->get(['id', 'name', 'phone_number']);

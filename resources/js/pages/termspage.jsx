@@ -1,4 +1,5 @@
 import Legal from '@/components/site/legal';
+import SupportEmail from '@/components/site/support-email';
 import { privacy } from '@/routes';
 import { Link } from '@inertiajs/react';
 
@@ -101,7 +102,7 @@ const sections = [
     ['Contact us', (
         <p>
             For questions about these Terms, please contact us at{' '}
-            <a href="mailto:support@windsms.com">support@windsms.com</a>.
+            <SupportEmail />.
         </p>
     )],
 ];

@@ -1,0 +1,142 @@
+# For Coolify. Setup steps are in docs/deploy.md.
+# ${NAME:?} must be filled in before it will deploy. SERVICE_PASSWORD_* are made up by Coolify.
+
+x-env: &env
+  APP_NAME: WindSMS
+  APP_ENV: production
+  APP_DEBUG: "false"
+  APP_KEY: ${APP_KEY:?}
+  APP_URL: ${APP_URL:?}
+  LOG_CHANNEL: stderr
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+
+  DB_CONNECTION: pgsql
+  DB_HOST: postgres
+  DB_PORT: "5432"
+  DB_DATABASE: windsms
+  DB_USERNAME: windsms
+  DB_PASSWORD: ${SERVICE_PASSWORD_POSTGRES}
+
+  REDIS_HOST: redis
+  REDIS_PASSWORD: ${SERVICE_PASSWORD_REDIS}
+  CACHE_STORE: redis
+  QUEUE_CONNECTION: redis
+  SESSION_DRIVER: redis
+  SESSION_SECURE_COOKIE: ${SESSION_SECURE_COOKIE:-true}
+
+  # Nothing reaches real phones until this is set to false.
+  SMS_FAKE: ${SMS_FAKE:-true}
+  SMSLIVE247_API_KEY: ${SMSLIVE247_API_KEY:-}
+  KUDISMS_WEBHOOK_SECRET: ${KUDISMS_WEBHOOK_SECRET:-}
+
+  PAYSTACK_PUBLIC_KEY: ${PAYSTACK_PUBLIC_KEY:-}
+  PAYSTACK_SECRET_KEY: ${PAYSTACK_SECRET_KEY:-}
+  PAYSTACK_MERCHANT_EMAIL: ${PAYSTACK_MERCHANT_EMAIL:-}
+
+  # "log" writes emails to the logs instead of sending them.
+  MAIL_MAILER: ${MAIL_MAILER:-log}
+  MAIL_SCHEME: ${MAIL_SCHEME:-}
+  MAIL_HOST: ${MAIL_HOST:-}
+  MAIL_PORT: ${MAIL_PORT:-587}
+  MAIL_USERNAME: ${MAIL_USERNAME:-}
+  MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+  MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:?}
+  MAIL_FROM_NAME: ${MAIL_FROM_NAME:-windsms}
+  # Also shown to customers as the support address.
+  MAIL_REPLY_TO_ADDRESS: ${MAIL_REPLY_TO_ADDRESS:?}
+  ADMIN_NOTIFY_EMAIL: ${ADMIN_NOTIFY_EMAIL:-}
+
+  AI_PROVIDER: ${AI_PROVIDER:-cohere}
+  COHERE_API_KEY: ${COHERE_API_KEY:-}
+  GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+  OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+  OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4}
+
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    expose:
+      - "8080"
+    environment:
+      <<: *env
+      # Only here, so each deploy updates the database once.
+      AUTORUN_ENABLED: "true"
+      PHP_FPM_PM_MAX_CHILDREN: ${PHP_FPM_PM_MAX_CHILDREN:-10}
+      # Reads visitors' addresses from Cloudflare. "local" if the domain does not go through it.
+      TRUSTED_PROXY: ${TRUSTED_PROXY:-cloudflare}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:8080/up"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 90s
+
+  # Sends campaigns and emails.
+  worker:
+    build: .
+    restart: unless-stopped
+    command: ["php", "artisan", "queue:work", "--tries=1", "--timeout=60", "--max-time=3600"]
+    stop_signal: SIGTERM
+    # Lets a batch finish being sent before a deploy replaces this container.
+    stop_grace_period: 70s
+    environment: *env
+    depends_on:
+      app:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "healthcheck-queue"]
+      start_period: 10s
+
+  # Scheduled campaigns, delivery checks and reports. Never run two of these.
+  scheduler:
+    build: .
+    restart: unless-stopped
+    command: ["php", "artisan", "schedule:work"]
+    stop_signal: SIGTERM
+    environment: *env
+    depends_on:
+      app:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "healthcheck-schedule"]
+      start_period: 10s
+
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: windsms
+      POSTGRES_USER: windsms
+      POSTGRES_PASSWORD: ${SERVICE_PASSWORD_POSTGRES}
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "windsms", "-d", "windsms"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Holds waiting messages as well as sessions, so it is saved to disk and never drops anything.
+  redis:
+    image: redis:7.2-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--requirepass", "${SERVICE_PASSWORD_REDIS}", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    environment:
+      REDISCLI_AUTH: ${SERVICE_PASSWORD_REDIS}
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres-data:
+  redis-data:

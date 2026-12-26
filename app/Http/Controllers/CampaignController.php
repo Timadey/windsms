@@ -26,7 +26,7 @@ class CampaignController extends Controller
             'campaigns' => $request->user()->campaigns()
                 ->withTracking()
                 ->when($filter, fn ($q) => $q->inStage($filter))
-                ->when($search !== '', fn ($q) => $q->where('name', 'like', "%{$search}%"))
+                ->when($search !== '', fn ($q) => $q->whereLike('name', "%{$search}%"))
                 ->latest('id')
                 ->paginate(15)
                 ->withQueryString()

@@ -1,6 +1,5 @@
 import Legal from '@/components/site/legal';
-
-const mail = <a href="mailto:privacy@windsms.com">privacy@windsms.com</a>;
+import SupportEmail from '@/components/site/support-email';
 
 const sections = [
     ['Information we collect', (
@@ -53,7 +52,7 @@ const sections = [
     ['Your rights', (
         <p>
             You can access, correct, or delete your personal data at any time. You may also withdraw consent for
-            marketing messages. Contact us at {mail} for any requests.
+            marketing messages. Contact us at <SupportEmail /> for any requests.
         </p>
     )],
     ['Third-party links', (
@@ -71,7 +70,7 @@ const sections = [
             updated” date. Continued use of windsms after updates means you accept the revised policy.
         </p>
     )],
-    ['Contact us', <p key="contact">Write to us at {mail}.</p>],
+    ['Contact us', <p key="contact">Write to us at <SupportEmail />.</p>],
 ];
 
 export default function Privacy() {

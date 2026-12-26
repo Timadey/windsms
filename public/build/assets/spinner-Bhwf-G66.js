@@ -1,1 +1,0 @@
-import{c as o,j as p,W as a}from"./app-eTYF1X4z.js";function l(i){const e=o.c(6);let t,r;e[0]!==i?({size:r,...t}=i,e[0]=i,e[1]=t,e[2]=r):(t=e[1],r=e[2]);const n=r===void 0?16:r;let s;return e[3]!==t||e[4]!==n?(s=p.jsx(a,{variant:"breeze",tone:"current",size:n,...t}),e[3]=t,e[4]=n,e[5]=s):s=e[5],s}export{l as S};

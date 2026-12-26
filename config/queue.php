@@ -70,7 +70,9 @@ return [
             'queue' => env('REDIS_QUEUE', 'default'),
             'retry_after' => (int) env('REDIS_QUEUE_RETRY_AFTER', 90),
             'block_for' => null,
-            'after_commit' => false,
+            // Redis is outside the database transaction, so a worker could otherwise
+            // start on a campaign that is not saved yet.
+            'after_commit' => true,
         ],
 
         'deferred' => [

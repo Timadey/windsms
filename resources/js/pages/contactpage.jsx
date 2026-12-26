@@ -1,13 +1,16 @@
 import SiteLayout from '@/layouts/site-layout';
+import { usePage } from '@inertiajs/react';
 import { ChevronRight, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 
-const ways = [
+const waysTo = (email) => [
     { icon: MessageCircle, title: 'Chat on WhatsApp', hint: 'Opens a chat with us', href: 'https://wa.me/2349079772482', away: true },
-    { icon: Mail, title: 'Send an email', hint: 'support@windsms.com', href: 'mailto:support@windsms.com' },
+    { icon: Mail, title: 'Send an email', hint: email, href: `mailto:${email}` },
     { icon: Phone, title: 'Call us', hint: '+234 90 CALL WIND', href: 'tel:+2349022559463' },
 ];
 
 export default function Contact() {
+    const { supportEmail } = usePage().props;
+
     return (
         <SiteLayout
             title="Contact"
@@ -17,7 +20,7 @@ export default function Contact() {
             pose="hello"
         >
             <div className="flex w-full max-w-xl flex-col">
-                {ways.map(({ icon: Icon, title, hint, href, away }) => (
+                {waysTo(supportEmail).map(({ icon: Icon, title, hint, href, away }) => (
                     <a
                         key={title}
                         href={href}

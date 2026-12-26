@@ -51,6 +51,7 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'name' => config('app.name'),
+            'supportEmail' => config('mail.reply_to.address'),
             'auth' => [
                 'user' => $request->user(),
                 'isAdmin' => $request->user()?->is_admin ?? false,
