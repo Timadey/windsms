@@ -3,7 +3,7 @@
 namespace Tests\Feature\Auth;
 
 use App\Models\User;
-use App\Notifications\EmailVerificationCode;
+use App\Notifications\VerifyEmailCode;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
@@ -24,7 +24,7 @@ class VerificationNotificationTest extends TestCase
             ->post(route('verification.send'))
             ->assertRedirect(route('home'));
 
-        Notification::assertSentTo($user, EmailVerificationCode::class);
+        Notification::assertSentTo($user, VerifyEmailCode::class);
     }
 
     public function test_does_not_send_verification_notification_if_email_is_verified(): void

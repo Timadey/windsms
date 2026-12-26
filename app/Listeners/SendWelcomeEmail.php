@@ -2,27 +2,21 @@
 
 namespace App\Listeners;
 
-use App\Notifications\WelcomeMail;
+use App\Models\User;
+use App\Notifications\WelcomeEmail;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 class SendWelcomeEmail implements ShouldQueue
 {
-    /**
-     * Create the event listener.
-     */
-    public function __construct()
-    {
-        //
-    }
-
-    /**
-     * Handle the event.
-     */
     public function handle(Verified $event): void
     {
-        $user = $event->user;
+        // Changing the address later means confirming again, but only new
+        // users are welcomed.
+        $first = User::whereKey($event->user->getKey())->whereNull('welcomed_at')->update(['welcomed_at' => now()]) === 1;
 
-        $user->notify(new WelcomeMail($user));
+        if ($first) {
+            $event->user->notify(new WelcomeEmail);
+        }
     }
 }

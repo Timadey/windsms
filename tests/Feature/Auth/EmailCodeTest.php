@@ -3,8 +3,8 @@
 namespace Tests\Feature\Auth;
 
 use App\Models\User;
-use App\Notifications\EmailVerificationCode;
-use App\Notifications\WelcomeMail;
+use App\Notifications\VerifyEmailCode;
+use App\Notifications\WelcomeEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
@@ -33,7 +33,7 @@ class EmailCodeTest extends TestCase
 
     private function latestCode(): string
     {
-        return Notification::sent($this->user->fresh(), EmailVerificationCode::class)->last()->code;
+        return Notification::sent($this->user->fresh(), VerifyEmailCode::class)->last()->code;
     }
 
     public function test_the_emailed_code_confirms_the_address(): void
@@ -45,7 +45,7 @@ class EmailCodeTest extends TestCase
         $this->post(route('verification.code'), ['code' => $code])->assertRedirect(route('dashboard'));
 
         $this->assertTrue($this->user->fresh()->hasVerifiedEmail());
-        Notification::assertSentTo($this->user, WelcomeMail::class);
+        Notification::assertSentTo($this->user, WelcomeEmail::class);
     }
 
     public function test_a_code_stops_working_after_five_wrong_guesses(): void
@@ -81,7 +81,7 @@ class EmailCodeTest extends TestCase
         $this->sendCode();
         $this->sendCode();
 
-        Notification::assertSentToTimes($this->user, EmailVerificationCode::class, 1);
+        Notification::assertSentToTimes($this->user, VerifyEmailCode::class, 1);
         $this->get(route('verification.notice'))->assertInertia(fn ($page) => $page->where('resendIn', fn ($s) => $s > 50));
     }
 

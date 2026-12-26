@@ -3,7 +3,7 @@
 namespace App\Services;
 
 use App\Models\User;
-use App\Notifications\EmailVerificationCode;
+use App\Notifications\VerifyEmailCode;
 use Illuminate\Support\Facades\Cache;
 
 /**
@@ -31,7 +31,15 @@ class EmailCodeService
         Cache::put($this->key($user, 'attempts'), 0, now()->addMinutes(self::MINUTES));
         Cache::put($this->key($user, 'hash'), $this->hash($user, $code), now()->addMinutes(self::MINUTES));
 
-        $user->notify(new EmailVerificationCode($code));
+        try {
+            $user->notify(new VerifyEmailCode($code));
+        } catch (\Throwable $e) {
+            // Their account is fine; let them ask for another code at once.
+            report($e);
+            $this->forget($user);
+
+            return false;
+        }
 
         return true;
     }
