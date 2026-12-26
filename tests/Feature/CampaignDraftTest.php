@@ -65,7 +65,7 @@ class CampaignDraftTest extends TestCase
 
     private function aiSays(string $text): void
     {
-        config(['ai.default' => 'cohere', 'ai.providers.cohere' => ['api_key' => 'x', 'base_url' => 'https://api.cohere.com/v2']]);
+        config(['ai.default' => 'cohere', 'ai.providers.cohere' => ['api_key' => 'x', 'model' => 'm', 'base_url' => 'https://api.cohere.com/v2']]);
         Http::fake(['api.cohere.com/*' => Http::response(['message' => ['content' => [['text' => $text]]]])]);
     }
 
@@ -166,7 +166,7 @@ class CampaignDraftTest extends TestCase
     public function test_the_mixer_works_with_openai(): void
     {
         CampaignDraft::create(['user_id' => $this->user->id, 'data' => ['recipient_type' => 'all', 'message' => 'Hello']]);
-        config(['ai.default' => 'openai', 'openai.model' => 'some-model']);
+        config(['ai.default' => 'openai', 'ai.providers.openai' => ['api_key' => 'x', 'model' => 'some-model']]);
         OpenAI::fake([CreateResponse::fake(['choices' => [['message' => ['content' => '["Good day"]']]]])]);
 
         $this->post(route('campaigns.create.mix'))->assertSessionHasNoErrors();
@@ -178,7 +178,7 @@ class CampaignDraftTest extends TestCase
     public function test_the_mixer_says_when_the_ai_is_down(): void
     {
         CampaignDraft::create(['user_id' => $this->user->id, 'data' => ['recipient_type' => 'all', 'message' => 'Hello']]);
-        config(['ai.default' => 'cohere', 'ai.providers.cohere' => ['api_key' => 'x', 'base_url' => 'https://api.cohere.com/v2']]);
+        config(['ai.default' => 'cohere', 'ai.providers.cohere' => ['api_key' => 'x', 'model' => 'm', 'base_url' => 'https://api.cohere.com/v2']]);
         Http::fake(['api.cohere.com/*' => Http::response('down', 500)]);
 
         $this->post(route('campaigns.create.mix'))->assertSessionHasErrors('mix');

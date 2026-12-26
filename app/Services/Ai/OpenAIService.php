@@ -11,8 +11,11 @@ class OpenAIService implements AiProviderInterface
 {
     public function complete(string $system, string $user): string
     {
+        // Read when the client is first made, once per request.
+        config(['openai.api_key' => AiSettings::key('openai')]);
+
         $response = OpenAI::chat()->create([
-            'model' => config('openai.model'),
+            'model' => AiSettings::model('openai'),
             'messages' => [
                 ['role' => 'system', 'content' => $system],
                 ['role' => 'user', 'content' => $user],

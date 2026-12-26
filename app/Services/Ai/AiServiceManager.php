@@ -11,11 +11,10 @@ class AiServiceManager
 
     public function __construct()
     {
-        $driver = config('ai.default', 'openai');
+        $driver = AiSettings::provider();
 
         $this->provider = match ($driver) {
             'openai' => App::make(OpenAIService::class),
-            'cohere' => App::make(CohereService::class),
             'gemini' => App::make(GeminiService::class),
             default => App::make(CohereService::class),
         };

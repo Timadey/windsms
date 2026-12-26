@@ -11,10 +11,10 @@ class GeminiService implements AiProviderInterface
 {
     public function complete(string $system, string $user): string
     {
-        $text = Http::withHeaders(['x-goog-api-key' => (string) config('ai.providers.gemini.api_key')])
+        $text = Http::withHeaders(['x-goog-api-key' => AiSettings::key('gemini')])
             ->connectTimeout(10)
             ->timeout(40)
-            ->post('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent', [
+            ->post('https://generativelanguage.googleapis.com/v1beta/models/'.AiSettings::model('gemini').':generateContent', [
                 'systemInstruction' => ['parts' => [['text' => $system]]],
                 'contents' => [['role' => 'user', 'parts' => [['text' => $user]]]],
             ])

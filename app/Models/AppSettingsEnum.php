@@ -28,6 +28,28 @@ enum AppSettingsEnum: string implements SettingKey
     #[Setting(type: SettingType::String, default: '')]
     case SHARED_SENDER_ID = 'shared_sender_id';
 
+    // The AI mixer. Anything left like this comes from the environment instead.
+    #[Setting(type: SettingType::Enum, default: 'env', allowed: ['env', 'cohere', 'openai', 'gemini'])]
+    case AI_PROVIDER = 'ai_provider';
+
+    #[Setting(type: SettingType::String, default: '', encrypt: true)]
+    case COHERE_API_KEY = 'cohere_api_key';
+
+    #[Setting(type: SettingType::String, default: '')]
+    case COHERE_MODEL = 'cohere_model';
+
+    #[Setting(type: SettingType::String, default: '', encrypt: true)]
+    case OPENAI_API_KEY = 'openai_api_key';
+
+    #[Setting(type: SettingType::String, default: '')]
+    case OPENAI_MODEL = 'openai_model';
+
+    #[Setting(type: SettingType::String, default: '', encrypt: true)]
+    case GEMINI_API_KEY = 'gemini_api_key';
+
+    #[Setting(type: SettingType::String, default: '')]
+    case GEMINI_MODEL = 'gemini_model';
+
     // What the supplier charges us, in kobo per SMS page. 0 means not entered,
     // which blocks sending on that route.
     #[Setting(type: SettingType::Int, default: 0)]

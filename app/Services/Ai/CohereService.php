@@ -11,11 +11,11 @@ class CohereService implements AiProviderInterface
 {
     public function complete(string $system, string $user): string
     {
-        $text = Http::withToken((string) config('ai.providers.cohere.api_key'))
+        $content = Http::withToken(AiSettings::key('cohere'))
             ->connectTimeout(10)
             ->timeout(40)
             ->post(config('ai.providers.cohere.base_url').'/chat', [
-                'model' => 'command-a-03-2025',
+                'model' => AiSettings::model('cohere'),
                 'messages' => [
                     ['role' => 'system', 'content' => $system],
                     ['role' => 'user', 'content' => $user],
@@ -24,9 +24,12 @@ class CohereService implements AiProviderInterface
                 'max_tokens' => 1500,
             ])
             ->throw()
-            ->json('message.content.0.text');
+            ->json('message.content');
 
-        return trim((string) $text) ?: throw new Exception('Cohere sent an empty answer.');
+        // Models that reason put their thinking first.
+        $text = collect($content)->firstWhere('text')['text'] ?? '';
+
+        return trim($text) ?: throw new Exception('Cohere sent an empty answer.');
     }
 
     /**
