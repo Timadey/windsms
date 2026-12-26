@@ -1,0 +1,65 @@
+# Deploying on Coolify
+
+`docker-compose.yml` runs five containers:
+
+| Service | What it does |
+|---|---|
+| `app` | The website (Nginx and PHP with OPcache), on port 8080 inside the stack |
+| `worker` | Sends campaigns and emails |
+| `scheduler` | Scheduled and repeating campaigns, delivery checks, reports. Only ever run one |
+| `postgres` | The database, saved in the `postgres-data` volume |
+| `redis` | Waiting jobs, sessions and cache, saved in the `redis-data` volume |
+
+Only `app` is reachable from outside, through Coolify's proxy. Each deploy updates the database and Laravel's caches
+before the new version starts.
+
+## First deploy
+
+1. In Coolify, add a resource from the GitHub repository. Choose branch `main` and build pack **Docker Compose**, with
+   `/docker-compose.yml` as the file.
+2. Set the domain of `app` with the port on the end, for example `https://windsms.com:8080`. The port only tells
+   Coolify where to send visitors; they still use the normal address.
+3. Fill in the environment variables:
+
+   | Variable | Value |
+   |---|---|
+   | `APP_KEY` | Required. Make one with `php artisan key:generate --show` |
+   | `APP_URL` | Required. The public address without the port, for example `https://windsms.com` |
+   | `PAYSTACK_PUBLIC_KEY`, `PAYSTACK_SECRET_KEY` | From Paystack |
+   | `MAIL_MAILER`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` | Set `MAIL_MAILER` to `smtp`. Until then emails only go to the logs, so **nobody can get their sign-up code** |
+   | `COHERE_API_KEY` | For the AI mixer |
+   | `ADMIN_NOTIFY_EMAIL` | Who hears about new sender IDs |
+   | `TRUSTED_PROXY` | `cloudflare` if the domain uses Cloudflare's orange cloud, otherwise leave it out |
+
+   Coolify makes up the two `SERVICE_PASSWORD_*` values itself. Don't change the Postgres one after the first deploy:
+   Postgres only reads it when its volume is new.
+
+   **Keep a copy of `APP_KEY` somewhere safe.** Supplier keys in the admin settings and two-step sign-in are locked with
+   it, and can't be read without it.
+4. Deploy.
+
+## After the first deploy
+
+- **Make yourself an admin.** Sign up on the site, then run this in the `app` container's terminal:
+
+  ```
+  php artisan tinker --execute="App\Models\User::where('email', 'you@example.com')->update(['is_admin' => true]);"
+  ```
+
+- **Set the prices.** In the app, open SMS pricing (admin) and enter what each route costs you and your markup. Nothing
+  can be sent on a route until it has a price.
+- **Paystack webhook:** set it to `https://<your domain>/api/v1/webhooks/paystack/subscription`.
+- **Backups:** set up a daily backup of `postgres` in Coolify, stored away from this server, and try restoring one.
+  It holds customers' balances. If Coolify shows no backup option for this database, sort that out before real
+  customers pay in.
+- **Real SMS:** `SMS_FAKE` is `true`, so nothing reaches real phones and customers would pay for messages that never
+  arrive. Before opening to customers, add the supplier key in the admin settings, set `SMS_FAKE` to `false` and redeploy.
+
+## Trying it on your own machine
+
+Put `APP_KEY`, `APP_URL`, `SERVICE_PASSWORD_POSTGRES`, `SERVICE_PASSWORD_REDIS` and `SESSION_SECURE_COOKIE=false` in a
+file outside the project, publish the port of `app` in an override file, then:
+
+```
+docker compose --env-file <file> -f docker-compose.yml -f <override> up --build
+```
