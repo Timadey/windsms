@@ -7,24 +7,29 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Symfony\Component\HttpFoundation\Response;
 
-class ThrottleForgotPassword
+/** Limits for forms whose routes belong to Fortify, which sets none of its own. */
+class ThrottleAccountForms
 {
-    /**
-     * Handle an incoming request.
-     */
+    /** Tries allowed per address, and in how many seconds. Phone networks share addresses, so these are generous. */
+    private const LIMITS = [
+        'password.email' => [5, 60],
+        'password.update' => [10, 60],
+        'register.store' => [20, 600],
+    ];
+
     public function handle(Request $request, Closure $next): Response
     {
-        if (! $request->routeIs('password.email')) {
+        $route = $request->route()?->getName();
+
+        if (! isset(self::LIMITS[$route])) {
             return $next($request);
         }
 
-        $key = 'forgot-password:'.$request->ip();
+        [$tries, $seconds] = self::LIMITS[$route];
+        $key = "{$route}:{$request->ip()}";
 
-        if (RateLimiter::tooManyAttempts($key, 5)) {
-            return response('Too many password reset requests.', 429);
-        }
-
-        RateLimiter::hit($key, 60);
+        abort_if(RateLimiter::tooManyAttempts($key, $tries), 429, 'Too many tries. Please wait a little and try again.');
+        RateLimiter::hit($key, $seconds);
 
         return $next($request);
     }

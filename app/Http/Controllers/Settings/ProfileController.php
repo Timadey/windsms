@@ -30,7 +30,7 @@ class ProfileController extends Controller
         $user = $request->user();
         // An address nobody confirmed may belong to a stranger.
         $oldEmail = $user->hasVerifiedEmail() ? $user->email : null;
-        $user->fill($request->validated());
+        $user->fill($request->safe()->except('current_password'));
 
         if ($user->isDirty('email')) {
             $user->email_verified_at = null;

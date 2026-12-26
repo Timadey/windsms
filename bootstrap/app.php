@@ -1,6 +1,11 @@
 <?php
 
+use App\Http\Middleware\AdminMiddleware;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\RequireAdminTwoFactor;
+use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\ThrottleAccountForms;
+use App\Http\Middleware\VerifyPaystackWebhook;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -21,24 +26,31 @@ return Application::configure(basePath: dirname(__DIR__))
         // Only whether the visitor used https; the web server already works out their address.
         $middleware->trustProxies(at: '*', headers: Request::HEADER_X_FORWARDED_PROTO);
 
+        $middleware->append(SecurityHeaders::class);
+        // Changing the password signs out every other device.
+        $middleware->authenticateSessions();
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 
         $middleware->web(append: [
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
-            \App\Http\Middleware\ThrottleForgotPassword::class,
+            ThrottleAccountForms::class,
         ]);
 
         $middleware->alias([
-            'admin' => \App\Http\Middleware\AdminMiddleware::class,
-            'admin.two-factor' => \App\Http\Middleware\RequireAdminTwoFactor::class,
-            'throttle.forgot-password' => \App\Http\Middleware\ThrottleForgotPassword::class,
-            'paystack.webhook' => \App\Http\Middleware\VerifyPaystackWebhook::class,
+            'admin' => AdminMiddleware::class,
+            'admin.two-factor' => RequireAdminTwoFactor::class,
+            'paystack.webhook' => VerifyPaystackWebhook::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         $exceptions->respond(function (Response $response, Throwable $e, Request $request) {
             $status = $response->getStatusCode();
+
+            // Without this, going too fast opens a bare page over the form.
+            if ($status === 429 && $request->header('X-Inertia')) {
+                return back()->with('error', 'That was a lot in a short time. Please wait a little and try again.');
+            }
 
             // With debug on, keep Laravel's own page for real errors.
             $branded = in_array($status, [403, 404], true)
