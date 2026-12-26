@@ -17,7 +17,8 @@ use Illuminate\Support\Str;
  * Behaves like a real supplier without sending anything or using the network.
  *
  * Deliveries arrive gradually: about half after 10 seconds, the rest after 40.
- * Numbers ending in 99 are always undelivered, so failures can be seen too.
+ * Numbers ending in 99 have their phone off: checking first, then undelivered.
+ * Those ending in 88 are on Do Not Disturb, which only corporate gets through.
  */
 class FakeSmsProvider implements SmsProviderInterface, TracksSmsBatches
 {
@@ -51,7 +52,7 @@ class FakeSmsProvider implements SmsProviderInterface, TracksSmsBatches
         $id = 'FAKE-'.Str::upper(Str::random(12));
         $charge = round(count($numbers) * $parts * self::COST_PER_PART[$route->value], 2);
 
-        Cache::put("fake_sms:{$id}", ['numbers' => $numbers, 'sent_at' => now()->timestamp, 'charge' => $charge], now()->addDays(4));
+        Cache::put("fake_sms:{$id}", ['numbers' => $numbers, 'sent_at' => now()->timestamp, 'charge' => $charge, 'route' => $route->value], now()->addDays(4));
 
         Log::info('🧪 Fake SMS batch accepted; nothing was sent', [
             'batch_id' => $id, 'route' => $route->value, 'recipients' => count($numbers),
@@ -72,16 +73,17 @@ class FakeSmsProvider implements SmsProviderInterface, TracksSmsBatches
         $batch = Cache::get("fake_sms:{$providerBatchId}");
         $age = $batch ? now()->timestamp - $batch['sent_at'] : 0;
 
-        return array_map(function (string $number, int $index) use ($age) {
+        return array_map(function (string $number, int $index) use ($age, $batch) {
             $final = $age >= 40 || ($age >= 10 && $index % 2 === 0);
 
             $status = match (true) {
-                ! $final => null,
-                str_ends_with($number, '99') => DeliveryStatus::Undelivered,
-                default => DeliveryStatus::Delivered,
+                ! $final => 'PENDING',
+                str_ends_with($number, '99') => $age >= 40 ? 'UNDELIVERED: ABSENT SUBSCRIBER' : 'ABSENT SUBSCRIBER',
+                str_ends_with($number, '88') && ($batch['route'] ?? null) === SmsRoute::Promotional->value => 'REJECTED: DND',
+                default => 'DELIVERED',
             };
 
-            return new RecipientReport($number, $status, $status ? strtoupper($status->value) : 'PENDING');
+            return new RecipientReport($number, DeliveryStatus::fromProvider($status), $status);
         }, $batch['numbers'] ?? [], array_keys($batch['numbers'] ?? []));
     }
 

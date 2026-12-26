@@ -27,7 +27,10 @@ class CampaignQuoteService
         $templates = ($data['versions'] ?? null) ?: [($data['spintax_message'] ?? null) ?: $data['message']];
         $worst = fn (?Subscriber $subscriber = null) => max(array_map(fn ($t) => $this->renderer->maxPages($t, $subscriber), $templates));
 
-        if ($data['recipient_type'] === 'manual') {
+        if ($data['recipient_type'] === 'resend') {
+            $logs = AudienceService::resent($user->id, $data['resend_of_id'], $data['phone_numbers'] ?? []);
+            [$recipients, $pages, $maxPages] = [$logs->count(), (int) $logs->sum('message_parts'), (int) $logs->max('message_parts')];
+        } elseif ($data['recipient_type'] === 'manual') {
             $recipients = count(array_unique($data['phone_numbers'] ?? []));
             $maxPages = $worst();
             $pages = $recipients * $maxPages;
@@ -62,7 +65,7 @@ class CampaignQuoteService
     public function quoteCampaign(Campaign $campaign): array
     {
         return $this->quote($campaign->user, [
-            ...$campaign->only(['message', 'versions', 'spintax_message', 'recipient_type', 'tag_ids', 'phone_numbers']),
+            ...$campaign->only(['message', 'versions', 'spintax_message', 'recipient_type', 'tag_ids', 'phone_numbers', 'resend_of_id']),
             'route' => $campaign->route->value,
         ]);
     }

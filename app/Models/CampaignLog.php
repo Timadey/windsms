@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\DeliveryStatus;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -45,6 +46,39 @@ class CampaignLog extends Model
     public function scopePending($query)
     {
         return $query->where('status', 'pending');
+    }
+
+    /** Sent, with no final answer yet. */
+    public function scopeWaiting(Builder $query): void
+    {
+        $query->where('status', 'sent')
+            ->where(fn ($q) => $q->whereNull('delivery_status')->orWhere('delivery_status', DeliveryStatus::Checking->value));
+    }
+
+    public function scopeOnDoNotDisturb(Builder $query): void
+    {
+        $query->whereIn('delivery_status', [DeliveryStatus::Undelivered->value, DeliveryStatus::Checking->value])
+            ->where(fn ($q) => $q->where('provider_status', 'like', '%dnd%')->orWhere('provider_status', 'like', '%do not disturb%'));
+    }
+
+    /** Why it did not arrive, or null if it has not failed. */
+    public function failureReason(): ?string
+    {
+        if ($this->status !== 'failed' && ! in_array($this->delivery_status, [DeliveryStatus::Undelivered, DeliveryStatus::Checking], true)) {
+            return null;
+        }
+
+        $detail = str("{$this->provider_status} {$this->error_message}")->lower();
+
+        return match (true) {
+            $detail->contains(['dnd', 'do not disturb']) => 'Do Not Disturb',
+            $detail->contains(['absent', 'switched off', 'phone off', 'unreachable', 'not reachable']) => 'Phone off',
+            $detail->contains('invalid phone number') => 'Not a valid number',
+            $detail->contains('duplicate') => 'Repeated number',
+            $detail->contains(['unknown sub', 'not in use', 'unallocated', 'not exist', 'invalid number', 'invalid dest']) => 'Number not in use',
+            $this->status === 'failed' => 'Could not be sent',
+            default => 'Not delivered',
+        };
     }
 
     public function user(): BelongsTo

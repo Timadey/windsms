@@ -82,6 +82,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('campaigns', [CampaignController::class, 'store'])->name('campaigns.store');
     Route::get('campaigns/{campaign}', [CampaignController::class, 'show'])->name('campaigns.show');
     Route::get('campaigns/{campaign}/sent', [CampaignController::class, 'sent'])->name('campaigns.sent');
+    Route::get('campaigns/{campaign}/report', [CampaignController::class, 'report'])->name('campaigns.report');
+    Route::post('campaigns/{campaign}/resend', [CampaignController::class, 'resend'])->middleware('throttle:10,1')->name('campaigns.resend');
     Route::post('campaigns/{campaign}/restart', [CampaignController::class, 'restart'])->name('campaigns.restart');
 
     // Single SMS

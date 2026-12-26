@@ -37,8 +37,13 @@ class KudiSmsWebhookController extends Controller
 
         $tracker->record($log->smsBatch, [new RecipientReport(
             phoneNumber: (string) $number,
-            // Every callback is final, so an unrecognised status stays unconfirmed.
-            status: DeliveryStatus::fromProvider($status) ?? DeliveryStatus::Unconfirmed,
+            // Every callback is final, so a failure is confirmed and an
+            // unrecognised status stays unconfirmed.
+            status: match ($result = DeliveryStatus::fromProvider($status)) {
+                null => DeliveryStatus::Unconfirmed,
+                DeliveryStatus::Checking => DeliveryStatus::Undelivered,
+                default => $result,
+            },
             providerStatus: mb_substr($status.(is_string($description) ? ": {$description}" : ''), 0, 255),
         )]);
 

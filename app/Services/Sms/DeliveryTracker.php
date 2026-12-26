@@ -69,8 +69,7 @@ class DeliveryTracker
     public function record(SmsBatch $batch, array $reports): void
     {
         $waiting = $batch->logs()
-            ->where('status', 'sent')
-            ->whereNull('delivery_status')
+            ->waiting()
             ->get()
             ->keyBy(fn (CampaignLog $log) => formatPhoneNumber($log->phone_number, false));
 
@@ -90,7 +89,7 @@ class DeliveryTracker
      */
     public function giveUp(SmsBatch $batch): void
     {
-        $batch->logs()->where('status', 'sent')->whereNull('delivery_status')
+        $batch->logs()->waiting()
             ->update(['delivery_status' => DeliveryStatus::Unconfirmed->value]);
 
         $this->finishIfDone($batch);
@@ -115,7 +114,7 @@ class DeliveryTracker
     {
         $this->billing->settle($batch);
 
-        if (! $batch->logs()->where('status', 'sent')->whereNull('delivery_status')->exists()) {
+        if (! $batch->logs()->waiting()->exists()) {
             $batch->update([
                 'status' => SmsBatchStatus::Completed,
                 'completed_at' => now(),

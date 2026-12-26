@@ -18,6 +18,7 @@ class Campaign extends Model
         'user_id',
         'name',
         'message',
+        'resend_of_id',
         'versions',
         'sender_id',
         'route',
@@ -116,6 +117,11 @@ class Campaign extends Model
             'stage' => $this->stage(),
             'at' => ($this->dispatch_at ?? $this->created_at)?->toIso8601String(),
         ];
+    }
+
+    public function resends(): HasMany
+    {
+        return $this->hasMany(self::class, 'resend_of_id');
     }
 
     public function user(): BelongsTo

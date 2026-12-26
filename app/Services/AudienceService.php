@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\CampaignLog;
 use App\Models\Subscriber;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
@@ -19,6 +20,13 @@ class AudienceService
         return $type === 'all'
             ? $query
             : $query->whereHas('tags', fn ($q) => $q->where('tags.user_id', $userId)->whereIn('tags.id', $tagIds ?? []));
+    }
+
+    /** The original messages behind a resend to the numbers it was made for. */
+    public static function resent(int $userId, ?int $campaignId, array $numbers): Builder
+    {
+        return CampaignLog::where('user_id', $userId)->where('campaign_id', $campaignId)->onDoNotDisturb()
+            ->whereIn('phone_number', $numbers);
     }
 
     /**

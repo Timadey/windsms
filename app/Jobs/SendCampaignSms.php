@@ -153,10 +153,20 @@ class SendCampaignSms implements ShouldQueue
     /**
      * Recipients that have no log yet.
      *
-     * @return Collection<int, array{phone_number: string, subscriber: Subscriber|null}>
+     * @return Collection<int, array{phone_number: string, subscriber: Subscriber|null, text?: string}>
      */
     private function nextRecipients(): Collection
     {
+        if ($this->campaign->recipient_type === 'resend') {
+            $done = $this->campaign->logs()->pluck('phone_number')->all();
+            $left = array_values(array_diff($this->campaign->phone_numbers ?? [], $done));
+
+            return AudienceService::resent($this->campaign->user_id, $this->campaign->resend_of_id, array_slice($left, 0, self::CHUNK))
+                ->with('subscriber')
+                ->get()
+                ->map(fn (CampaignLog $log) => ['phone_number' => $log->phone_number, 'subscriber' => $log->subscriber, 'text' => $log->message_sent]);
+        }
+
         if ($this->campaign->recipient_type === 'manual') {
             $done = $this->campaign->logs()->pluck('phone_number')->all();
 
@@ -195,7 +205,8 @@ class SendCampaignSms implements ShouldQueue
         foreach ($recipients as $recipient) {
             $msisdn = formatPhoneNumber($recipient['phone_number'], false);
             $version = $deck?->pop();
-            $message = $renderer->render($version === null ? $template : $versions[$version], $recipient['subscriber']);
+            // A resend repeats word for word what the person missed.
+            $message = $recipient['text'] ?? $renderer->render($version === null ? $template : $versions[$version], $recipient['subscriber']);
 
             $error = match (true) {
                 ! preg_match('/^234[789][01]\d{8}$/', $msisdn) => 'Invalid phone number',

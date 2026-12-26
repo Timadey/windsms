@@ -337,7 +337,9 @@ class SendCampaignSmsTest extends TestCase
         $this->travel(16)->seconds();
         TrackSmsBatch::dispatchSync(SmsBatch::sole());
         $this->assertSame(1, $campaign->fresh()->delivered_count);
-        $this->assertSame(1, $campaign->fresh()->undelivered_count);
+        // The third phone is off: not refunded until the network gives up.
+        $this->assertSame(DeliveryStatus::Checking, CampaignLog::where('phone_number', '08030000099')->sole()->delivery_status);
+        $this->assertSame([0, 0], [$campaign->fresh()->undelivered_count, $campaign->fresh()->refunded_kobo]);
         $this->assertSame(SmsBatchStatus::Submitted, SmsBatch::sole()->status);
 
         $this->travel(5)->minutes();
@@ -352,7 +354,7 @@ class SendCampaignSmsTest extends TestCase
         $this->assertSame(SmsBatchStatus::Completed, SmsBatch::sole()->status);
 
         $this->actingAs($campaign->user)->get(route('campaigns.show', $campaign))
-            ->assertInertia(fn ($page) => $page->where('campaign.delivered_count', 2)->where('progress.batches', 1)->where('progress.live', false));
+            ->assertInertia(fn ($page) => $page->where('summary.delivered', 2)->where('summary.refunded_kobo', 700)->where('live', false));
     }
 
     public function test_deliveries_without_an_answer_end_as_unconfirmed(): void
