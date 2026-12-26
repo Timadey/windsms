@@ -29,6 +29,13 @@ return [
     // Secret path segment for KudiSMS delivery callbacks, which are unsigned.
     'kudisms_webhook_secret' => env('KUDISMS_WEBHOOK_SECRET'),
 
+    // Addresses callbacks may come from, separated by commas; ranges such as
+    // 203.0.113.0/24 work too. Empty allows any, as KudiSMS publishes none.
+    'kudisms_webhook_ips' => array_values(array_filter(array_map(trim(...), explode(',', (string) env('KUDISMS_WEBHOOK_IPS'))))),
+
+    // Single and test messages one customer can send to the same number in a day.
+    'single_sms_per_number_daily' => 10,
+
     // Times a batch the provider definitely did not accept is tried.
     'max_submit_attempts' => 5,
 

@@ -2,6 +2,7 @@
 
 namespace App\Services\Wallet;
 
+use App\Exceptions\WalletFrozenException;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Notifications\WalletTopUpReceipt;
@@ -23,6 +24,9 @@ class TopUpService
      */
     public function start(User $user, int $kobo, ?string $returnTo = null): array
     {
+        // Or the same card could be used, spent and disputed again.
+        throw_if(User::isFrozen($user->id), WalletFrozenException::class);
+
         $transaction = Transaction::create([
             'user_id' => $user->id,
             'type' => Transaction::TYPE_WALLET_TOP_UP,
@@ -76,7 +80,7 @@ class TopUpService
             return ['success' => false, 'error' => 'Payment was not successful'];
         }
 
-        if (($data['currency'] ?? 'NGN') !== 'NGN' || (int) ($data['amount'] ?? 0) < $transaction->totalKobo()) {
+        if (($data['currency'] ?? null) !== 'NGN' || (int) ($data['amount'] ?? 0) < $transaction->totalKobo()) {
             $this->markFailed($transaction);
             Log::warning('Payment amount mismatch', ['transaction_id' => $transaction->id, 'expected' => $transaction->totalKobo(), 'paid' => $data['amount'] ?? null]);
 

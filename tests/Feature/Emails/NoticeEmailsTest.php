@@ -92,12 +92,12 @@ class NoticeEmailsTest extends TestCase
     public function test_the_old_address_hears_about_a_change(): void
     {
         $old = $this->user->email;
-        $this->actingAs($this->user)->patch(route('profile.update'), ['name' => 'Bisi Adeyemi', 'email' => 'new@example.com'])->assertSessionHasNoErrors();
+        $this->actingAs($this->user)->patch(route('profile.update'), ['name' => 'Bisi Adeyemi', 'email' => 'new@example.com', 'current_password' => 'password'])->assertSessionHasNoErrors();
         $this->assertSays($this->email('Your windsms email address was changed', $old), 'Hi Bisi,', $old, 'new@example.com', '26 Dec 2026, 11:00 AM');
 
         // The new one is not confirmed yet, so it gets nothing.
         $this->travel(5)->minutes();
-        $this->patch(route('profile.update'), ['name' => 'Bisi Adeyemi', 'email' => 'newer@example.com'])->assertSessionHasNoErrors();
+        $this->patch(route('profile.update'), ['name' => 'Bisi Adeyemi', 'email' => 'newer@example.com', 'current_password' => 'password'])->assertSessionHasNoErrors();
         $this->email('Your windsms email address was changed', $old);
     }
 

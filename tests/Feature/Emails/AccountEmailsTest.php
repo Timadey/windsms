@@ -3,6 +3,7 @@
 namespace Tests\Feature\Emails;
 
 use App\Models\User;
+use App\Services\EmailCodeService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Tests\Concerns\ReadsEmails;
@@ -34,7 +35,7 @@ class AccountEmailsTest extends TestCase
     public function test_a_new_address_is_confirmed_again_without_a_second_welcome(): void
     {
         $user = User::factory()->create(['welcomed_at' => now()]);
-        $this->actingAs($user)->patch(route('profile.update'), ['name' => $user->name, 'email' => 'new@example.com'])->assertSessionHasNoErrors();
+        $this->actingAs($user)->patch(route('profile.update'), ['name' => $user->name, 'email' => 'new@example.com', 'current_password' => 'password'])->assertSessionHasNoErrors();
 
         $subjects = array_values(array_filter($this->subjects(), fn ($subject) => str_ends_with($subject, 'is your windsms code')));
         $this->assertCount(1, $subjects);
@@ -50,8 +51,8 @@ class AccountEmailsTest extends TestCase
         $user = User::factory()->unverified()->create();
         Mail::shouldReceive('mailer')->andThrow(new \RuntimeException('Mail server is down'));
 
-        $this->assertFalse(app(\App\Services\EmailCodeService::class)->send($user));
-        $this->assertSame(0, app(\App\Services\EmailCodeService::class)->secondsUntilResend($user));
+        $this->assertFalse(app(EmailCodeService::class)->send($user));
+        $this->assertSame(0, app(EmailCodeService::class)->secondsUntilResend($user));
     }
 
     public function test_resetting_a_password(): void

@@ -30,7 +30,7 @@ class ProfileController extends Controller
         $user = $request->user();
         // An address nobody confirmed may belong to a stranger.
         $oldEmail = $user->hasVerifiedEmail() ? $user->email : null;
-        $user->fill($request->validated());
+        $user->fill($request->safe()->except('current_password'));
 
         if ($user->isDirty('email')) {
             $user->email_verified_at = null;
@@ -59,6 +59,11 @@ class ProfileController extends Controller
         ]);
 
         $user = $request->user();
+
+        // Or a new account would be a way around it.
+        if ($user->wallet_frozen_at) {
+            return back()->with('error', 'Your wallet is on hold, so your account cannot be deleted yet. Please contact support.');
+        }
 
         Auth::logout();
 

@@ -1,5 +1,6 @@
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
 import Field from '@/components/phone/field';
+import PasswordField from '@/components/phone/password-field';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import SettingsLayout from '@/layouts/settings-layout';
@@ -13,6 +14,7 @@ export default function Profile() {
         name: user.name,
         phone: user.phone ?? '',
         email: user.email,
+        current_password: '',
     });
     const field = (name) => ({
         name,
@@ -34,7 +36,7 @@ export default function Profile() {
                 className="flex flex-col gap-3.5"
                 onSubmit={(e) => {
                     e.preventDefault();
-                    form.patch(ProfileController.update().url, { preserveScroll: true, onSuccess: () => form.setDefaults() });
+                    form.patch(ProfileController.update().url, { preserveScroll: true, onSuccess: () => form.setDefaults({ ...form.data, current_password: '' }).setData('current_password', '') });
                 }}
             >
                 <Field label="Business name" autoComplete="organization" maxLength={100} hint="This is what customers will know you by." {...field('business_name')} />
@@ -48,6 +50,15 @@ export default function Profile() {
                     hint={newEmail ? "We'll send a 6-digit code to this address to confirm it." : undefined}
                     {...field('email')}
                 />
+                {newEmail && (
+                    <PasswordField
+                        label="Your password"
+                        required
+                        autoComplete="current-password"
+                        hint="To make sure it's you changing the email."
+                        {...field('current_password')}
+                    />
+                )}
                 <Button size="xl" className="mt-1" disabled={form.processing || !form.isDirty} data-test="update-profile-button">
                     {form.processing && <Spinner />}
                     {form.recentlySuccessful ? 'Saved' : 'Save changes'}

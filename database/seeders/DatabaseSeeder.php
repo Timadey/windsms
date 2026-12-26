@@ -13,6 +13,11 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        // Its password is public.
+        if (app()->isProduction()) {
+            return;
+        }
+
         // User::factory(10)->create();
 
         User::firstOrCreate(

@@ -35,7 +35,11 @@ class SenderIdController extends Controller
 
     public function approve(SenderId $senderId)
     {
-        $this->senderIdService->approveSenderId($senderId);
+        try {
+            $this->senderIdService->approveSenderId($senderId);
+        } catch (\Exception $e) {
+            return back()->with('error', $this->reason($e));
+        }
 
         return redirect()->back()
             ->with('success', "Sender ID '{$senderId->sender_id}' has been approved.");

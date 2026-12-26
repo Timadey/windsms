@@ -2,14 +2,25 @@
 
 namespace Database\Factories;
 
+use App\Models\Campaign;
+use App\Models\SenderId;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Campaign>
+ * @extends Factory<Campaign>
  */
 class CampaignFactory extends Factory
 {
+    /** Campaigns only go out under a name their owner may use. */
+    public function configure(): static
+    {
+        return $this->afterCreating(fn (Campaign $campaign) => $campaign->sender_id && SenderId::firstOrCreate(
+            ['user_id' => $campaign->user_id, 'sender_id' => $campaign->sender_id],
+            ['purpose' => 'Test', 'status' => 'approved', 'approved_at' => now(), 'corporate_approved_at' => now()],
+        ));
+    }
+
     /**
      * Define the model's default state.
      *

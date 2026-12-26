@@ -37,7 +37,7 @@ class DashboardTest extends TestCase
         app(WalletService::class)->adjust($user, 1000, 'Test money');
         Subscriber::factory()->create(['user_id' => $user->id]);
         SenderId::factory()->create(['user_id' => $user->id, 'status' => 'pending']);
-        $campaign = Campaign::factory()->create(['user_id' => $user->id, 'status' => 'completed', 'completed_at' => now(), 'sent_count' => 4, 'is_recurring' => false]);
+        $campaign = Campaign::factory()->create(['user_id' => $user->id, 'status' => 'completed', 'completed_at' => now(), 'sent_count' => 4, 'is_recurring' => false, 'sender_id' => null]);
 
         foreach (['delivered', 'delivered', 'delivered', 'undelivered'] as $i => $status) {
             $campaign->logs()->create(['user_id' => $user->id, 'phone_number' => "0803000000{$i}", 'message_sent' => 'Hi', 'status' => 'sent', 'delivery_status' => $status, 'sent_at' => now()]);

@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\WalletFrozenException;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Models\WalletEntry;
+use App\Services\Wallet\DisputeService;
 use App\Services\Wallet\PaystackFee;
 use App\Services\Wallet\PricingService;
 use App\Services\Wallet\TopUpService;
@@ -16,12 +18,13 @@ class BillingController extends Controller
 {
     /** What each history filter shows. */
     private const FILTERS = [
-        'top-ups' => [WalletEntry::TOP_UP, WalletEntry::ADJUSTMENT],
+        'top-ups' => [WalletEntry::TOP_UP, WalletEntry::ADJUSTMENT, WalletEntry::DISPUTE],
         'spending' => [WalletEntry::CHARGE, WalletEntry::REFUND],
     ];
 
     public function __construct(
-        protected TopUpService $topUps
+        protected TopUpService $topUps,
+        protected DisputeService $disputes,
     ) {}
 
     public function index(Request $request, PricingService $pricing)
@@ -58,6 +61,10 @@ class BillingController extends Controller
 
     public function create(Request $request, PricingService $pricing)
     {
+        if ($request->user()->wallet_frozen_at) {
+            return redirect()->route('billing.index')->with('error', (new WalletFrozenException)->getMessage());
+        }
+
         $amount = (int) $request->query('amount');
 
         return Inertia::render('billing/top-up', [
@@ -92,6 +99,8 @@ class BillingController extends Controller
 
             // Redirect to Paystack checkout
             return Inertia::location($result['authorization_url']);
+        } catch (WalletFrozenException $e) {
+            return redirect()->route('billing.index')->with('error', $e->getMessage());
         } catch (\Exception $e) {
             logger()->error('Wallet top-up failed to start', ['error' => $e->getMessage(), 'user_id' => $request->user()->id]);
 
@@ -153,7 +162,14 @@ class BillingController extends Controller
 
         logger()->info('Paystack webhook', ['event' => $event, 'reference' => $payload['data']['reference'] ?? null]);
 
-        // We only process successful charge events
+        if (in_array($event, ['charge.dispute.create', 'charge.dispute.remind', 'charge.dispute.resolve'], true)) {
+            // An error here answers 500, so Paystack sends it again.
+            $this->disputes->handle($payload);
+
+            return response()->json(['message' => 'Dispute received']);
+        }
+
+        // The only other event we act on
         if ($event === 'charge.success') {
             try {
                 $result = $this->topUps->confirm($payload);

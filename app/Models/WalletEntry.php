@@ -18,6 +18,9 @@ class WalletEntry extends Model
 
     public const ADJUSTMENT = 'adjustment';
 
+    /** A top up the bank took back. */
+    public const DISPUTE = 'dispute';
+
     protected $guarded = ['id'];
 
     protected $casts = [

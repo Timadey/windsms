@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\SmsBatchStatus;
 use App\Enums\SmsRoute;
 use App\Jobs\SubmitSmsBatch;
+use App\Models\CampaignLog;
 use App\Models\SenderId;
 use App\Models\SmsBatch;
 use App\Models\Subscriber;
@@ -13,6 +14,7 @@ use App\Services\Sms\SmsService;
 use App\Services\Wallet\PricingService;
 use App\Services\Wallet\SmsBillingService;
 use App\Services\Wallet\WalletService;
+use App\Support\Search;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -42,6 +44,8 @@ class SingleSmsService
 
         $batch = DB::transaction(function () use ($user, $route, $provider, $data, $message, $pages, $pricePerPage, $phoneNumber, $subscriberId) {
             $this->wallet->hold($user->id, $pages * $pricePerPage, $this->billing->describe("SMS to {$phoneNumber}", 1, $pages, $pricePerPage), messages: 1);
+            // After the hold, which makes messages sent at the same moment wait for each other.
+            $this->refuseTooMany($user, $phoneNumber);
 
             $batch = SmsBatch::create([
                 'user_id' => $user->id,
@@ -77,6 +81,25 @@ class SingleSmsService
         };
     }
 
+    /** Nobody should be flooded by one customer, even one who pays for it. */
+    private function refuseTooMany(User $user, string $phoneNumber): void
+    {
+        $limit = config('sms.single_sms_per_number_daily');
+        $number = formatPhoneNumber($phoneNumber, false);
+
+        $today = CampaignLog::where('user_id', $user->id)
+            ->whereNull('campaign_id')
+            ->where('created_at', '>=', today())
+            ->where('status', '!=', 'failed') // Never left us.
+            // The same person can be saved as 0801... and 234801...
+            ->whereIn('phone_number', [$phoneNumber, formatPhoneNumber($phoneNumber), $number, "+{$number}"])
+            ->count();
+
+        if ($today >= $limit) {
+            throw new \Exception("You have already sent {$limit} single messages to this number today. You can send it more tomorrow.");
+        }
+    }
+
     /**
      * @return array{0: string, 1: int|null}
      */
@@ -99,8 +122,8 @@ class SingleSmsService
     {
         return Subscriber::where('user_id', $user->id)
             ->where(function ($q) use ($query) {
-                $q->whereLike('name', "%{$query}%")
-                    ->orWhereLike('phone_number', "%{$query}%");
+                Search::contains($q, 'name', $query);
+                Search::contains($q, 'phone_number', $query, 'or');
             })
             ->limit(20)
             ->get(['id', 'name', 'phone_number']);

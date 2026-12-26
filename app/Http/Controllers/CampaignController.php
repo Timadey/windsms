@@ -8,6 +8,7 @@ use App\Models\Campaign;
 use App\Services\CampaignReportService;
 use App\Services\CampaignService;
 use App\Services\Wallet\CampaignQuoteService;
+use App\Support\Search;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -20,13 +21,13 @@ class CampaignController extends Controller
     public function index(Request $request)
     {
         $filter = in_array($request->query('show'), ['sending', 'scheduled', 'done'], true) ? $request->query('show') : null;
-        $search = trim((string) $request->query('search'));
+        $search = $request->string('search')->trim()->substr(0, 100)->value();
 
         return Inertia::render('Campaigns/Index', [
             'campaigns' => $request->user()->campaigns()
                 ->withTracking()
                 ->when($filter, fn ($q) => $q->inStage($filter))
-                ->when($search !== '', fn ($q) => $q->whereLike('name', "%{$search}%"))
+                ->when($search !== '', fn ($q) => Search::contains($q, 'name', $search))
                 ->latest('id')
                 ->paginate(15)
                 ->withQueryString()
@@ -43,7 +44,7 @@ class CampaignController extends Controller
         } catch (InsufficientBalanceException $e) {
             return back()->withErrors(['balance' => $e->getMessage()]);
         } catch (\Exception $e) {
-            return back()->with('error', $e->getMessage());
+            return back()->with('error', $this->reason($e));
         }
 
         // Null when a second tap arrives after the first one has sent it.
@@ -111,7 +112,7 @@ class CampaignController extends Controller
         try {
             $resend = $reports->resendOnCorporate($campaign, $request->integer('quoted_kobo') ?: null);
         } catch (\Exception $e) {
-            return back()->with('error', $e->getMessage());
+            return back()->with('error', $this->reason($e));
         }
 
         return $resend ? redirect()->route('campaigns.sent', $resend) : back();
@@ -141,7 +142,7 @@ class CampaignController extends Controller
 
             return redirect()->back()->with('success', $message);
         } catch (\Exception $e) {
-            return redirect()->back()->with('error', $e->getMessage());
+            return redirect()->back()->with('error', $this->reason($e));
         }
     }
 }

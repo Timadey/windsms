@@ -4,12 +4,15 @@ namespace App\Jobs;
 
 use App\Enums\SmsBatchStatus;
 use App\Exceptions\InsufficientBalanceException;
+use App\Exceptions\WalletFrozenException;
 use App\Models\Campaign;
 use App\Models\CampaignLog;
 use App\Models\SenderId;
 use App\Models\SmsBatch;
 use App\Models\Subscriber;
+use App\Models\User;
 use App\Notifications\CampaignPausedLowBalance;
+use App\Notifications\CampaignPausedSenderId;
 use App\Services\AudienceService;
 use App\Services\CampaignProgressService;
 use App\Services\MessageRenderer;
@@ -80,6 +83,12 @@ class SendCampaignSms implements ShouldQueue
             return true;
         }
 
+        if (User::isFrozen($this->campaign->user_id)) {
+            $this->campaign->update(['status' => 'paused']);
+
+            return true;
+        }
+
         if ($this->campaign->status !== 'processing') {
             $this->campaign->update(['status' => 'processing']);
         }
@@ -88,10 +97,24 @@ class SendCampaignSms implements ShouldQueue
             return true;
         }
 
+        // Approval can be taken back while a campaign waits for its time.
+        if (! SenderId::allows($this->campaign->user_id, $this->campaign->sender_id, $this->campaign->route)) {
+            $this->undoPlan($billing);
+            $this->campaign->update(['status' => 'paused']);
+            Log::warning("Campaign {$this->campaign->id} not started: its sender ID is not approved.");
+            $this->campaign->user->notify(new CampaignPausedSenderId($this->campaign));
+
+            return true;
+        }
+
         try {
             $billing->holdCampaign($this->campaign);
         } catch (InsufficientBalanceException $e) {
             $this->block($e);
+
+            return true;
+        } catch (WalletFrozenException) {
+            $this->campaign->update(['status' => 'paused']);
 
             return true;
         }
@@ -114,6 +137,9 @@ class SendCampaignSms implements ShouldQueue
                 } catch (InsufficientBalanceException $e) {
                     $this->undoPlan($billing);
                     $this->block($e);
+                } catch (WalletFrozenException) {
+                    $this->undoPlan($billing);
+                    $this->campaign->update(['status' => 'paused']);
                 }
 
                 return true;

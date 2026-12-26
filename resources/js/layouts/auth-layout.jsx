@@ -1,3 +1,4 @@
+import FlashMessage from '@/components/flash-message';
 import Kito from '@/components/kito';
 import Breeze from '@/components/phone/breeze';
 import { home } from '@/routes';
@@ -8,6 +9,7 @@ export default function AuthLayout({ title, heading = title, lead, pose = 'hello
     return (
         <div className="min-h-svh bg-background leading-[1.45] md:flex md:items-center md:justify-center md:p-10">
             <Head title={title} />
+            <FlashMessage />
             <div className="mx-auto w-full max-w-lg overflow-hidden md:rounded-3xl md:border">
                 <header className="relative overflow-hidden bg-breeze px-5 pt-5 pb-10 text-white">
                     <Breeze className="top-16 -right-24" />

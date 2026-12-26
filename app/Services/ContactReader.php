@@ -8,6 +8,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
 use OpenSpout\Reader\CSV;
 use OpenSpout\Reader\XLSX;
+use ZipArchive;
 
 /**
  * Finds names and phone numbers in whatever people have: a pasted list, a
@@ -16,6 +17,10 @@ use OpenSpout\Reader\XLSX;
 class ContactReader
 {
     public const MAX_ROWS = 20_000;
+
+    private const MAX_COLUMNS = 50;
+
+    private const MAX_UNPACKED_BYTES = 100_000_000;
 
     private const PHONE_HEADINGS = ['phone', 'mobile', 'tel', 'gsm', 'whatsapp', 'number', 'contact'];
 
@@ -120,7 +125,7 @@ class ContactReader
 
     private function cleanName(string $name): string
     {
-        $name = preg_replace('/^\s*\d+[.)]\s+/', '', $name); // "12. Ada"
+        $name = preg_replace('/^\s*\d+[.)]\s+/', '', mb_substr($name, 0, 200)); // "12. Ada"
         $name = trim(preg_replace('/\s+/u', ' ', $name), " \t,;:|-–—\"'()[]<>*•");
 
         return mb_substr($name, 0, 100);
@@ -135,6 +140,7 @@ class ContactReader
 
         try {
             if ($excel) {
+                $this->refuseHuge($path);
                 $reader = new XLSX\Reader;
             } else {
                 $options = new CSV\Options;
@@ -147,7 +153,7 @@ class ContactReader
 
             foreach ($reader->getSheetIterator() as $sheet) {
                 foreach ($sheet->getRowIterator() as $row) {
-                    $rows[] = array_map($this->cell(...), array_values($row->toArray()));
+                    $rows[] = array_map($this->cell(...), array_slice(array_values($row->toArray()), 0, self::MAX_COLUMNS));
 
                     if (count($rows) > self::MAX_ROWS + 1) {
                         break;
@@ -174,12 +180,32 @@ class ContactReader
         return $rows;
     }
 
+    /** An .xlsx is a zip: a few MB can unpack to many GB. */
+    private function refuseHuge(string $path): void
+    {
+        $zip = new ZipArchive;
+
+        if ($zip->open($path, ZipArchive::RDONLY) !== true) {
+            throw new \RuntimeException('Not a spreadsheet.');
+        }
+
+        $size = 0;
+        for ($i = 0; $i < $zip->numFiles; $i++) {
+            $size += $zip->statIndex($i)['size'] ?? 0;
+        }
+        $zip->close();
+
+        if ($size > self::MAX_UNPACKED_BYTES) {
+            throw new \RuntimeException('Spreadsheet unpacks to too much.');
+        }
+    }
+
     private function cell(mixed $value): string
     {
         return match (true) {
             // Excel keeps 08031234567 as the number 8031234567.
             is_float($value) => sprintf('%.0f', $value),
-            is_int($value), is_string($value) => trim((string) $value),
+            is_int($value), is_string($value) => trim(mb_substr((string) $value, 0, 200)),
             $value instanceof DateTimeInterface, is_bool($value) => '',
             default => '',
         };

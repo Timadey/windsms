@@ -68,7 +68,7 @@ A modern, full-featured SMS campaign management system built with Laravel 12 and
 
 ## 📋 Requirements
 
-- PHP 8.2 or higher
+- PHP 8.4.1 or higher
 - Composer
 - Node.js 18 or higher
 - NPM or Yarn

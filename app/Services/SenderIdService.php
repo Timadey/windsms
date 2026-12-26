@@ -47,6 +47,10 @@ class SenderIdService
      */
     public function approveSenderId(SenderId $senderId): SenderId
     {
+        if ($holder = $senderId->approvedElsewhere()) {
+            throw new \Exception("{$holder->user->email} already sends as {$holder->sender_id}. Reject or delete theirs first if this customer is the rightful owner.");
+        }
+
         $senderId->approve();
 
         // Not again when the button is pressed twice.

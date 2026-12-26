@@ -252,8 +252,8 @@ class CampaignDraftController extends Controller
             return back()->withErrors(['phone' => 'Enter a Nigerian mobile number, like 0803 456 7890.']);
         }
 
-        if ($campaign['route'] === SmsRoute::Corporate->value && ! $this->allowsCorporate($user, $campaign['sender_id'])) {
-            return back()->withErrors(['phone' => 'This sender ID is not approved for the corporate route.']);
+        if (! SenderId::allows($user->id, $campaign['sender_id'], SmsRoute::from($campaign['route']))) {
+            return back()->withErrors(['phone' => 'This sender ID is not approved for the selected route.']);
         }
 
         try {
@@ -264,7 +264,7 @@ class CampaignDraftController extends Controller
         } catch (InsufficientBalanceException) {
             return back()->withErrors(['phone' => 'Your wallet does not have enough for a test message.']);
         } catch (\Exception $e) {
-            return back()->withErrors(['phone' => $e->getMessage()]);
+            return back()->withErrors(['phone' => $this->reason($e)]);
         }
 
         return back()->with('success', "Test sent to {$phone}.");

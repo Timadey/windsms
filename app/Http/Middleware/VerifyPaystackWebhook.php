@@ -10,21 +10,28 @@ class VerifyPaystackWebhook
 {
     public function handle(Request $request, Closure $next): Response
     {
-        // we are going to log all webhooks from paystack in json format, should in case we need to repush by ourselves, due to failure
-        logger()->channel('paystack')->info($request->getContent());
-        // Ensure POST + signature exists
-        if ($request->method() !== 'POST' || ! $request->hasHeader('x-paystack-signature')) {
+        $secret = (string) config('services.paystack.secret');
+
+        // Without a key anyone could work out a valid signature.
+        if ($secret === '') {
+            logger()->error('Paystack webhook refused: PAYSTACK_SECRET_KEY is not set.');
+
+            return response('Not available', 503);
+        }
+
+        $signature = $request->header('x-paystack-signature');
+
+        if (! is_string($signature)) {
             return response('Invalid request', 400);
         }
 
-        // Signature validation (HMAC-SHA512)
-        $secret = config('services.paystack.secret');
-        $signature = $request->header('x-paystack-signature');
-        $computed = hash_hmac('sha512', $request->getContent(), $secret);
-
-        if (! hash_equals($signature, $computed)) {
+        if (! hash_equals(hash_hmac('sha512', $request->getContent(), $secret), $signature)) {
             return response('Invalid signature', 403);
         }
+
+        // The whole message as Paystack sent it, in case we have to replay it
+        // ourselves. Only genuine ones, so strangers cannot fill the log.
+        logger()->channel('paystack')->info($request->getContent());
 
         return $next($request);
     }

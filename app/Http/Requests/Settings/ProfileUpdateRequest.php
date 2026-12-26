@@ -19,7 +19,10 @@ class ProfileUpdateRequest extends FormRequest
 
     public function messages(): array
     {
-        return ['phone.regex' => 'Enter a Nigerian mobile number, like 0803 456 7890.'];
+        return [
+            'current_password.required' => 'Enter your password to change your email.',
+            'phone.regex' => 'Enter a Nigerian mobile number, like 0803 456 7890.',
+        ];
     }
 
     /**
@@ -42,6 +45,11 @@ class ProfileUpdateRequest extends FormRequest
                 'max:255',
                 Rule::unique(User::class)->ignore($this->user()->id),
             ],
+            // Whoever controls the email can reset the password, so an open
+            // screen is not enough to change it.
+            'current_password' => $this->input('email') === $this->user()->email
+                ? ['exclude']
+                : ['required', 'current_password'],
         ];
     }
 }

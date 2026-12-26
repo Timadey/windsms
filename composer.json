@@ -9,14 +9,14 @@
     ],
     "license": "MIT",
     "require": {
-        "php": "^8.2",
+        "php": "^8.4.1",
         "inertiajs/inertia-laravel": "^2.0",
         "laravel/fortify": "^1.30",
         "laravel/framework": "^12.0",
         "laravel/tinker": "^2.10.1",
         "laravel/wayfinder": "^0.1.9",
         "league/csv": "^9.27",
-        "openai-php/laravel": "^0.17.1",
+        "openai-php/laravel": "^0.22",
         "openspout/openspout": "^4.28",
         "timadey/laravel-lazy-settings": "^0.1.0"
     },

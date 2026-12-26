@@ -11,6 +11,7 @@ use App\Models\SmsBatch;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Notifications\CampaignDeliveryReport;
+use App\Services\Wallet\SmsBillingService;
 use App\Services\Wallet\TopUpService;
 use App\Services\Wallet\WalletService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -79,6 +80,18 @@ class MoneyEmailsTest extends TestCase
         $this->assertLinksTo($email, route('billing.top-up.create', ['amount' => 50_000, 'return' => "campaign:{$campaign->id}"]));
     }
 
+    public function test_a_campaign_whose_sender_id_lost_its_approval(): void
+    {
+        $campaign = $this->campaign(['08030000001'], ['status' => 'scheduled']);
+        $this->user->senderIds()->sole()->reject('Belongs to someone else');
+        SendCampaignSms::dispatchSync($campaign);
+
+        $email = $this->email("Bisi's <new> menu is paused: check your sender ID", $this->user->email);
+        $this->assertSays($email, 'Hi Bisi,', 'BISI', 'for the Promo route any more', 'charged');
+        $this->assertStringNotContainsString('<new>', $email->getHtmlBody());
+        $this->assertLinksTo($email, route('sender-ids.index'));
+    }
+
     public function test_a_report_after_six_hours_then_only_the_later_refunds(): void
     {
         app(WalletService::class)->adjust($this->user, 100_000, 'Money');
@@ -102,7 +115,7 @@ class MoneyEmailsTest extends TestCase
         $this->assertCount(1, $this->subjects());
 
         $late->update(['delivery_status' => 'undelivered']);
-        app(\App\Services\Wallet\SmsBillingService::class)->settle($late->smsBatch);
+        app(SmsBillingService::class)->settle($late->smsBatch);
         $this->artisan('campaigns:send-emails');
         $this->artisan('campaigns:send-emails');
 

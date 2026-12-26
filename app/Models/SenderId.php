@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\SmsRoute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -54,6 +55,29 @@ class SenderId extends Model
     public function scopeRejected($query)
     {
         return $query->where('status', 'rejected');
+    }
+
+    /**
+     * Another customer who may already use this name, however it is spelled:
+     * phones show "GT Bank" and "gtbank" as good as the same.
+     */
+    public function approvedElsewhere(): ?self
+    {
+        return self::approved()->where('user_id', '!=', $this->user_id)
+            ->whereRaw("REPLACE(LOWER(sender_id), ' ', '') = ?", [str_replace(' ', '', strtolower($this->sender_id))])
+            ->first();
+    }
+
+    /** Whether this user may send under a name on a route right now. */
+    public static function allows(int $userId, ?string $name, SmsRoute $route): bool
+    {
+        if (in_array($name, [null, self::SHARED], true) && $route === SmsRoute::Promotional) {
+            return true;
+        }
+
+        return self::where('user_id', $userId)->where('sender_id', $name)->approved()
+            ->when($route === SmsRoute::Corporate, fn ($q) => $q->whereNotNull('corporate_approved_at'))
+            ->exists();
     }
 
     /**

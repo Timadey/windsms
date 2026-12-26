@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Controllers\Admin\DisputeController;
 use App\Http\Controllers\Admin\PricingController;
 use App\Http\Controllers\Admin\SenderIdController as AdminSenderIdController;
+use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\BillingController;
 use App\Http\Controllers\CampaignController;
 use App\Http\Controllers\CampaignDraftController;
@@ -9,6 +11,7 @@ use App\Http\Controllers\ContactImportController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EmailCodeController;
 use App\Http\Controllers\SenderIdController;
+use App\Http\Controllers\SingleSmsController;
 use App\Http\Controllers\SubscriberController;
 use App\Http\Controllers\TagController;
 use App\Services\Wallet\PricingService;
@@ -42,8 +45,8 @@ Route::get('/terms', function () {
 })->name('terms');
 
 Route::middleware('auth')->group(function () {
-    Route::post('email/verify/code', [EmailCodeController::class, 'verify'])->middleware('throttle:10,1')->name('verification.code');
-    Route::put('email/verify/address', [EmailCodeController::class, 'changeAddress'])->middleware('throttle:5,60')->name('verification.address');
+    Route::post('email/verify/code', [EmailCodeController::class, 'verify'])->middleware('throttle:10,1,verification.code:')->name('verification.code');
+    Route::put('email/verify/address', [EmailCodeController::class, 'changeAddress'])->middleware('throttle:5,60,verification.address:')->name('verification.address');
 });
 
 Route::middleware(['auth', 'verified'])->group(function () {
@@ -53,7 +56,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('contacts', [SubscriberController::class, 'index'])->name('subscribers.index');
     Route::post('contacts', [SubscriberController::class, 'store'])->name('subscribers.store');
     Route::get('contacts/all', [TagController::class, 'all'])->name('subscribers.all');
-    Route::post('contacts/import', [ContactImportController::class, 'store'])->middleware('throttle:20,1')->name('subscribers.import.store');
+    Route::post('contacts/import', [ContactImportController::class, 'store'])->middleware('throttle:20,1,subscribers.import.store:')->name('subscribers.import.store');
     Route::get('contacts/import', [ContactImportController::class, 'show'])->name('subscribers.import.show');
     Route::put('contacts/import', [ContactImportController::class, 'save'])->name('subscribers.import.save');
     Route::post('contacts/groups', [TagController::class, 'store'])->name('tags.store');
@@ -72,34 +75,34 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/', 'who');
         Route::put('/', 'saveWho')->name('.who.save');
         Route::delete('/', 'destroy')->name('.discard');
-        Route::post('audience', 'audience')->middleware('throttle:120,1')->name('.audience');
+        Route::post('audience', 'audience')->middleware('throttle:120,1,campaigns.create.audience:')->name('.audience');
         Route::get('message', 'message')->name('.message');
         Route::put('message', 'saveMessage')->name('.message.save');
         Route::get('mixer', 'mixer')->name('.mixer');
-        Route::post('mixer', 'mix')->middleware('throttle:10,1')->name('.mix');
+        Route::post('mixer', 'mix')->middleware('throttle:mixer')->name('.mix');
         Route::put('mixer', 'keepVersions')->name('.mixer.save');
         Route::get('review', 'review')->name('.review');
         Route::put('review', 'saveReview')->name('.review.save');
-        Route::post('test', 'test')->middleware('throttle:5,1')->name('.test');
+        Route::post('test', 'test')->middleware('throttle:5,1,campaigns.create.test:')->name('.test');
     });
-    Route::post('campaigns', [CampaignController::class, 'store'])->name('campaigns.store');
+    Route::post('campaigns', [CampaignController::class, 'store'])->middleware('throttle:20,1,campaigns.store:')->name('campaigns.store');
     Route::get('campaigns/{campaign}', [CampaignController::class, 'show'])->name('campaigns.show');
     Route::get('campaigns/{campaign}/sent', [CampaignController::class, 'sent'])->name('campaigns.sent');
     Route::get('campaigns/{campaign}/report', [CampaignController::class, 'report'])->name('campaigns.report');
-    Route::post('campaigns/{campaign}/resend', [CampaignController::class, 'resend'])->middleware('throttle:10,1')->name('campaigns.resend');
-    Route::post('campaigns/{campaign}/restart', [CampaignController::class, 'restart'])->name('campaigns.restart');
+    Route::post('campaigns/{campaign}/resend', [CampaignController::class, 'resend'])->middleware('throttle:10,1,campaigns.resend:')->name('campaigns.resend');
+    Route::post('campaigns/{campaign}/restart', [CampaignController::class, 'restart'])->middleware('throttle:10,1,campaigns.restart:')->name('campaigns.restart');
 
     // Single SMS
-    Route::get('single-sms', [\App\Http\Controllers\SingleSmsController::class, 'index'])->name('single-sms.index');
-    Route::get('single-sms/create', [\App\Http\Controllers\SingleSmsController::class, 'create'])->name('single-sms.create');
-    Route::post('single-sms', [\App\Http\Controllers\SingleSmsController::class, 'store'])->name('single-sms.store');
-    Route::get('single-sms/search-subscribers', [\App\Http\Controllers\SingleSmsController::class, 'searchSubscribers'])->name('single-sms.search-subscribers');
+    Route::get('single-sms', [SingleSmsController::class, 'index'])->name('single-sms.index');
+    Route::get('single-sms/create', [SingleSmsController::class, 'create'])->name('single-sms.create');
+    Route::post('single-sms', [SingleSmsController::class, 'store'])->middleware('throttle:30,1,single-sms.store:')->name('single-sms.store');
+    Route::get('single-sms/search-subscribers', [SingleSmsController::class, 'searchSubscribers'])->name('single-sms.search-subscribers');
 
     // Billing dashboard
     Route::get('/billing', [BillingController::class, 'index'])->name('billing.index');
     Route::put('/billing/reminder', [BillingController::class, 'reminder'])->name('billing.reminder');
     Route::get('/billing/top-up', [BillingController::class, 'create'])->name('billing.top-up.create');
-    Route::post('/billing/top-up', [BillingController::class, 'store'])->middleware('throttle:10,1')->name('billing.top-up.store');
+    Route::post('/billing/top-up', [BillingController::class, 'store'])->middleware('throttle:10,1,billing.top-up.store:')->name('billing.top-up.store');
     Route::get('/billing/top-up/{reference}', [BillingController::class, 'show'])->name('billing.top-up.show');
     // Payment callback (after Paystack redirect)
     Route::get('/subscription/payment/callback', [BillingController::class, 'paymentCallback'])
@@ -108,7 +111,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // User Sender ID Routes
     Route::resource('sender-ids', SenderIdController::class)->only([
         'index', 'create', 'store', 'show', 'destroy',
-    ]);
+    ])->middlewareFor('store', 'throttle:10,60,sender-ids.store:'); // Each request emails the team.
 
     // Admin Sender ID Routes (add middleware for admin)
     Route::middleware(['admin', 'admin.two-factor'])->prefix('admin')->group(function () {
@@ -118,6 +121,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('sender-ids/{senderId}/reject', [AdminSenderIdController::class, 'reject'])->name('admin.sender-ids.reject');
         Route::delete('sender-ids/{senderId}', [AdminSenderIdController::class, 'destroy'])->name('admin.sender-ids.destroy');
 
+        // Disputed payments, and the customers frozen because of them
+        Route::get('disputes', [DisputeController::class, 'index'])->name('admin.disputes.index');
+        Route::post('disputes/customers/{user}/unfreeze', [DisputeController::class, 'unfreeze'])->name('admin.disputes.unfreeze');
+        Route::post('disputes/{dispute}/recover', [DisputeController::class, 'recover'])->name('admin.disputes.recover');
+
         // Prices per SMS page
         Route::get('pricing', [PricingController::class, 'index'])->name('admin.pricing.index');
         Route::post('pricing', [PricingController::class, 'update'])->name('admin.pricing.update');
@@ -125,8 +133,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('pricing/alerts/{alert}/dismiss', [PricingController::class, 'dismissCost'])->name('admin.pricing.dismiss-cost');
 
         // Settings
-        Route::get('settings', [\App\Http\Controllers\Admin\SettingController::class, 'index'])->name('admin.settings.index');
-        Route::post('settings', [\App\Http\Controllers\Admin\SettingController::class, 'update'])->name('admin.settings.update');
+        Route::get('settings', [SettingController::class, 'index'])->name('admin.settings.index');
+        Route::post('settings', [SettingController::class, 'update'])->name('admin.settings.update');
     });
 });
 

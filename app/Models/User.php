@@ -4,6 +4,7 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Services\EmailCodeService;
+use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -13,7 +14,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
 
 class User extends Authenticatable implements MustVerifyEmail
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
+    /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, TwoFactorAuthenticatable;
 
     /**
@@ -27,7 +28,6 @@ class User extends Authenticatable implements MustVerifyEmail
         'phone',
         'email',
         'password',
-        'is_admin',
         'low_balance_kobo',
     ];
 
@@ -58,6 +58,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'wallet_balance_kobo' => 'integer',
             'wallet_held_kobo' => 'integer',
             'is_admin' => 'boolean',
+            'wallet_frozen_at' => 'datetime',
         ];
     }
 
@@ -88,6 +89,17 @@ class User extends Authenticatable implements MustVerifyEmail
     public function senderIds(): HasMany
     {
         return $this->hasMany(SenderId::class);
+    }
+
+    /** Asked of the database, as a dispute can arrive at any moment. */
+    public static function isFrozen(int $id): bool
+    {
+        return self::whereKey($id)->whereNotNull('wallet_frozen_at')->exists();
+    }
+
+    public function paymentDisputes(): HasMany
+    {
+        return $this->hasMany(PaymentDispute::class)->latest('id');
     }
 
     public function walletEntries(): HasMany

@@ -3,6 +3,7 @@
 namespace App\Services\Wallet;
 
 use App\Exceptions\InsufficientBalanceException;
+use App\Exceptions\WalletFrozenException;
 use App\Models\Campaign;
 use App\Models\Transaction;
 use App\Models\User;
@@ -31,9 +32,32 @@ class WalletService
     }
 
     /**
+     * Take back a disputed top up, or as much of it as is left.
+     *
+     * @return int what was taken
+     */
+    public function takeBack(int $userId, int $kobo, string $description): int
+    {
+        $this->assertPositive($kobo);
+
+        return DB::transaction(function () use ($userId, $kobo, $description) {
+            $balance = (int) DB::table('users')->where('id', $userId)->lockForUpdate()->value('wallet_balance_kobo');
+            $taken = min($kobo, $balance);
+
+            if ($taken > 0) {
+                DB::table('users')->where('id', $userId)->decrement('wallet_balance_kobo', $taken);
+                $this->record($userId, WalletEntry::DISPUTE, -$taken, $description);
+            }
+
+            return $taken;
+        });
+    }
+
+    /**
      * Set money aside before sending.
      *
      * @throws InsufficientBalanceException when the balance does not cover it
+     * @throws WalletFrozenException while a payment dispute is being looked at
      */
     public function hold(int $userId, int $kobo, string $description, ?Campaign $campaign = null, ?int $messages = null): void
     {
@@ -42,12 +66,14 @@ class WalletService
         DB::transaction(function () use ($userId, $kobo, $description, $campaign, $messages) {
             // Checked and taken in one statement, so two sends at the same
             // moment cannot both spend the last of the balance.
-            $held = DB::table('users')->where('id', $userId)->where('wallet_balance_kobo', '>=', $kobo)->update([
+            $held = DB::table('users')->where('id', $userId)->whereNull('wallet_frozen_at')->where('wallet_balance_kobo', '>=', $kobo)->update([
                 'wallet_balance_kobo' => DB::raw("wallet_balance_kobo - {$kobo}"),
                 'wallet_held_kobo' => DB::raw("wallet_held_kobo + {$kobo}"),
             ]);
 
             if ($held !== 1) {
+                throw_if(User::isFrozen($userId), WalletFrozenException::class);
+
                 throw new InsufficientBalanceException($kobo, $this->balance($userId));
             }
 

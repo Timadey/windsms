@@ -2,7 +2,7 @@ import BrandIcon from '@/components/brand-icon';
 import { logout } from '@/routes';
 import { edit as profile } from '@/routes/profile';
 import { router, usePage } from '@inertiajs/react';
-import { BadgePercent, LogOut, MessageSquare, Settings, ShieldCheck, SlidersHorizontal } from 'lucide-react';
+import { BadgePercent, LogOut, MessageSquare, Settings, ShieldAlert, ShieldCheck, SlidersHorizontal } from 'lucide-react';
 import { useState } from 'react';
 import admin from '../../routes/admin/index.ts';
 import senderIds from '../../routes/sender-ids/index.ts';
@@ -44,6 +44,7 @@ export default function AccountMenu({ name }) {
             {auth.isAdmin && (
                 <>
                     <ActionRow icon={<ShieldCheck />} title="Approve sender IDs" hint="Admin" href={admin.senderIds.index().url} />
+                    <ActionRow icon={<ShieldAlert />} title="Payment disputes" hint="Admin" href={admin.disputes.index().url} />
                     <ActionRow icon={<BadgePercent />} title="SMS pricing" hint="Admin" href={admin.pricing.index().url} />
                     <ActionRow icon={<SlidersHorizontal />} title="Admin settings" hint="Admin" href={admin.settings.index().url} />
                 </>

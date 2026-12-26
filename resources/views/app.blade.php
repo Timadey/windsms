@@ -8,7 +8,7 @@
 
         {{-- Before anything is drawn, so a dark phone never flashes light. use-appearance.jsx takes over from here. --}}
         @if ($appearance === 'system')
-            <script>
+            <script nonce="{{ Vite::cspNonce() }}">
                 document.documentElement.classList.toggle('dark', matchMedia('(prefers-color-scheme: dark)').matches);
             </script>
         @endif

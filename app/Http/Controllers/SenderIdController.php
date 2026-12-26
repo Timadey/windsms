@@ -41,7 +41,7 @@ class SenderIdController extends Controller
             return redirect()->route('sender-ids.index')
                 ->with('success', 'Sender ID requested. We approve it in 24 to 72 hours.');
         } catch (\Exception $e) {
-            return back()->with('error', $e->getMessage());
+            return back()->with('error', $this->reason($e));
         }
     }
 
@@ -72,7 +72,7 @@ class SenderIdController extends Controller
                 ->with('success', 'Sender ID deleted.');
         } catch (\Exception $e) {
             return redirect()->back()
-                ->with('error', $e->getMessage());
+                ->with('error', $this->reason($e));
         }
     }
 }
