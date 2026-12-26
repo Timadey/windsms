@@ -127,7 +127,7 @@ function Entry({ entry }) {
                         incoming ? 'bg-success-bg text-success' : 'bg-muted text-primary',
                     )}
                 >
-                    <BrandIcon name={incoming ? 'top-up' : 'send'} className="size-[22px]" />
+                    <BrandIcon name={incoming || entry.type === 'dispute' ? 'top-up' : 'send'} className="size-[22px]" />
                 </span>
                 <span className="min-w-0 flex-1">
                     <span className="block truncate text-[15px] font-bold">{title}</span>

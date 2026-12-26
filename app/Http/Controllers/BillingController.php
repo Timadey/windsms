@@ -18,7 +18,7 @@ class BillingController extends Controller
 {
     /** What each history filter shows. */
     private const FILTERS = [
-        'top-ups' => [WalletEntry::TOP_UP, WalletEntry::ADJUSTMENT],
+        'top-ups' => [WalletEntry::TOP_UP, WalletEntry::ADJUSTMENT, WalletEntry::DISPUTE],
         'spending' => [WalletEntry::CHARGE, WalletEntry::REFUND],
     ];
 

@@ -32,6 +32,28 @@ class WalletService
     }
 
     /**
+     * Take back a disputed top up, or as much of it as is left.
+     *
+     * @return int what was taken
+     */
+    public function takeBack(int $userId, int $kobo, string $description): int
+    {
+        $this->assertPositive($kobo);
+
+        return DB::transaction(function () use ($userId, $kobo, $description) {
+            $balance = (int) DB::table('users')->where('id', $userId)->lockForUpdate()->value('wallet_balance_kobo');
+            $taken = min($kobo, $balance);
+
+            if ($taken > 0) {
+                DB::table('users')->where('id', $userId)->decrement('wallet_balance_kobo', $taken);
+                $this->record($userId, WalletEntry::DISPUTE, -$taken, $description);
+            }
+
+            return $taken;
+        });
+    }
+
+    /**
      * Set money aside before sending.
      *
      * @throws InsufficientBalanceException when the balance does not cover it

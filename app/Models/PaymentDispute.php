@@ -13,8 +13,11 @@ class PaymentDispute extends Model
 
     protected $guarded = ['id'];
 
+    protected $attributes = ['recovered_kobo' => 0];
+
     protected $casts = [
         'amount_kobo' => 'integer',
+        'recovered_kobo' => 'integer',
         'due_at' => 'datetime',
         'resolved_at' => 'datetime',
         'reviewed_at' => 'datetime',
@@ -35,7 +38,19 @@ class PaymentDispute extends Model
         return match (true) {
             $this->resolved_at === null => 'open',
             $this->resolution === self::WON => 'won',
-            default => 'lost',
+            str_ends_with((string) $this->resolution, 'accepted') => 'lost',
+            default => 'closed', // Without saying how.
         };
+    }
+
+    /**
+     * What the customer still has from a payment the bank took back. The fee
+     * never reached their wallet, so it is not part of it.
+     */
+    public function owedKobo(): int
+    {
+        return $this->state() === 'lost' && $this->transaction->isCompleted()
+            ? max(0, min($this->amount_kobo, $this->transaction->amount_kobo) - $this->recovered_kobo)
+            : 0;
     }
 }

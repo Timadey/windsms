@@ -234,4 +234,75 @@ class PaymentDisputeTest extends TestCase
         $this->assertTrue($this->frozen());
         $this->assertNull(PaymentDispute::sole()->due_at);
     }
+
+    private function balance(): array
+    {
+        return [$this->user->fresh()->wallet_balance_kobo, $this->user->fresh()->wallet_held_kobo];
+    }
+
+    public function test_an_admin_takes_back_a_lost_payment_but_never_more_than_was_credited(): void
+    {
+        app(WalletService::class)->adjust($this->user, 1_400_000, 'More');
+        $this->dispute('resolve', ['resolution' => 'merchant-accepted']);
+        $recover = route('admin.disputes.recover', PaymentDispute::sole());
+
+        $this->actingAs($this->user->fresh())->post($recover)->assertUnauthorized();
+        $this->assertSame([1_500_000, 0], $this->balance());
+
+        // The ₦10,253.81 includes a fee that never reached the wallet.
+        $this->actingAs($this->admin())->post($recover)->assertSessionHas('success', fn ($text) => str_contains($text, '₦10,000.00'));
+        $this->post($recover)->assertSessionHas('error');
+
+        $this->assertSame([500_000, 0], $this->balance());
+        $this->assertTrue($this->frozen());
+        $entry = $this->user->walletEntries()->where('type', 'dispute')->sole();
+        $this->assertSame([-1_000_000, 500_000], [$entry->amount_kobo, $entry->balance_after_kobo]);
+
+        $this->actingAs($this->user->fresh())->get(route('billing.index', ['show' => 'top-ups']))
+            ->assertInertia(fn ($page) => $page->where('entries.data.0.amount_kobo', -1_000_000)->where('entries.data.0.type', 'dispute'));
+    }
+
+    public function test_taking_back_stops_at_zero_and_gets_the_rest_when_money_returns(): void
+    {
+        app(WalletService::class)->hold($this->user->id, 40_000, 'On its way');
+        $this->dispute('resolve', ['resolution' => 'auto-accepted']);
+        $recover = route('admin.disputes.recover', PaymentDispute::sole());
+        $this->actingAs($this->admin());
+
+        $this->post($recover)->assertSessionHas('success');
+        $this->assertSame([0, 40_000], $this->balance());
+        $this->post($recover)->assertSessionHas('error');
+
+        app(WalletService::class)->release($this->user->id, 40_000, 'Not delivered');
+        $this->post($recover)->assertSessionHas('success');
+        $this->assertSame([0, 0], $this->balance());
+        $this->assertSame([100_000, 900_000], [PaymentDispute::sole()->recovered_kobo, PaymentDispute::sole()->owedKobo()]);
+    }
+
+    public function test_nothing_is_taken_unless_the_dispute_was_lost_after_the_money_arrived(): void
+    {
+        $this->actingAs($this->admin());
+
+        $this->dispute();
+        $this->post(route('admin.disputes.recover', PaymentDispute::sole()))->assertSessionHas('error');
+        foreach (['declined', null] as $resolution) {
+            $this->dispute('resolve', ['resolution' => $resolution]);
+            $this->post(route('admin.disputes.recover', PaymentDispute::sole()))->assertSessionHas('error');
+        }
+        Transaction::query()->update(['status' => 'failed']);
+        $this->dispute('resolve', ['resolution' => 'auto-accepted']);
+        $this->post(route('admin.disputes.recover', PaymentDispute::sole()))->assertSessionHas('error');
+
+        $this->assertSame([100_000, 0], $this->balance());
+    }
+
+    public function test_only_the_disputed_part_is_taken_back(): void
+    {
+        $this->dispute();
+        $this->dispute('resolve', ['resolution' => 'merchant-accepted', 'refund_amount' => 30_000]);
+
+        $this->actingAs($this->admin())->post(route('admin.disputes.recover', PaymentDispute::sole()));
+
+        $this->assertSame([70_000, 0], $this->balance());
+    }
 }

@@ -124,6 +124,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         // Disputed payments, and the customers frozen because of them
         Route::get('disputes', [DisputeController::class, 'index'])->name('admin.disputes.index');
         Route::post('disputes/customers/{user}/unfreeze', [DisputeController::class, 'unfreeze'])->name('admin.disputes.unfreeze');
+        Route::post('disputes/{dispute}/recover', [DisputeController::class, 'recover'])->name('admin.disputes.recover');
 
         // Prices per SMS page
         Route::get('pricing', [PricingController::class, 'index'])->name('admin.pricing.index');

@@ -62,7 +62,8 @@ before the new version starts.
 - **Paystack webhook:** set it to `https://<your domain>/api/v1/webhooks/paystack/subscription`.
 - **Disputed payments:** when Paystack reports one, the customer's wallet is frozen and `ADMIN_NOTIFY_EMAIL` is told.
   Respond in the Paystack dashboard within 16 hours or it counts as accepted. Unfreeze the customer in the app, under
-  Payment disputes (admin). Unfreezing doesn't change their balance.
+  Payment disputes (admin). If you lose the dispute, the same
+  screen can take what is left of that payment out of their wallet. Unfreezing on its own doesn't change their balance.
 - **KudiSMS delivery updates:** KudiSMS doesn't sign them or publish its addresses. After the first one arrives, look for
   "KudiSMS callback received" in the `app` logs, ask KudiSMS to confirm that address is theirs and fixed, then set
   `KUDISMS_WEBHOOK_IPS` to it. From then on, knowing the secret web address isn't enough to fake an update. If they

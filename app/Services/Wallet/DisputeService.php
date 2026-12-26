@@ -18,6 +18,8 @@ use Illuminate\Support\Facades\Log;
  */
 class DisputeService
 {
+    public function __construct(private WalletService $wallet) {}
+
     /**
      * Handle charge.dispute.create, .remind and .resolve. Any of them can
      * arrive first or more than once; only news of a new dispute freezes, so
@@ -55,6 +57,8 @@ class DisputeService
             if ($resolved) {
                 $dispute->resolved_at ??= $this->time($data['resolvedAt'] ?? null) ?? now();
                 $dispute->resolution = $data['resolution'] ?? null;
+                // They can settle for less than was first claimed.
+                $dispute->amount_kobo = (int) ($data['refund_amount'] ?? 0) ?: $dispute->amount_kobo;
             }
 
             $dispute->save();
@@ -83,6 +87,30 @@ class DisputeService
         });
 
         Log::info('Wallet unfrozen', ['user_id' => $user->id, 'admin_id' => $admin->id]);
+    }
+
+    /**
+     * Once the bank has taken a payment back, take what is left of it out of
+     * the wallet too. Can be repeated, as money set aside may come back later.
+     *
+     * @return int what was taken
+     */
+    public function recover(PaymentDispute $dispute, User $admin): int
+    {
+        return DB::transaction(function () use ($dispute, $admin) {
+            $dispute = PaymentDispute::with('transaction')->lockForUpdate()->findOrFail($dispute->id);
+            $owed = $dispute->owedKobo();
+            $taken = $owed > 0
+                ? $this->wallet->takeBack($dispute->user_id, $owed, "Disputed payment: {$dispute->transaction->reference}, returned by the bank")
+                : 0;
+
+            if ($taken > 0) {
+                $dispute->increment('recovered_kobo', $taken);
+                Log::info('Disputed payment taken out of the wallet', ['dispute' => $dispute->id, 'kobo' => $taken, 'admin_id' => $admin->id]);
+            }
+
+            return $taken;
+        });
     }
 
     private function freeze(int $userId): void

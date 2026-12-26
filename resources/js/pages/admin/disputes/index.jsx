@@ -9,15 +9,16 @@ import { formatNaira } from '../../../lib/money.js';
 const states = {
     open: { label: 'Needs a response', className: 'bg-warning-bg text-warning' },
     won: { label: 'You won', className: 'bg-success-bg text-success' },
-    lost: { label: 'Money taken back', className: 'bg-danger-bg text-danger' },
+    lost: { label: 'You lost', className: 'bg-danger-bg text-danger' },
+    closed: { label: 'Closed, check Paystack', className: 'bg-muted text-muted-foreground' },
 };
 
 const when = (date) => new Date(date).toLocaleString('en-NG', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Africa/Lagos' });
 
 function unfreeze(customer) {
-    const lost = customer.disputes.filter((d) => d.state === 'lost').reduce((sum, d) => sum + d.amount_kobo, 0);
-    const warning = lost
-        ? `\n\nThe bank has taken back ${formatNaira(lost)}, but their wallet still has ${formatNaira(customer.wallet_balance_kobo)} they can spend.`
+    const owed = customer.disputes.reduce((sum, d) => sum + d.owed_kobo, 0);
+    const warning = owed && customer.wallet_balance_kobo
+        ? `\n\nThe bank returned ${formatNaira(owed)} to them that you have not taken back, and they can spend the ${formatNaira(customer.wallet_balance_kobo)} still in their wallet.`
         : customer.disputes.some((d) => d.state === 'open')
           ? '\n\nA dispute is still open, so the bank may yet take the money back.'
           : '';
@@ -25,6 +26,35 @@ function unfreeze(customer) {
     if (confirm(`Let ${customer.name} send and top up again?${warning}`)) {
         router.post(`/admin/disputes/customers/${customer.id}/unfreeze`, {}, { preserveScroll: true });
     }
+}
+
+function recover(customer, dispute, kobo) {
+    if (confirm(`Take ${formatNaira(kobo)} out of ${customer.name}'s wallet? They will see it in their wallet history.`)) {
+        router.post(`/admin/disputes/${dispute.id}/recover`, {}, { preserveScroll: true });
+    }
+}
+
+/** For a lost dispute: what came out of the wallet, and what still can. */
+function Recovery({ customer, dispute }) {
+    const available = Math.min(dispute.owed_kobo, customer.wallet_balance_kobo);
+
+    return (
+        <>
+            {dispute.recovered_kobo > 0 && (
+                <p className="text-success tabular-nums">{formatNaira(dispute.recovered_kobo)} taken out of their wallet</p>
+            )}
+            {dispute.owed_kobo > 0 && available === 0 && (
+                <p className="text-muted-foreground tabular-nums">
+                    {formatNaira(dispute.owed_kobo)} already spent, so there is nothing to take back
+                </p>
+            )}
+            {available > 0 && (
+                <Button size="sm" variant="outline" className="mt-2" onClick={() => recover(customer, dispute, available)}>
+                    Take back {formatNaira(available)}
+                </Button>
+            )}
+        </>
+    );
 }
 
 export default function Disputes({ customers }) {
@@ -82,6 +112,7 @@ export default function Disputes({ customers }) {
                                             {dispute.state === 'open' && dispute.due_at && (
                                                 <p className="text-warning">Respond by {when(dispute.due_at)}</p>
                                             )}
+                                            <Recovery customer={customer} dispute={dispute} />
                                         </div>
                                         <Badge className={states[dispute.state].className}>{states[dispute.state].label}</Badge>
                                     </li>
