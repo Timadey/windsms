@@ -36,6 +36,7 @@ class PaymentDisputeTest extends TestCase
         config(['services.paystack.secret' => 'sk', 'mail.admin_address' => 'team@example.com', 'sms.fake' => true]);
         $this->travelTo('2026-12-26 12:00:00');
         AppSettings::set(AppSettingsEnum::SUPPLIER_COST_PROMOTIONAL, 500);
+        AppSettings::set(AppSettingsEnum::SHARED_SENDER_ID, 'WindSMS');
         $this->user = User::factory()->create(['name' => 'Bisi <Adeyemi>', 'email' => 'bisi@example.com']);
         app(WalletService::class)->adjust($this->user, 100_000, 'Money');
         Transaction::create([

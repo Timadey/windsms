@@ -19,7 +19,7 @@ export default function SenderPicker({ senderIds, sharedSender, value, onChange,
         })),
         ...(sharedSender ? [{ value: null, name: sharedSender, chip: ['grey', 'Shared'], hint: 'Used until your own sender ID is approved.' }] : []),
     ];
-    const chosen = options.find((option) => option.value === value) ?? options.at(-1);
+    const chosen = options.find((option) => option.value === value) ?? { name: 'Choose a sender ID' };
 
     return (
         <div className="flex flex-col gap-1.5">
@@ -35,7 +35,7 @@ export default function SenderPicker({ senderIds, sharedSender, value, onChange,
                     >
                         <BrandIcon name="sender-id" className="text-primary" />
                         <span className="flex-1">{chosen.name}</span>
-                        <Chip tone={chosen.chip[0]}>{chosen.chip[1]}</Chip>
+                        {chosen.chip && <Chip tone={chosen.chip[0]}>{chosen.chip[1]}</Chip>}
                         <ChevronDown className="size-[18px] text-muted-foreground" />
                     </button>
                 }

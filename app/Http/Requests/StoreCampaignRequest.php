@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Enums\SmsRoute;
 use App\Models\CampaignDraft;
+use App\Models\SenderId;
 use App\Services\Sms\SmsText;
 use Closure;
 use Illuminate\Database\Query\Builder;
@@ -45,8 +46,8 @@ class StoreCampaignRequest extends FormRequest
             'versions' => ['nullable', 'array', 'max:10'],
             'versions.*' => ['string', self::fits(...)],
             'route' => ['required', Rule::enum(SmsRoute::class)],
-            // There is no shared default sender ID on the corporate route.
-            'sender_id' => [Rule::requiredIf($this->input('route') === SmsRoute::Corporate->value), 'nullable', Rule::exists('sender_ids')->where(function (Builder $query) {
+            // Without one, promo messages go out under the shared name, if there is one.
+            'sender_id' => [Rule::requiredIf($this->input('route') === SmsRoute::Corporate->value || ! SenderId::shared()), 'nullable', Rule::exists('sender_ids')->where(function (Builder $query) {
                 $query->where('user_id', $this->user()->id)->where('status', 'approved');
 
                 if ($this->input('route') === SmsRoute::Corporate->value) {
@@ -72,7 +73,9 @@ class StoreCampaignRequest extends FormRequest
     {
         return [
             'message.required' => 'Write your message first.',
-            'sender_id.required' => 'The corporate route needs a sender ID approved for corporate use.',
+            'sender_id.required' => $this->input('route') === SmsRoute::Corporate->value
+                ? 'The corporate route needs a sender ID approved for corporate use.'
+                : 'You need your own approved sender ID to send this.',
             'sender_id.exists' => 'This sender ID is not approved for the selected route.',
             'recipient_type.required' => 'Choose who should get it.',
             'tag_ids.required_if' => 'Choose at least one group.',

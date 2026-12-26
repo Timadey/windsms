@@ -10,12 +10,16 @@ use App\Models\Campaign;
 use App\Models\CampaignDraft;
 use App\Models\CampaignLog;
 use App\Models\SenderId;
+use App\Models\SmsBatch;
 use App\Models\Subscriber;
 use App\Models\Tag;
 use App\Models\Transaction;
 use App\Models\User;
+use App\Services\MessageRenderer;
+use App\Services\Sms\DeliveryTracker;
 use App\Services\Wallet\CampaignQuoteService;
 use App\Services\Wallet\PaystackFee;
+use App\Services\Wallet\SmsBillingService;
 use App\Services\Wallet\TopUpService;
 use App\Services\Wallet\WalletService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -32,6 +36,7 @@ class WalletTest extends TestCase
 
         Http::preventStrayRequests();
         AppSettings::set(AppSettingsEnum::SUPPLIER_COST_PROMOTIONAL, 699);
+        AppSettings::set(AppSettingsEnum::SHARED_SENDER_ID, 'WindSMS');
         AppSettings::set(AppSettingsEnum::SUPPLIER_COST_CORPORATE, 1200);
     }
 
@@ -211,7 +216,7 @@ class WalletTest extends TestCase
 
     public function test_quote_is_never_below_the_real_cost(): void
     {
-        $renderer = app(\App\Services\MessageRenderer::class);
+        $renderer = app(MessageRenderer::class);
         mt_srand(7);
         $pieces = ['hello ', '€', 'ọ', '😀', str_repeat('b', 50), '{name}', '[x]'];
 
@@ -326,12 +331,12 @@ class WalletTest extends TestCase
         $this->assertSame(699, $user->fresh()->wallet_held_kobo);
 
         $subscriber->delete();
-        $batch = \App\Models\SmsBatch::sole();
-        app(\App\Services\Sms\DeliveryTracker::class)->failed($batch, 'x');
+        $batch = SmsBatch::sole();
+        app(DeliveryTracker::class)->failed($batch, 'x');
         $log = CampaignLog::sole();
         $this->assertNull($log->subscriber_id);
         $log->update(['delivery_status' => 'undelivered']);
-        app(\App\Services\Wallet\SmsBillingService::class)->settle($batch);
+        app(SmsBillingService::class)->settle($batch);
 
         $this->assertSame([1000, 0], [$user->fresh()->wallet_balance_kobo, $user->fresh()->wallet_held_kobo]);
     }

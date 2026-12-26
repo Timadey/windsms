@@ -11,6 +11,7 @@ use App\Notifications\LowWalletBalance;
 use App\Services\Wallet\PaystackFee;
 use App\Services\Wallet\WalletService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Factory;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
@@ -27,6 +28,7 @@ class TopUpTest extends TestCase
 
         Http::preventStrayRequests();
         AppSettings::set(AppSettingsEnum::SUPPLIER_COST_PROMOTIONAL, 699);
+        AppSettings::set(AppSettingsEnum::SHARED_SENDER_ID, 'WindSMS');
         $this->actingAs($this->user = User::factory()->create());
     }
 
@@ -89,7 +91,7 @@ class TopUpTest extends TestCase
         Http::assertSentCount(1);
 
         $this->travel(5)->seconds();
-        Http::swap(new \Illuminate\Http\Client\Factory);
+        Http::swap(new Factory);
         $this->paystackSays(['status' => 'success', 'reference' => $payment->reference, 'amount' => 1_025_381, 'channel' => 'card', 'authorization' => ['last4' => '4081']]);
 
         $this->get(route('billing.top-up.show', $payment->reference))->assertInertia(fn ($page) => $page

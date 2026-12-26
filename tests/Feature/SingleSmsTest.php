@@ -25,6 +25,7 @@ class SingleSmsTest extends TestCase
 
         Http::preventStrayRequests();
         AppSettings::set(AppSettingsEnum::SUPPLIER_COST_PROMOTIONAL, 500);
+        AppSettings::set(AppSettingsEnum::SHARED_SENDER_ID, 'WindSMS');
         AppSettings::set(AppSettingsEnum::SUPPLIER_COST_CORPORATE, 900);
         $this->actingAs($this->user = User::factory()->create());
         $this->app->make(WalletService::class)->adjust($this->user, 100_000, 'Test money');
@@ -41,7 +42,7 @@ class SingleSmsTest extends TestCase
 
         $log = CampaignLog::sole();
         $this->assertSame('08034567890', $log->phone_number);
-        $this->assertSame(SenderId::SHARED, $log->smsBatch->sender_id);
+        $this->assertSame(SenderId::shared(), $log->smsBatch->sender_id);
     }
 
     public function test_corporate_messages_need_an_approved_sender_id(): void

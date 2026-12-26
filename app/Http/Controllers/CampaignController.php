@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Exceptions\InsufficientBalanceException;
 use App\Http\Requests\StoreCampaignRequest;
 use App\Models\Campaign;
+use App\Models\SenderId;
 use App\Services\CampaignReportService;
 use App\Services\CampaignService;
 use App\Services\Wallet\CampaignQuoteService;
@@ -73,7 +74,9 @@ class CampaignController extends Controller
         $campaign = $campaign->newQuery()->withTracking()->find($campaign->id);
 
         return Inertia::render('Campaigns/Show', [
-            'campaign' => $campaign->only(['id', 'name', 'message', 'status', 'sender_id', 'route', 'total_recipients', 'recurrence_type']) + [
+            'campaign' => $campaign->only(['id', 'name', 'message', 'status', 'route', 'total_recipients', 'recurrence_type']) + [
+                // What it went out as, or would now.
+                'sender_id' => $campaign->sender_id ?? $campaign->smsBatches()->value('sender_id') ?? SenderId::shared() ?? 'No sender ID yet',
                 'stage' => $campaign->stage(),
                 'at' => ($campaign->dispatch_at ?? $campaign->created_at)->toIso8601String(),
             ],

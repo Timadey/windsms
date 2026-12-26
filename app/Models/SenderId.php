@@ -11,9 +11,6 @@ class SenderId extends Model
 {
     use HasFactory;
 
-    /** Used on the promotional route by people without a sender ID of their own. */
-    public const SHARED = 'Windnotes';
-
     protected $fillable = [
         'user_id',
         'sender_id',
@@ -68,10 +65,18 @@ class SenderId extends Model
             ->first();
     }
 
+    /** The name for promo messages from people without their own, if an admin has set one. */
+    public static function shared(): ?string
+    {
+        return AppSettings::get(AppSettingsEnum::SHARED_SENDER_ID) ?: null;
+    }
+
     /** Whether this user may send under a name on a route right now. */
     public static function allows(int $userId, ?string $name, SmsRoute $route): bool
     {
-        if (in_array($name, [null, self::SHARED], true) && $route === SmsRoute::Promotional) {
+        $shared = self::shared();
+
+        if ($shared && $route === SmsRoute::Promotional && ($name === null || $name === $shared)) {
             return true;
         }
 

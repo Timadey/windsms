@@ -14,6 +14,7 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 /**
  * @see https://api.smslive247.com/index.html (API v5)
@@ -64,6 +65,11 @@ class SmsLive247Provider implements SmsProviderInterface, TracksSmsBatches
 
         if (! $response->successful()) {
             Log::error('❌ Failed to send SMS (SMSLive247)', ['status' => $response->status(), 'error' => $response->body()]);
+
+            // It answers 500 for this too, but it is a clear no: nothing was sent.
+            if (Str::contains((string) $response->json('message'), 'Invalid Sender ID', ignoreCase: true)) {
+                return SmsDeliveryResult::failure("Invalid sender ID {$senderId}: not registered with SMSLive247.");
+            }
 
             return SmsDeliveryResult::httpFailure($response->status(), "HTTP {$response->status()}: {$response->body()}");
         }

@@ -32,6 +32,7 @@ class SmsRoutesTest extends TestCase
 
         Http::preventStrayRequests();
         AppSettings::set(AppSettingsEnum::SUPPLIER_COST_PROMOTIONAL, 700);
+        AppSettings::set(AppSettingsEnum::SHARED_SENDER_ID, 'WindSMS');
         AppSettings::set(AppSettingsEnum::SUPPLIER_COST_CORPORATE, 1000);
     }
 

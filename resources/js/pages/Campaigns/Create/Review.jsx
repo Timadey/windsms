@@ -288,7 +288,7 @@ export default function Review({ draft, people: count, nameless, sender, version
             )}
             <div className="rounded-2xl border bg-card px-4 py-1">
                 <Row label="To" value={people(count)} action={<Edit href={campaigns.create().url} of="who gets it" />} />
-                <Row label="From" value={sender} action={<Edit href={campaigns.create.message().url} of="sender" />} />
+                <Row label="From" value={sender ?? 'No sender ID yet'} action={<Edit href={campaigns.create.message().url} of="sender" />} />
                 <Row
                     label="Message"
                     value={versions

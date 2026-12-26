@@ -103,7 +103,7 @@ class CampaignDraftController extends Controller
             'senderId' => $this->sender($user, $draft),
             'senderIds' => $user->senderIds()->whereIn('status', ['approved', 'pending'])->latest('approved_at')
                 ->get(['sender_id', 'status', 'corporate_approved_at']),
-            'sharedSender' => SenderId::SHARED,
+            'sharedSender' => SenderId::shared(),
             'versions' => count($draft->keptVersions()),
             'nameless' => $this->audience->summary($user, $draft->data)['nameless'],
         ]);
@@ -114,10 +114,11 @@ class CampaignDraftController extends Controller
         $user = $request->user();
         $data = $request->validate([
             'message' => ['required', 'string', StoreCampaignRequest::fits(...)],
-            'sender_id' => ['nullable', Rule::exists('sender_ids')->where('user_id', $user->id)->where('status', 'approved')],
+            'sender_id' => [Rule::requiredIf(! SenderId::shared()), 'nullable', Rule::exists('sender_ids')->where('user_id', $user->id)->where('status', 'approved')],
             'next' => ['required', 'in:mixer,review'],
         ], [
             'message.required' => 'Write your message first.',
+            'sender_id.required' => 'You need your own approved sender ID to send this.',
             'sender_id.exists' => 'That sender ID is not approved yet.',
         ]);
 
@@ -209,7 +210,7 @@ class CampaignDraftController extends Controller
             'draft' => collect($campaign)->only(['name', 'route', 'dispatch_at', 'recurrence_type', 'recurrence_interval', 'recurrence_end_date']),
             'people' => $audience['people'],
             'nameless' => $this->usesName([$campaign['message'], ...$campaign['versions'] ?? []]) ? $audience['nameless'] : 0,
-            'sender' => $campaign['sender_id'] ?? SenderId::SHARED,
+            'sender' => $campaign['sender_id'] ?? SenderId::shared(),
             'versions' => count($campaign['versions'] ?? []),
             'prices' => $prices,
             'corporateSender' => $corporateSender,
@@ -253,13 +254,15 @@ class CampaignDraftController extends Controller
         }
 
         if (! SenderId::allows($user->id, $campaign['sender_id'], SmsRoute::from($campaign['route']))) {
-            return back()->withErrors(['phone' => 'This sender ID is not approved for the selected route.']);
+            return back()->withErrors(['phone' => $campaign['sender_id']
+                ? 'This sender ID is not approved for the selected route.'
+                : 'You need your own approved sender ID to send this.']);
         }
 
         try {
             $sms->sendSingleSms([
                 'recipient_type' => 'manual', 'phone_number' => $phone, 'route' => $campaign['route'],
-                'sender_id' => $campaign['sender_id'] ?? SenderId::SHARED, 'message' => $this->testMessage($user, $campaign),
+                'sender_id' => $campaign['sender_id'], 'message' => $this->testMessage($user, $campaign),
             ], $user);
         } catch (InsufficientBalanceException) {
             return back()->withErrors(['phone' => 'Your wallet does not have enough for a test message.']);

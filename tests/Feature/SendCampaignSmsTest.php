@@ -36,6 +36,7 @@ class SendCampaignSmsTest extends TestCase
 
         Http::preventStrayRequests();
         AppSettings::set(AppSettingsEnum::SUPPLIER_COST_PROMOTIONAL, self::PRICE);
+        AppSettings::set(AppSettingsEnum::SHARED_SENDER_ID, 'WindSMS');
     }
 
     private function numbers(int $count): array

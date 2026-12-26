@@ -54,7 +54,7 @@ class SingleSmsController extends Controller
             'balanceKobo' => $request->user()->wallet_balance_kobo,
             'senderIds' => $request->user()->senderIds()->whereIn('status', ['approved', 'pending'])->latest('approved_at')
                 ->get(['sender_id', 'status', 'corporate_approved_at']),
-            'sharedSender' => SenderId::SHARED,
+            'sharedSender' => SenderId::shared(),
         ]);
     }
 

@@ -288,7 +288,7 @@ class SendCampaignSms implements ShouldQueue
                 'user_id' => $this->campaign->user_id,
                 'route' => $this->campaign->route,
                 'provider' => $provider,
-                'sender_id' => $this->campaign->sender_id ?? SenderId::SHARED,
+                'sender_id' => $this->campaign->sender_id ?? SenderId::shared(),
                 'message' => $message,
                 'message_parts' => (int) determineNumberOfSms(1, $message),
                 'status' => SmsBatchStatus::Queued,

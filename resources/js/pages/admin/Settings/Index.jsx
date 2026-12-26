@@ -38,6 +38,14 @@ export default function SettingsIndex({ settings, providers, fakeSms }) {
                 options: providerOptions(providers.corporate),
             },
             {
+                key: 'shared_sender_id',
+                value: settings.shared_sender_id,
+                group: 'sms',
+                label: 'Shared sender ID (promotional route)',
+                hint: 'Used by customers without their own sender ID. Register it with the promotional supplier first. Leave blank and customers must have their own.',
+                type: 'text',
+            },
+            {
                 key: 'smslive247_api_key',
                 value: '',
                 group: 'sms',
@@ -126,6 +134,7 @@ export default function SettingsIndex({ settings, providers, fakeSms }) {
                                             />
                                         )}
 
+                                        {setting.hint && <p className="text-sm text-muted-foreground md:w-1/2">{setting.hint}</p>}
                                         <InputError message={errors[`settings.${index}.value`]} />
                                     </div>
                                 ))}
