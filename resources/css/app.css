@@ -1,5 +1,9 @@
 @import 'tailwindcss';
 
+/* Served by us: another company's server would hold up the first paint. */
+@import '@fontsource-variable/plus-jakarta-sans';
+@import '@fontsource-variable/bricolage-grotesque';
+
 @import 'tw-animate-css';
 
 @source '../views';
@@ -28,9 +32,9 @@
     --color-danger-bg: var(--danger-bg);
 
     --font-display:
-        'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+        'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
     --font-sans:
-        'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif,
+        'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif,
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
 

@@ -7,13 +7,22 @@ import billing from '../../routes/billing/index.ts';
 import campaigns from '../../routes/campaigns/index.ts';
 import subscribers from '../../routes/subscribers/index.ts';
 
+/** On a phone nothing hovers, so the tabs fetch their pages up front. */
+const ahead =
+    typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches
+        ? 'mount'
+        : false;
+
 function Tab({ href, label, active, children }) {
     return (
         <Link
             href={href}
+            prefetch={active ? false : ahead}
+            cacheFor="1m"
             aria-current={active ? 'page' : undefined}
             className={cn(
                 'flex min-h-12 min-w-15 flex-col items-center justify-center gap-0.5 rounded-lg text-[11px]',
+                'active:bg-muted data-loading:text-primary',
                 active
                     ? 'font-bold text-primary'
                     : 'font-semibold text-muted-foreground',
@@ -43,6 +52,8 @@ export default function BottomNav({ current }) {
             </Tab>
             <Link
                 href={campaigns.create().url}
+                prefetch={ahead}
+                cacheFor="1m"
                 aria-label="New campaign"
                 className="-mt-[22px] flex size-14 items-center justify-center rounded-[18px] bg-primary text-primary-foreground shadow-[0_6px_16px_rgb(27_102_201/0.32)]"
             >
