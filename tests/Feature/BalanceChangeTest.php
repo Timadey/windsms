@@ -135,6 +135,15 @@ class BalanceChangeTest extends TestCase
         $this->change(['amount_kobo' => 40_001])->assertSessionHasNoErrors();
     }
 
+    public function test_an_admin_can_change_fifty_thousand_naira_a_day(): void
+    {
+        for ($i = 0; $i < 10; $i++) {
+            $this->change(['amount_kobo' => 500_000])->assertSessionHasNoErrors();
+        }
+        $this->change(['amount_kobo' => 100])->assertSessionHasErrors(['amount_kobo' => 'You can change up to ₦50,000.00 in 24 hours, and have ₦0.00 left.']);
+        $this->assertSame(10, BalanceChange::count());
+    }
+
     public function test_guessing_is_slowed_down(): void
     {
         for ($i = 0; $i < 6; $i++) {
