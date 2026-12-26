@@ -8,6 +8,7 @@ use App\Models\Campaign;
 use App\Services\CampaignReportService;
 use App\Services\CampaignService;
 use App\Services\Wallet\CampaignQuoteService;
+use App\Support\Search;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -26,7 +27,7 @@ class CampaignController extends Controller
             'campaigns' => $request->user()->campaigns()
                 ->withTracking()
                 ->when($filter, fn ($q) => $q->inStage($filter))
-                ->when($search !== '', fn ($q) => $q->whereLike('name', "%{$search}%"))
+                ->when($search !== '', fn ($q) => Search::contains($q, 'name', $search))
                 ->latest('id')
                 ->paginate(15)
                 ->withQueryString()

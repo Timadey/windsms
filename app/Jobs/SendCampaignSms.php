@@ -10,6 +10,7 @@ use App\Models\SenderId;
 use App\Models\SmsBatch;
 use App\Models\Subscriber;
 use App\Notifications\CampaignPausedLowBalance;
+use App\Notifications\CampaignPausedSenderId;
 use App\Services\AudienceService;
 use App\Services\CampaignProgressService;
 use App\Services\MessageRenderer;
@@ -93,6 +94,7 @@ class SendCampaignSms implements ShouldQueue
             $this->undoPlan($billing);
             $this->campaign->update(['status' => 'paused']);
             Log::warning("Campaign {$this->campaign->id} not started: its sender ID is not approved.");
+            $this->campaign->user->notify(new CampaignPausedSenderId($this->campaign));
 
             return true;
         }

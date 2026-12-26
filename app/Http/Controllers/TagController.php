@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\ContactGroupRequest;
 use App\Models\Subscriber;
 use App\Models\Tag;
+use App\Support\Search;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -73,12 +74,14 @@ class TagController extends Controller
     public static function people($contacts, string $search)
     {
         $digits = preg_replace('/\D/', '', $search);
+        $number = preg_replace('/^(234|0)/', '', $digits);
+        // A lone 0 is the start of every number, but not when it is part of a name.
+        $byNumber = $number !== '' || ($digits !== '' && $digits === $search);
 
         return $contacts->with('tags:id')
-            ->when($search !== '', fn ($q) => $q->where(fn ($q) => $q
-                ->whereLike('subscribers.name', "%{$search}%")
+            ->when($search !== '', fn ($q) => $q->where(fn ($q) => Search::contains($q, 'subscribers.name', $search)
                 // Typed with spaces or +234, saved without.
-                ->when($digits !== '', fn ($q) => $q->orWhereLike('phone_number', '%'.preg_replace('/^(234|0)/', '', $digits).'%'))))
+                ->when($byNumber, fn ($q) => $q->orWhereLike('phone_number', "%{$number}%"))))
             ->orderByRaw("CASE WHEN subscribers.name IS NULL OR subscribers.name = '' THEN 1 ELSE 0 END")
             ->orderBy('subscribers.name')
             ->orderBy('subscribers.id')

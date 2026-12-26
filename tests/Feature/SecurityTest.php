@@ -15,6 +15,7 @@ use App\Models\SenderId;
 use App\Models\SmsBatch;
 use App\Models\Transaction;
 use App\Models\User;
+use App\Notifications\CampaignPausedSenderId;
 use App\Notifications\ResetPasswordLink;
 use App\Providers\AppServiceProvider;
 use App\Services\CampaignProgressService;
@@ -33,6 +34,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
 use ZipArchive;
@@ -173,6 +175,7 @@ class SecurityTest extends TestCase
         SendCampaignSms::dispatchSync($waiting);
 
         $this->assertSame('paused', $waiting->fresh()->status);
+        Notification::assertSentToTimes($this->user, CampaignPausedSenderId::class, 1);
         $this->assertSame(0, CampaignLog::count());
         $this->assertSame([100_000, 0], [$this->user->fresh()->wallet_balance_kobo, $this->user->fresh()->wallet_held_kobo]);
 
@@ -365,5 +368,145 @@ class SecurityTest extends TestCase
         $first->reject('Not theirs');
         $this->post(route('admin.sender-ids.approve', $second))->assertSessionHas('success');
         $this->assertSame('approved', $second->fresh()->status);
+    }
+
+    private function visitFrom(string $connection, ?string $claimed): string
+    {
+        Route::get('/_ip', fn (Request $request) => $request->ip());
+
+        return $this->call('GET', '/_ip', [], [], [], array_filter(['REMOTE_ADDR' => $connection, 'HTTP_CF_CONNECTING_IP' => $claimed]))->getContent();
+    }
+
+    public function test_the_visitors_address_is_taken_from_cloudflare_and_nobody_else(): void
+    {
+        $this->assertSame('102.89.1.2', $this->visitFrom('173.245.48.9', '102.89.1.2'));
+        $this->assertSame('2c0f:f5c0::1', $this->visitFrom('2606:4700::5', '2c0f:f5c0::1'));
+        // Straight to the server, with a made-up header.
+        $this->assertSame('203.0.113.7', $this->visitFrom('203.0.113.7', '102.89.1.2'));
+        $this->assertSame('173.245.48.9', $this->visitFrom('173.245.48.9', 'nonsense'));
+        $this->assertSame('173.245.48.9', $this->visitFrom('173.245.48.9', null));
+    }
+
+    public function test_sign_up_limits_count_each_visitor_behind_cloudflare_separately(): void
+    {
+        $signUp = fn (string $visitor) => $this->withServerVariables(['REMOTE_ADDR' => '173.245.48.9', 'HTTP_CF_CONNECTING_IP' => $visitor])
+            ->post(route('register.store'), [])->status();
+
+        for ($i = 0; $i < 20; $i++) {
+            $signUp('102.89.1.2');
+        }
+
+        $this->assertSame(429, $signUp('102.89.1.2'));
+        $this->assertSame(302, $signUp('102.89.1.3'));
+    }
+
+    private function kudiMessage(int $people = 1): CampaignLog
+    {
+        config(['sms.kudisms_webhook_secret' => 's3cret']);
+        $campaign = $this->campaign(['status' => 'completed', 'total_recipients' => $people]);
+        $batch = SmsBatch::create([
+            'user_id' => $this->user->id, 'campaign_id' => $campaign->id, 'route' => 'corporate', 'provider' => 'kudisms', 'sender_id' => 'BISI',
+            'message' => 'Hi', 'message_parts' => 1, 'recipient_count' => 1, 'status' => 'submitted',
+        ]);
+
+        return $batch->logs()->create([
+            'user_id' => $this->user->id, 'campaign_id' => $campaign->id, 'phone_number' => '08030000001', 'message_sent' => 'Hi',
+            'status' => 'sent', 'provider_message_id' => 'msg-1',
+        ]);
+    }
+
+    private function kudiCallback(string $secret = 's3cret', string $from = '203.0.113.7')
+    {
+        return $this->call('POST', "/api/v1/webhooks/sms/kudisms/{$secret}", [
+            'status' => 'DELIVRD', 'api_reference' => 'msg-1', 'data' => ['recipient' => '2348030000001'],
+        ], [], [], ['REMOTE_ADDR' => $from]);
+    }
+
+    public function test_kudisms_updates_can_be_limited_to_its_addresses(): void
+    {
+        $log = $this->kudiMessage();
+        config(['sms.kudisms_webhook_ips' => ['198.51.100.0/24']]);
+
+        $this->kudiCallback()->assertNotFound();
+        $this->assertNull($log->fresh()->delivery_status);
+
+        $this->kudiCallback(from: '198.51.100.20')->assertOk();
+        $this->assertSame('delivered', $log->fresh()->delivery_status->value);
+    }
+
+    public function test_repeated_kudisms_updates_stop_but_a_whole_campaign_gets_through(): void
+    {
+        $this->kudiMessage(people: 30);
+
+        for ($i = 0; $i < 90; $i++) {
+            $this->kudiCallback()->assertOk();
+        }
+        $this->kudiCallback()->assertStatus(429);
+    }
+
+    public function test_guessing_the_kudisms_secret_is_limited_without_holding_up_real_updates(): void
+    {
+        $this->kudiMessage();
+
+        for ($i = 0; $i < 30; $i++) {
+            $this->kudiCallback('guess')->assertNotFound();
+        }
+        $this->kudiCallback('guess')->assertStatus(429);
+        $this->kudiCallback()->assertOk();
+    }
+
+    public function test_searches_take_percent_and_underscore_literally(): void
+    {
+        foreach (['50% off', '50 naira off', 'big_sale', 'bigXsale', 'wow!'] as $i => $name) {
+            $this->campaign(['name' => $name]);
+            $this->user->subscribers()->create(['name' => $name, 'phone_number' => "0803000000{$i}"]);
+        }
+        $this->actingAs($this->user);
+
+        foreach (['0% O' => ['50% off'], 'BIG_' => ['big_sale'], '!' => ['wow!'], '%' => ['50% off'], '\\' => []] as $typed => $expected) {
+            $this->get(route('campaigns.index', ['search' => $typed]))
+                ->assertInertia(fn ($page) => $page->where('campaigns.data', fn ($rows) => collect($rows)->pluck('name')->all() === $expected));
+            $this->get(route('subscribers.index', ['search' => $typed]))
+                ->assertInertia(fn ($page) => $page->where('people.data', fn ($rows) => collect($rows)->pluck('name')->all() === $expected));
+            $this->assertSame($expected, $this->get(route('single-sms.search-subscribers', ['query' => $typed]))->json('*.name'));
+        }
+        $this->assertCount(5, $this->get(route('single-sms.search-subscribers', ['query' => '08030']))->json());
+    }
+
+    public function test_one_number_gets_at_most_ten_single_messages_a_day_from_a_customer(): void
+    {
+        $contact = $this->user->subscribers()->create(['name' => 'Ada', 'phone_number' => '2348030000001']);
+        $form = ['route' => 'promotional', 'recipient_type' => 'manual', 'phone_number' => '08030000001', 'message' => 'Hi'];
+        $this->actingAs($this->user);
+
+        for ($i = 0; $i < 10; $i++) {
+            $this->post(route('single-sms.store'), $form)->assertSessionHas('success');
+        }
+        $wallet = $this->user->fresh()->only(['wallet_balance_kobo', 'wallet_held_kobo']);
+
+        $this->post(route('single-sms.store'), $form)->assertSessionHas('error', fn ($error) => str_contains($error, 'already sent 10'));
+        // However the number is saved, and test messages too.
+        $this->post(route('single-sms.store'), ['recipient_type' => 'subscriber', 'subscriber_id' => $contact->id] + $form)->assertSessionHas('error');
+        CampaignDraft::of($this->user)->put(['message' => 'Hello', 'recipient_type' => 'all', 'route' => 'promotional']);
+        $this->post(route('campaigns.create.test'), ['phone' => '08030000001'])->assertSessionHasErrors('phone');
+        $this->assertSame(10, CampaignLog::count());
+        $this->assertSame($wallet, $this->user->fresh()->only(['wallet_balance_kobo', 'wallet_held_kobo']));
+
+        $this->post(route('single-sms.store'), ['phone_number' => '08030000002'] + $form)->assertSessionHas('success');
+        $this->travel(1)->days();
+        $this->post(route('single-sms.store'), $form)->assertSessionHas('success');
+    }
+
+    public function test_every_limit_counts_only_its_own_page(): void
+    {
+        // Laravel shares one counter between limits that have no name.
+        $limits = collect(Route::getRoutes())
+            ->filter(fn ($route) => str_starts_with($route->getActionName(), 'App\\'))
+            ->flatMap(fn ($route) => $route->gatherMiddleware())
+            ->filter(fn ($name) => is_string($name) && preg_match('/^throttle:\d/', $name));
+
+        $this->assertGreaterThan(10, $limits->count());
+        $this->assertSame([], $limits->reject(fn ($limit) => count(explode(',', $limit)) === 3)->values()->all());
+        $this->assertSame([], $limits->map(fn ($limit) => explode(',', $limit)[2])->duplicates()->values()->all());
     }
 }

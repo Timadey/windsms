@@ -5,6 +5,7 @@ use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\RequireAdminTwoFactor;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\ThrottleAccountForms;
+use App\Http\Middleware\UseVisitorAddress;
 use App\Http\Middleware\VerifyPaystackWebhook;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -23,7 +24,9 @@ return Application::configure(basePath: dirname(__DIR__))
         apiPrefix: 'api/v1',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        // Only whether the visitor used https; the web server already works out their address.
+        // First, so everything after it sees the visitor and not Cloudflare.
+        $middleware->prepend(UseVisitorAddress::class);
+        // Only whether the visitor used https.
         $middleware->trustProxies(at: '*', headers: Request::HEADER_X_FORWARDED_PROTO);
 
         $middleware->append(SecurityHeaders::class);

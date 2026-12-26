@@ -31,7 +31,7 @@ before the new version starts.
    | `MAIL_MAILER`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` | `MAIL_MAILER` is required: `smtp`. With `log`, sign-up codes and password links are only written to the logs, where anyone who can read them could take over an account |
    | `COHERE_API_KEY` | For the AI mixer |
    | `ADMIN_NOTIFY_EMAIL` | Who hears about new sender IDs |
-   | `TRUSTED_PROXY` | Leave it out with Cloudflare. `local` if the domain ever stops going through it |
+   | `KUDISMS_WEBHOOK_IPS` | Optional. Addresses KudiSMS's delivery updates may come from, separated by commas. See below |
 
    Coolify makes up the two `SERVICE_PASSWORD_*` values itself. Don't change the Postgres one after the first deploy:
    Postgres only reads it when its volume is new.
@@ -60,6 +60,13 @@ before the new version starts.
 - **Set the prices.** In the app, open SMS pricing (admin) and enter what each route costs you and your markup. Nothing
   can be sent on a route until it has a price.
 - **Paystack webhook:** set it to `https://<your domain>/api/v1/webhooks/paystack/subscription`.
+- **KudiSMS delivery updates:** KudiSMS doesn't sign them or publish its addresses. After the first one arrives, look for
+  "KudiSMS callback received" in the `app` logs, ask KudiSMS to confirm that address is theirs and fixed, then set
+  `KUDISMS_WEBHOOK_IPS` to it. From then on, knowing the secret web address isn't enough to fake an update. If they
+  change address, updates stop and the logs say "refused: address not allowed".
+- **Visitors' addresses:** the limits on sign-ups and password resets count each visitor's own address, which the app takes
+  from Cloudflare. To check it, use "Forgot password" on Wi-Fi six times in a minute, until it says you're going too fast.
+  Straight after, it should still work from a phone on mobile data. If it doesn't, visitors are being counted together.
 - **Backups:** set up a daily backup of `postgres` in Coolify, stored away from this server, and try restoring one.
   It holds customers' balances. If Coolify shows no backup option for this database, sort that out before real
   customers pay in.

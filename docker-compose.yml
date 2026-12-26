@@ -28,6 +28,7 @@ x-env: &env
   SMS_FAKE: ${SMS_FAKE:-true}
   SMSLIVE247_API_KEY: ${SMSLIVE247_API_KEY:-}
   KUDISMS_WEBHOOK_SECRET: ${KUDISMS_WEBHOOK_SECRET:-}
+  KUDISMS_WEBHOOK_IPS: ${KUDISMS_WEBHOOK_IPS:-}
 
   PAYSTACK_PUBLIC_KEY: ${PAYSTACK_PUBLIC_KEY:-}
   PAYSTACK_SECRET_KEY: ${PAYSTACK_SECRET_KEY:-}
@@ -64,8 +65,9 @@ services:
       # Only here, so each deploy updates the database once.
       AUTORUN_ENABLED: "true"
       PHP_FPM_PM_MAX_CHILDREN: ${PHP_FPM_PM_MAX_CHILDREN:-10}
-      # Reads visitors' addresses from Cloudflare. "local" if the domain does not go through it.
-      TRUSTED_PROXY: ${TRUSTED_PROXY:-cloudflare}
+      # Looks past Coolify's proxy only. The app then checks for Cloudflare itself (UseVisitorAddress),
+      # as "cloudflare" here would also believe an address made up by someone who skips Cloudflare.
+      TRUSTED_PROXY: local
     depends_on:
       postgres:
         condition: service_healthy
