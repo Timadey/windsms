@@ -47,6 +47,7 @@ To change copy, edit `spec.py` and run `python3 build.py <out> && python3 page.p
 | senderid-approved | SenderIdApproved (Notification) | Admin approves it (Admin\SenderIdController@approve) | The person who requested it | Queued | $firstName, $newCampaignUrl, $senderId |
 | senderid-rejected | SenderIdRejected (Notification) | Admin rejects it with a reason (Admin\SenderIdController@reject) | The person who requested it | Queued | $firstName, $reason, $senderId, $senderIdCreateUrl |
 | admin-senderid-review | NewSenderIdForReview (Notification to the admin address) | A customer submits a sender ID | windsms admins (config value, e.g. ADMIN_NOTIFY_EMAIL) | Queued | $adminUrl, $customerEmail, $customerName, $pendingCount, $purpose, $senderId, $submittedAt |
+| admin-payment-disputed | PaymentDisputed (Notification to the admin address) | Paystack reports a disputed top up, and the customer is frozen | windsms admins | Queued, once per dispute | $adminUrl, $amount, $balance, $customerEmail, $customerName, $disputeCount, $dueAt, $open, $paidAt, $paidWith, $reference |
 | admin-supplier-cost | SupplierCostChanged (Notification to the admin address) | The cost-check job sees a supplier charging a different price on a route | windsms admins | Queued, once per change | $adminUrl, $customerPrice, $markup, $newCost, $newPrice, $oldCost, $route, $source, $supplier |
 
 ### Can wait

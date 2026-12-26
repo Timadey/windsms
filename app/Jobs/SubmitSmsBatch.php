@@ -5,6 +5,7 @@ namespace App\Jobs;
 use App\Enums\SmsBatchStatus;
 use App\Models\SenderId;
 use App\Models\SmsBatch;
+use App\Models\User;
 use App\Services\CampaignProgressService;
 use App\Services\Sms\DeliveryTracker;
 use App\Services\Sms\Dto\SmsDeliveryResult;
@@ -31,6 +32,13 @@ class SubmitSmsBatch implements ShouldQueue
 
         // The campaign's full cost is held before its batches are released.
         if ($campaign && ($campaign->status !== 'processing' || ! $campaign->planned_at)) {
+            return;
+        }
+
+        // Its batches wait here, and go out if the campaign is sent again.
+        if ($campaign && User::isFrozen($campaign->user_id)) {
+            $campaign->update(['status' => 'paused']);
+
             return;
         }
 

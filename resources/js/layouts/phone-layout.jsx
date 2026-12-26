@@ -3,6 +3,7 @@ import { AppShell } from '@/components/app-shell';
 import { AppSidebar } from '@/components/app-sidebar';
 import FlashMessage from '@/components/flash-message';
 import BottomNav from '@/components/phone/bottom-nav';
+import FrozenNotice from '@/components/frozen-notice';
 import SupplierCostNotice from '@/components/supplier-cost-notice';
 import { cn } from '@/lib/utils';
 import { Head, Link } from '@inertiajs/react';
@@ -35,6 +36,7 @@ export default function PhoneLayout({
             <FlashMessage />
             <AppSidebar />
             <AppContent variant="sidebar">
+                <FrozenNotice />
                 {tab && <SupplierCostNotice />}
                 <div className="relative mx-auto flex w-full max-w-xl flex-1 flex-col leading-[1.45] md:pt-4">
                     {back ? (

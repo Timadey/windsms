@@ -22,7 +22,7 @@ import {
     Megaphone,
     Coins,
     Settings,
-    ShieldCheck,
+    ShieldAlert, ShieldCheck,
 } from 'lucide-react';
 import AppLogo from './app-logo';
 import BrandIcon from './brand-icon';
@@ -85,6 +85,11 @@ const adminNavItems = [
         title: 'Sender ID Approvals',
         href: admin.senderIds.index().url,
         icon: ShieldCheck,
+    },
+    {
+        title: 'Payment Disputes',
+        href: '/admin/disputes',
+        icon: ShieldAlert,
     },
 ];
 

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\DisputeController;
 use App\Http\Controllers\Admin\PricingController;
 use App\Http\Controllers\Admin\SenderIdController as AdminSenderIdController;
 use App\Http\Controllers\Admin\SettingController;
@@ -119,6 +120,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('sender-ids/{senderId}/corporate', [AdminSenderIdController::class, 'toggleCorporate'])->name('admin.sender-ids.corporate');
         Route::post('sender-ids/{senderId}/reject', [AdminSenderIdController::class, 'reject'])->name('admin.sender-ids.reject');
         Route::delete('sender-ids/{senderId}', [AdminSenderIdController::class, 'destroy'])->name('admin.sender-ids.destroy');
+
+        // Disputed payments, and the customers frozen because of them
+        Route::get('disputes', [DisputeController::class, 'index'])->name('admin.disputes.index');
+        Route::post('disputes/customers/{user}/unfreeze', [DisputeController::class, 'unfreeze'])->name('admin.disputes.unfreeze');
 
         // Prices per SMS page
         Route::get('pricing', [PricingController::class, 'index'])->name('admin.pricing.index');

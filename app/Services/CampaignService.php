@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\SmsRoute;
 use App\Exceptions\InsufficientBalanceException;
+use App\Exceptions\WalletFrozenException;
 use App\Jobs\SendCampaignSms;
 use App\Models\Campaign;
 use App\Models\CampaignDraft;
@@ -27,6 +28,9 @@ class CampaignService
      */
     public function createCampaign(array $data, User $user, ?CampaignDraft $draft = null): ?Campaign
     {
+        // Scheduled ones hold no money yet, so the wallet would not stop them.
+        throw_if(User::isFrozen($user->id), WalletFrozenException::class);
+
         $route = SmsRoute::from($data['route'] ?? SmsRoute::Promotional->value);
 
         $quote = $this->quotes->quote($user, $data);
@@ -199,6 +203,8 @@ class CampaignService
         if (! in_array($campaign->status, ['paused', 'failed'])) {
             throw new \Exception('Only paused or failed campaigns can be restarted.');
         }
+
+        throw_if(User::isFrozen($campaign->user_id), WalletFrozenException::class);
 
         if (! SenderId::allows($campaign->user_id, $campaign->sender_id, $campaign->route)) {
             throw new \Exception("The sender ID {$campaign->sender_id} is not approved any more, so this campaign cannot be sent.");

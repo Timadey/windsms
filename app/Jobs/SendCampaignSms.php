@@ -4,11 +4,13 @@ namespace App\Jobs;
 
 use App\Enums\SmsBatchStatus;
 use App\Exceptions\InsufficientBalanceException;
+use App\Exceptions\WalletFrozenException;
 use App\Models\Campaign;
 use App\Models\CampaignLog;
 use App\Models\SenderId;
 use App\Models\SmsBatch;
 use App\Models\Subscriber;
+use App\Models\User;
 use App\Notifications\CampaignPausedLowBalance;
 use App\Notifications\CampaignPausedSenderId;
 use App\Services\AudienceService;
@@ -81,6 +83,12 @@ class SendCampaignSms implements ShouldQueue
             return true;
         }
 
+        if (User::isFrozen($this->campaign->user_id)) {
+            $this->campaign->update(['status' => 'paused']);
+
+            return true;
+        }
+
         if ($this->campaign->status !== 'processing') {
             $this->campaign->update(['status' => 'processing']);
         }
@@ -105,6 +113,10 @@ class SendCampaignSms implements ShouldQueue
             $this->block($e);
 
             return true;
+        } catch (WalletFrozenException) {
+            $this->campaign->update(['status' => 'paused']);
+
+            return true;
         }
 
         $provider = $sms->resolveProvider($this->campaign->route);
@@ -125,6 +137,9 @@ class SendCampaignSms implements ShouldQueue
                 } catch (InsufficientBalanceException $e) {
                     $this->undoPlan($billing);
                     $this->block($e);
+                } catch (WalletFrozenException) {
+                    $this->undoPlan($billing);
+                    $this->campaign->update(['status' => 'paused']);
                 }
 
                 return true;

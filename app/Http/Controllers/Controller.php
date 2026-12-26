@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Exceptions\InsufficientBalanceException;
+use App\Exceptions\WalletFrozenException;
 
 abstract class Controller
 {
@@ -12,7 +13,7 @@ abstract class Controller
      */
     protected function reason(\Exception $e): string
     {
-        if ($e::class === \Exception::class || $e instanceof InsufficientBalanceException) {
+        if ($e::class === \Exception::class || $e instanceof InsufficientBalanceException || $e instanceof WalletFrozenException) {
             return $e->getMessage();
         }
 

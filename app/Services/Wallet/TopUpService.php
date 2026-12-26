@@ -2,6 +2,7 @@
 
 namespace App\Services\Wallet;
 
+use App\Exceptions\WalletFrozenException;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Notifications\WalletTopUpReceipt;
@@ -23,6 +24,9 @@ class TopUpService
      */
     public function start(User $user, int $kobo, ?string $returnTo = null): array
     {
+        // Or the same card could be used, spent and disputed again.
+        throw_if(User::isFrozen($user->id), WalletFrozenException::class);
+
         $transaction = Transaction::create([
             'user_id' => $user->id,
             'type' => Transaction::TYPE_WALLET_TOP_UP,

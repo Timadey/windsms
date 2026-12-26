@@ -30,7 +30,7 @@ before the new version starts.
    | `PAYSTACK_PUBLIC_KEY`, `PAYSTACK_SECRET_KEY` | From Paystack. Without the secret key every payment message from Paystack is refused |
    | `MAIL_MAILER`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` | `MAIL_MAILER` is required: `smtp`. With `log`, sign-up codes and password links are only written to the logs, where anyone who can read them could take over an account |
    | `COHERE_API_KEY` | For the AI mixer |
-   | `ADMIN_NOTIFY_EMAIL` | Who hears about new sender IDs |
+   | `ADMIN_NOTIFY_EMAIL` | Who hears about new sender IDs and disputed payments. Set it: a dispute has to be answered within 16 hours, and without this no email is sent |
    | `KUDISMS_WEBHOOK_IPS` | Optional. Addresses KudiSMS's delivery updates may come from, separated by commas. See below |
 
    Coolify makes up the two `SERVICE_PASSWORD_*` values itself. Don't change the Postgres one after the first deploy:
@@ -60,6 +60,9 @@ before the new version starts.
 - **Set the prices.** In the app, open SMS pricing (admin) and enter what each route costs you and your markup. Nothing
   can be sent on a route until it has a price.
 - **Paystack webhook:** set it to `https://<your domain>/api/v1/webhooks/paystack/subscription`.
+- **Disputed payments:** when Paystack reports one, the customer's wallet is frozen and `ADMIN_NOTIFY_EMAIL` is told.
+  Respond in the Paystack dashboard within 16 hours or it counts as accepted. Unfreeze the customer in the app, under
+  Payment disputes (admin). Unfreezing doesn't change their balance.
 - **KudiSMS delivery updates:** KudiSMS doesn't sign them or publish its addresses. After the first one arrives, look for
   "KudiSMS callback received" in the `app` logs, ask KudiSMS to confirm that address is theirs and fixed, then set
   `KUDISMS_WEBHOOK_IPS` to it. From then on, knowing the secret web address isn't enough to fake an update. If they

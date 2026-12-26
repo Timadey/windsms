@@ -58,6 +58,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'wallet_balance_kobo' => 'integer',
             'wallet_held_kobo' => 'integer',
             'is_admin' => 'boolean',
+            'wallet_frozen_at' => 'datetime',
         ];
     }
 
@@ -88,6 +89,17 @@ class User extends Authenticatable implements MustVerifyEmail
     public function senderIds(): HasMany
     {
         return $this->hasMany(SenderId::class);
+    }
+
+    /** Asked of the database, as a dispute can arrive at any moment. */
+    public static function isFrozen(int $id): bool
+    {
+        return self::whereKey($id)->whereNotNull('wallet_frozen_at')->exists();
+    }
+
+    public function paymentDisputes(): HasMany
+    {
+        return $this->hasMany(PaymentDispute::class)->latest('id');
     }
 
     public function walletEntries(): HasMany

@@ -4,7 +4,7 @@ import Chip from '@/components/phone/chip';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import PhoneLayout from '@/layouts/phone-layout';
-import { Link, router } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import { RefreshCw } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { formatNaira } from '../../lib/money.js';
@@ -158,6 +158,8 @@ function Details({ campaign, summary }) {
 
 export default function Show({ campaign, summary, unpaid, live }) {
     useLive(live);
+    // The notice at the top already says why, and sending would be refused.
+    const onHold = Boolean(usePage().props.auth.user.wallet_frozen_at);
     const stage = stages[campaign.stage] ?? stages.draft;
     const started = !['scheduled', 'repeats'].includes(campaign.stage) && !(campaign.stage === 'paused' && unpaid);
     const share = (value) => `${summary.total ? (value / summary.total) * 100 : 0}%`;
@@ -191,7 +193,7 @@ export default function Show({ campaign, summary, unpaid, live }) {
                 )}
             </div>
 
-            {campaign.stage === 'paused' && <Paused campaign={campaign} unpaid={unpaid} />}
+            {campaign.stage === 'paused' && !onHold && <Paused campaign={campaign} unpaid={unpaid} />}
 
             {started && (
                 <>

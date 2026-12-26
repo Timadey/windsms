@@ -60,6 +60,11 @@ class ProfileController extends Controller
 
         $user = $request->user();
 
+        // Or a new account would be a way around it.
+        if ($user->wallet_frozen_at) {
+            return back()->with('error', 'Your wallet is on hold, so your account cannot be deleted yet. Please contact support.');
+        }
+
         Auth::logout();
 
         $user->delete();
