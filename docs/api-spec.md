@@ -1,6 +1,6 @@
 # windsms developer API spec
 
-Draft, 26 December 2026. Also kept as the Claude Doc "windsms developer API spec". Nothing here is built yet.
+Approved by Timothy on 26 December 2026, with every suggested decision. Also kept as the Claude Doc "windsms developer API spec". Nothing here is built yet.
 
 ## Overview
 
@@ -43,11 +43,11 @@ A test key runs the whole pipeline but never sends a real SMS and never touches 
 - No hold, no charge, no refund. The response still shows the cost the live send would have, so developers can check their maths.
 - Fake delivery reports arrive like real ones: about half after 10 seconds, the rest after 40. Numbers ending in **99** have the phone off (`undelivered`, reason `phone_off`). Numbers ending in **88** are on Do Not Disturb (`undelivered` on promotional, `delivered` on corporate). These match the fake provider’s existing rules.
 - Webhooks fire to the account’s test endpoints, signed the same way.
-- Sender IDs that are approved **or pending** work, so developers can build during the 24 to 72 hours windsms takes to approve one (open decision 7).
+- Sender IDs that are approved **or pending** work, so developers can build during the 24 to 72 hours windsms takes to approve one (decision 7).
 - Test messages don’t count toward the per-number daily cap or the dashboard’s reports, but do count toward rate limits.
 - Every object carries `"mode": "test"` or `"mode": "live"`. Test and live data never mix in lists.
 
-Phase 1 gives every key full access to its account. Read-only and send-only scopes can come later without breaking anyone (open decision 9).
+Phase 1 gives every key full access to its account. Read-only and send-only scopes can come later without breaking anyone (decision 9).
 
 ## Conventions
 
@@ -96,11 +96,11 @@ GET /v1/messages?limit=50&cursor=eyJpZCI6...
 - A second request while the first is still running gets `409 idempotency_key_in_use`, and can retry a second later.
 - Only finished answers are stored: a `5xx` lets the client retry with the same key.
 
-Whether the key is required on `POST /messages` is open decision 8. The docs and every code example send one either way.
+Whether the key is required on `POST /messages` is decision 8. The docs and every code example send one either way.
 
 ### Rate limits
 
-Limits are per account, so making more keys doesn’t raise them. Suggested starting values (open decision 6):
+Limits are per account, so making more keys doesn’t raise them. Suggested starting values (decision 6):
 
 | What | Limit |
 | --- | --- |
@@ -111,7 +111,7 @@ Limits are per account, so making more keys doesn’t raise them. Suggested star
 
 Every response carries `RateLimit-Limit`, `RateLimit-Remaining` and `RateLimit-Reset` (seconds). A `429` also carries `Retry-After`. Laravel’s named rate limiters do the counting, keyed by account id, with Redis as the store once it’s in place.
 
-The existing sending rules still apply on top: the cap of 10 single messages to one number per customer per day (`sms.single_sms_per_number_daily`, open decision 2), the 3-page maximum, and the frozen-wallet block during a payment dispute.
+The existing sending rules still apply on top: the cap of 10 single messages to one number per customer per day (`sms.single_sms_per_number_daily`, decision 2), the 3-page maximum, and the frozen-wallet block during a payment dispute.
 
 ### Errors
 
@@ -182,7 +182,7 @@ curl https://windsms.com/api/v1/messages \
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `to` | string or array | One number, or up to 1,000 (open decision 1) |
+| `to` | string or array | One number, or up to 1,000 (decision 1) |
 | `text` | string | Up to 3 pages, counted by `SmsText`: 160 GSM characters for one page, 153 per page after; 70 and 67 with any other character |
 | `from` | string | An approved sender ID. Optional on promotional when the admin has set a shared sender ID; required on corporate, which needs corporate approval |
 | `route` | string | `promotional` (default) or `corporate`. Corporate reaches DND numbers and is for OTPs and alerts |
@@ -255,7 +255,7 @@ Same body as a send. Returns `pages`, `encoding`, `characters`, `characters_left
 | `delivered` | The phone got it | `delivered` | Charged |
 | `undelivered` | The network gave up (phone off for days, DND on promotional, number not in use) | `undelivered` | Refunded |
 | `failed` | The supplier refused it, or never confirmed it, so it was not resent | log `failed` | Refunded |
-| `unconfirmed` | No final report within 72 hours | `unconfirmed` | Charged (open decision 10) |
+| `unconfirmed` | No final report within 72 hours | `unconfirmed` | Charged (decision 10) |
 
 `billing` is `held`, `charged`, `refunded`, or `none` in test mode. `failure_reason` is a stable code mapped from `CampaignLog::failureReason()`: `dnd`, `phone_off`, `invalid_number`, `number_not_in_use`, `sender_id_rejected`, `duplicate`, `not_sent`, `not_delivered`.
 
@@ -357,7 +357,7 @@ A new **Developers** item in the dashboard menu, at `/developers`, built with th
 1. **Get started:** shown until the first request. Three steps: make a test key, copy the curl example with the key already in it, see the message appear in the request log below. Links to the quickstart in the docs.
 2. **API keys:** name, mode, `wsk_live_a1b2…wxyz`, created, last used and from where, Revoke. New key opens a sheet that shows the key once with a copy button and a “I’ve saved it” check before it closes.
 3. **Webhooks:** endpoints with their events and health (last delivery, failures today), reveal and rotate secret, Send test event, and a list of recent deliveries with Resend.
-4. **Request log:** the last 30 days of API requests: time, method, path, status, key, IP, time taken and request id, with filters for errors only and by key. Opening one shows the request and response bodies with phone numbers masked to `+234803***4567` and nothing from the `Authorization` header (open decision 11).
+4. **Request log:** the last 30 days of API requests: time, method, path, status, key, IP, time taken and request id, with filters for errors only and by key. Opening one shows the request and response bodies with phone numbers masked to `+234803***4567` and nothing from the `Authorization` header (decision 11).
 5. **Usage:** messages sent through the API today and this month, and what they cost, from the wallet entries.
 
 Admins get an API column on the customer pages from the new admin overview: keys (prefixes only), last API use, requests today, and a switch to turn the API off for that account.
@@ -386,7 +386,7 @@ A separate `docs.windsms.com` can come later if the docs outgrow the app; the sa
 
 From there nothing is new: `SubmitSmsBatch` claims the batch and checks `SenderId::allows` again, `TrackSmsBatch` polls, the KudiSMS webhook pushes reports, `DeliveryTracker` records them, and `SmsBillingService::settle` charges or refunds. Uncertain batches are still never resent.
 
-One behaviour needs a decision: `SubmitSmsBatch` only retries a refused batch for campaigns, because a late OTP is useless. API messages follow that rule unless Timothy decides otherwise (open decision 4).
+One behaviour needs a decision: `SubmitSmsBatch` only retries a refused batch for campaigns, because a late OTP is useless. API messages follow that rule unless Timothy decides otherwise (decision 4).
 
 ### Events into webhooks
 
@@ -451,7 +451,9 @@ Nothing goes live without Timothy’s yes, and the work stays on a branch until 
 
 Before the API opens widely, the sender ID brand blocklist from the security review should land, because the API makes misuse of a look-alike name faster.
 
-## Open decisions for Timothy
+## Decisions
+
+Timothy agreed to every suggestion below on 26 December 2026, so these are the rules phase 1 builds to.
 
 | # | Decision | Suggested |
 | --- | --- | --- |
