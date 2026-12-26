@@ -58,7 +58,7 @@ class CampaignLog extends Model
     public function scopeOnDoNotDisturb(Builder $query): void
     {
         $query->whereIn('delivery_status', [DeliveryStatus::Undelivered->value, DeliveryStatus::Checking->value])
-            ->where(fn ($q) => $q->where('provider_status', 'like', '%dnd%')->orWhere('provider_status', 'like', '%do not disturb%'));
+            ->where(fn ($q) => $q->whereLike('provider_status', '%dnd%')->orWhereLike('provider_status', '%do not disturb%'));
     }
 
     /** Why it did not arrive, or null if it has not failed. */
