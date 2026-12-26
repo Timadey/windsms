@@ -1,409 +1,532 @@
 {
-  "_app-layout-6TmSMbxU.js": {
-    "file": "assets/app-layout-6TmSMbxU.js",
+  "_account-menu-Dw67zXP8.js": {
+    "file": "assets/account-menu-Dw67zXP8.js",
+    "name": "account-menu",
+    "imports": [
+      "resources/js/app.jsx",
+      "_supplier-cost-notice-CCu1aRoZ.js",
+      "_index-BE6iadoY.js",
+      "_utils-BYozIJJC.js",
+      "_check-BVOtrv4u.js",
+      "_chevron-right-DaLCFVnE.js",
+      "_bottom-sheet-BUYxwsgz.js",
+      "_createLucideIcon-Dr3KH8tj.js"
+    ]
+  },
+  "_app-layout-Bakyw5LY.js": {
+    "file": "assets/app-layout-Bakyw5LY.js",
     "name": "app-layout",
     "imports": [
       "resources/js/app.jsx",
-      "_button-BkeD6D9C.js",
-      "_utils-DFaayVYX.js",
-      "_index-C-iMGC_l.js",
-      "_index-BxSFA7Jd.js",
-      "_index-BV9LgQgg.js",
-      "_send-BIH-xC-j.js",
-      "_shield-check-BR6okPK2.js",
-      "_users-BPIE1cfL.js",
-      "_coins-CBBvu4lK.js"
+      "_supplier-cost-notice-CCu1aRoZ.js",
+      "_button-BxvVANSk.js",
+      "_utils-BYozIJJC.js",
+      "_chevron-right-DaLCFVnE.js"
     ]
   },
-  "_arrow-left-CokfllWW.js": {
-    "file": "assets/arrow-left-CokfllWW.js",
-    "name": "arrow-left",
+  "_app-logo-CZUzrThf.js": {
+    "file": "assets/app-logo-CZUzrThf.js",
+    "name": "app-logo",
     "imports": [
-      "_index-BV9LgQgg.js"
+      "resources/js/app.jsx"
     ]
   },
-  "_auth-layout-CDuR229S.js": {
-    "file": "assets/auth-layout-CDuR229S.js",
+  "_auth-layout-iXoSk-IO.js": {
+    "file": "assets/auth-layout-iXoSk-IO.js",
     "name": "auth-layout",
     "imports": [
       "resources/js/app.jsx",
-      "_index-BV9LgQgg.js"
+      "_kito-ByCU3MDj.js",
+      "_breeze-BOX1HrWg.js",
+      "_index-BE6iadoY.js"
     ]
   },
-  "_badge-jojBb81G.js": {
-    "file": "assets/badge-jojBb81G.js",
-    "name": "badge",
+  "_bottom-sheet-BUYxwsgz.js": {
+    "file": "assets/bottom-sheet-BUYxwsgz.js",
+    "name": "bottom-sheet",
     "imports": [
       "resources/js/app.jsx",
-      "_button-BkeD6D9C.js",
-      "_utils-DFaayVYX.js"
+      "_supplier-cost-notice-CCu1aRoZ.js"
     ]
   },
-  "_button-BkeD6D9C.js": {
-    "file": "assets/button-BkeD6D9C.js",
+  "_breeze-BOX1HrWg.js": {
+    "file": "assets/breeze-BOX1HrWg.js",
+    "name": "breeze",
+    "imports": [
+      "resources/js/app.jsx",
+      "_utils-BYozIJJC.js"
+    ]
+  },
+  "_button-BxvVANSk.js": {
+    "file": "assets/button-BxvVANSk.js",
     "name": "button",
     "imports": [
       "resources/js/app.jsx",
-      "_utils-DFaayVYX.js"
+      "_utils-BYozIJJC.js"
     ]
   },
-  "_calendar-BhurMeWr.js": {
-    "file": "assets/calendar-BhurMeWr.js",
-    "name": "calendar",
-    "imports": [
-      "_index-BV9LgQgg.js"
-    ]
-  },
-  "_card-BzTNPnb3.js": {
-    "file": "assets/card-BzTNPnb3.js",
-    "name": "card",
+  "_campaign-row-BnOoKWKg.js": {
+    "file": "assets/campaign-row-BnOoKWKg.js",
+    "name": "campaign-row",
     "imports": [
       "resources/js/app.jsx",
-      "_utils-DFaayVYX.js"
+      "_when-BmTrKMUg.js",
+      "_index-DgL505Cv.js",
+      "_chip-BJf71vP1.js"
     ]
   },
-  "_chart-column-Djap3tTG.js": {
-    "file": "assets/chart-column-Djap3tTG.js",
-    "name": "chart-column",
-    "imports": [
-      "_index-BV9LgQgg.js"
-    ]
-  },
-  "_check-B5v_CoGh.js": {
-    "file": "assets/check-B5v_CoGh.js",
+  "_check-BVOtrv4u.js": {
+    "file": "assets/check-BVOtrv4u.js",
     "name": "check",
     "imports": [
-      "_index-BV9LgQgg.js"
+      "_createLucideIcon-Dr3KH8tj.js"
     ]
   },
-  "_checkbox-BiI6uQz7.js": {
-    "file": "assets/checkbox-BiI6uQz7.js",
-    "name": "checkbox",
-    "imports": [
-      "resources/js/app.jsx",
-      "_button-BkeD6D9C.js",
-      "_index-BxSFA7Jd.js",
-      "_index--_rDGB40.js",
-      "_index-C-iMGC_l.js",
-      "_utils-DFaayVYX.js",
-      "_check-B5v_CoGh.js"
-    ]
-  },
-  "_chevron-down-fod5QjCx.js": {
-    "file": "assets/chevron-down-fod5QjCx.js",
+  "_chevron-down-Bdo0NyAH.js": {
+    "file": "assets/chevron-down-Bdo0NyAH.js",
     "name": "chevron-down",
     "imports": [
-      "_index-BV9LgQgg.js"
+      "_createLucideIcon-Dr3KH8tj.js"
     ]
   },
-  "_circle-alert-DJL936k5.js": {
-    "file": "assets/circle-alert-DJL936k5.js",
+  "_chevron-left-COhTkNyo.js": {
+    "file": "assets/chevron-left-COhTkNyo.js",
+    "name": "chevron-left",
+    "imports": [
+      "_createLucideIcon-Dr3KH8tj.js"
+    ]
+  },
+  "_chevron-right-DaLCFVnE.js": {
+    "file": "assets/chevron-right-DaLCFVnE.js",
+    "name": "chevron-right",
+    "imports": [
+      "_createLucideIcon-Dr3KH8tj.js"
+    ]
+  },
+  "_chip-BJf71vP1.js": {
+    "file": "assets/chip-BJf71vP1.js",
+    "name": "chip",
+    "imports": [
+      "resources/js/app.jsx",
+      "_utils-BYozIJJC.js"
+    ]
+  },
+  "_choice-Dw1dN-_T.js": {
+    "file": "assets/choice-Dw1dN-_T.js",
+    "name": "choice",
+    "imports": [
+      "resources/js/app.jsx",
+      "_utils-BYozIJJC.js"
+    ]
+  },
+  "_circle-alert-ioFz1MFG.js": {
+    "file": "assets/circle-alert-ioFz1MFG.js",
     "name": "circle-alert",
     "imports": [
-      "_index-BV9LgQgg.js"
+      "_createLucideIcon-Dr3KH8tj.js"
     ]
   },
-  "_circle-check-big-oFmMvvLA.js": {
-    "file": "assets/circle-check-big-oFmMvvLA.js",
-    "name": "circle-check-big",
-    "imports": [
-      "_index-BV9LgQgg.js"
-    ]
-  },
-  "_clock-ORU7RUR6.js": {
-    "file": "assets/clock-ORU7RUR6.js",
+  "_clock-BFWs_CRE.js": {
+    "file": "assets/clock-BFWs_CRE.js",
     "name": "clock",
     "imports": [
-      "_index-BV9LgQgg.js"
+      "_createLucideIcon-Dr3KH8tj.js"
     ]
   },
-  "_coins-CBBvu4lK.js": {
-    "file": "assets/coins-CBBvu4lK.js",
-    "name": "coins",
-    "imports": [
-      "_index-BV9LgQgg.js"
-    ]
-  },
-  "_contactus-3gHJqeG6.js": {
-    "file": "assets/contactus-3gHJqeG6.js",
-    "name": "contactus",
+  "_code-input-ofUwHF_G.js": {
+    "file": "assets/code-input-ofUwHF_G.js",
+    "name": "code-input",
     "imports": [
       "resources/js/app.jsx",
-      "_phone-JmLs-27P.js",
-      "_footer-BBYXvJjo.js",
-      "_index-BV9LgQgg.js",
-      "_send-BIH-xC-j.js"
+      "_utils-BYozIJJC.js",
+      "_createLucideIcon-Dr3KH8tj.js"
     ]
   },
-  "_dialog-Bnza0FdC.js": {
-    "file": "assets/dialog-Bnza0FdC.js",
-    "name": "dialog",
-    "imports": [
-      "resources/js/app.jsx",
-      "_app-layout-6TmSMbxU.js",
-      "_utils-DFaayVYX.js"
-    ]
-  },
-  "_eye-B-3DQCdc.js": {
-    "file": "assets/eye-B-3DQCdc.js",
-    "name": "eye",
-    "imports": [
-      "_index-BV9LgQgg.js"
-    ]
-  },
-  "_footer-BBYXvJjo.js": {
-    "file": "assets/footer-BBYXvJjo.js",
-    "name": "footer",
-    "imports": [
-      "resources/js/app.jsx",
-      "_index-BV9LgQgg.js",
-      "_phone-JmLs-27P.js"
-    ]
-  },
-  "_index--_rDGB40.js": {
-    "file": "assets/index--_rDGB40.js",
-    "name": "index",
+  "_createLucideIcon-Dr3KH8tj.js": {
+    "file": "assets/createLucideIcon-Dr3KH8tj.js",
+    "name": "createLucideIcon",
     "imports": [
       "resources/js/app.jsx"
     ]
   },
-  "_index-2tgfX3vv.js": {
-    "file": "assets/index-2tgfX3vv.js",
-    "name": "index",
-    "imports": [
-      "_index-BV9LgQgg.js"
-    ]
-  },
-  "_index-BNBOjDlx.js": {
-    "file": "assets/index-BNBOjDlx.js",
-    "name": "index",
-    "imports": [
-      "_index-BV9LgQgg.js",
-      "_index-LRIX3YnH.js"
-    ]
-  },
-  "_index-BV9LgQgg.js": {
-    "file": "assets/index-BV9LgQgg.js",
-    "name": "index",
-    "imports": [
-      "resources/js/app.jsx"
-    ]
-  },
-  "_index-BxSFA7Jd.js": {
-    "file": "assets/index-BxSFA7Jd.js",
-    "name": "index",
+  "_field-CeOXrMIB.js": {
+    "file": "assets/field-CeOXrMIB.js",
+    "name": "field",
     "imports": [
       "resources/js/app.jsx",
-      "_button-BkeD6D9C.js"
+      "_utils-BYozIJJC.js"
     ]
   },
-  "_index-C-iMGC_l.js": {
-    "file": "assets/index-C-iMGC_l.js",
-    "name": "index",
+  "_filter-chips-Hl0HKV_3.js": {
+    "file": "assets/filter-chips-Hl0HKV_3.js",
+    "name": "filter-chips",
     "imports": [
       "resources/js/app.jsx",
-      "_button-BkeD6D9C.js"
+      "_utils-BYozIJJC.js"
     ]
   },
-  "_index-KVUm80di.js": {
-    "file": "assets/index-KVUm80di.js",
-    "name": "index",
-    "imports": [
-      "_index-BV9LgQgg.js"
-    ]
-  },
-  "_index-LRIX3YnH.js": {
-    "file": "assets/index-LRIX3YnH.js",
-    "name": "index",
-    "imports": [
-      "_index-BV9LgQgg.js"
-    ]
-  },
-  "_input-BFktu1Ja.js": {
-    "file": "assets/input-BFktu1Ja.js",
-    "name": "input",
+  "_group-form-Cn0YsGbD.js": {
+    "file": "assets/group-form-Cn0YsGbD.js",
+    "name": "group-form",
     "imports": [
       "resources/js/app.jsx",
-      "_utils-DFaayVYX.js"
+      "_account-menu-Dw67zXP8.js",
+      "_bottom-sheet-BUYxwsgz.js",
+      "_button-BxvVANSk.js",
+      "_spinner-sqFLbTCa.js",
+      "_supplier-cost-notice-CCu1aRoZ.js",
+      "_choice-Dw1dN-_T.js",
+      "_field-CeOXrMIB.js",
+      "_person-row-Dm2xVYKi.js",
+      "_createLucideIcon-Dr3KH8tj.js",
+      "_trash-2-fSv3Tlt6.js",
+      "_utils-BYozIJJC.js",
+      "_index-BE6iadoY.js"
     ]
   },
-  "_input-error-mOXaJ-E5.js": {
-    "file": "assets/input-error-mOXaJ-E5.js",
+  "_index-BE6iadoY.js": {
+    "file": "assets/index-BE6iadoY.js",
+    "name": "index"
+  },
+  "_index-Cl1Hea_p.js": {
+    "file": "assets/index-Cl1Hea_p.js",
+    "name": "index",
+    "imports": [
+      "_index-BE6iadoY.js",
+      "_index-tPe3dmv9.js"
+    ]
+  },
+  "_index-CzK6u7LM.js": {
+    "file": "assets/index-CzK6u7LM.js",
+    "name": "index",
+    "imports": [
+      "_index-BE6iadoY.js"
+    ]
+  },
+  "_index-D3BCl4M7.js": {
+    "file": "assets/index-D3BCl4M7.js",
+    "name": "index",
+    "imports": [
+      "_index-BE6iadoY.js"
+    ]
+  },
+  "_index-DgL505Cv.js": {
+    "file": "assets/index-DgL505Cv.js",
+    "name": "index",
+    "imports": [
+      "_index-BE6iadoY.js"
+    ]
+  },
+  "_index-tPe3dmv9.js": {
+    "file": "assets/index-tPe3dmv9.js",
+    "name": "index",
+    "imports": [
+      "_index-BE6iadoY.js"
+    ]
+  },
+  "_input-error-DrucfYJB.js": {
+    "file": "assets/input-error-DrucfYJB.js",
     "name": "input-error",
     "imports": [
       "resources/js/app.jsx",
-      "_utils-DFaayVYX.js"
+      "_utils-BYozIJJC.js",
+      "_supplier-cost-notice-CCu1aRoZ.js"
     ]
   },
-  "_label-B8qNWxTC.js": {
-    "file": "assets/label-B8qNWxTC.js",
-    "name": "label",
+  "_kito-ByCU3MDj.js": {
+    "file": "assets/kito-ByCU3MDj.js",
+    "name": "kito",
     "imports": [
       "resources/js/app.jsx",
-      "_index-C-iMGC_l.js",
-      "_utils-DFaayVYX.js"
+      "_utils-BYozIJJC.js"
     ]
   },
-  "_layout-CTyzX9vx.js": {
-    "file": "assets/layout-CTyzX9vx.js",
-    "name": "layout",
+  "_legal-BiSIbWAc.js": {
+    "file": "assets/legal-BiSIbWAc.js",
+    "name": "legal",
     "imports": [
       "resources/js/app.jsx",
-      "_button-BkeD6D9C.js",
-      "_app-layout-6TmSMbxU.js",
-      "_utils-DFaayVYX.js",
-      "_index-BV9LgQgg.js",
-      "_index-KVUm80di.js"
+      "_site-layout-DrLIgHU_.js"
     ]
   },
-  "_loader-circle-DxXgBKva.js": {
-    "file": "assets/loader-circle-DxXgBKva.js",
-    "name": "loader-circle",
+  "_mail-DGWo9aaI.js": {
+    "file": "assets/mail-DGWo9aaI.js",
+    "name": "mail",
     "imports": [
-      "_index-BV9LgQgg.js"
+      "_createLucideIcon-Dr3KH8tj.js"
     ]
   },
-  "_pagination-9b1HcMdN.js": {
-    "file": "assets/pagination-9b1HcMdN.js",
-    "name": "pagination",
+  "_money-xMxlJgU0.js": {
+    "file": "assets/money-xMxlJgU0.js",
+    "name": "money"
+  },
+  "_pager-BI1jUjZ3.js": {
+    "file": "assets/pager-BI1jUjZ3.js",
+    "name": "pager",
     "imports": [
       "resources/js/app.jsx",
-      "_utils-DFaayVYX.js"
+      "_button-BxvVANSk.js"
     ]
   },
-  "_phone-JmLs-27P.js": {
-    "file": "assets/phone-JmLs-27P.js",
-    "name": "phone",
+  "_password-field-BGrd841s.js": {
+    "file": "assets/password-field-BGrd841s.js",
+    "name": "password-field",
     "imports": [
-      "_index-BV9LgQgg.js"
+      "resources/js/app.jsx",
+      "_field-CeOXrMIB.js",
+      "_createLucideIcon-Dr3KH8tj.js"
     ]
   },
-  "_plus-D8sy_HuF.js": {
-    "file": "assets/plus-D8sy_HuF.js",
+  "_person-row-Dm2xVYKi.js": {
+    "file": "assets/person-row-Dm2xVYKi.js",
+    "name": "person-row",
+    "imports": [
+      "resources/js/app.jsx",
+      "_utils-BYozIJJC.js",
+      "_account-menu-Dw67zXP8.js",
+      "_createLucideIcon-Dr3KH8tj.js"
+    ]
+  },
+  "_phone-layout-D002Ei98.js": {
+    "file": "assets/phone-layout-D002Ei98.js",
+    "name": "phone-layout",
+    "imports": [
+      "resources/js/app.jsx",
+      "_supplier-cost-notice-CCu1aRoZ.js",
+      "_utils-BYozIJJC.js",
+      "_index-BE6iadoY.js",
+      "_index-DgL505Cv.js",
+      "_createLucideIcon-Dr3KH8tj.js",
+      "_chevron-left-COhTkNyo.js"
+    ]
+  },
+  "_plus-BTkZW3Bq.js": {
+    "file": "assets/plus-BTkZW3Bq.js",
     "name": "plus",
     "imports": [
-      "_index-BV9LgQgg.js"
+      "_createLucideIcon-Dr3KH8tj.js"
     ]
   },
-  "_repeat-YCiHDVYw.js": {
-    "file": "assets/repeat-YCiHDVYw.js",
-    "name": "repeat",
+  "_price-DcW5PbvS.js": {
+    "file": "assets/price-DcW5PbvS.js",
+    "name": "price",
     "imports": [
-      "_index-BV9LgQgg.js"
+      "resources/js/app.jsx",
+      "_utils-BYozIJJC.js",
+      "_money-xMxlJgU0.js"
     ]
   },
-  "_send-BIH-xC-j.js": {
-    "file": "assets/send-BIH-xC-j.js",
-    "name": "send",
+  "_refresh-cw-D8HLLk9q.js": {
+    "file": "assets/refresh-cw-D8HLLk9q.js",
+    "name": "refresh-cw",
     "imports": [
-      "_index-BV9LgQgg.js"
+      "_createLucideIcon-Dr3KH8tj.js"
     ]
   },
-  "_shield-DkT5Efxc.js": {
-    "file": "assets/shield-DkT5Efxc.js",
-    "name": "shield",
+  "_route-choice-BIWFz67W.js": {
+    "file": "assets/route-choice-BIWFz67W.js",
+    "name": "route-choice",
     "imports": [
-      "_index-BV9LgQgg.js"
+      "resources/js/app.jsx",
+      "_money-xMxlJgU0.js",
+      "_choice-Dw1dN-_T.js"
     ]
   },
-  "_shield-check-BR6okPK2.js": {
-    "file": "assets/shield-check-BR6okPK2.js",
-    "name": "shield-check",
+  "_search-DjZMOKVG.js": {
+    "file": "assets/search-DjZMOKVG.js",
+    "name": "search",
     "imports": [
-      "_index-BV9LgQgg.js"
+      "_createLucideIcon-Dr3KH8tj.js"
     ]
   },
-  "_sparkles-lisodQIP.js": {
-    "file": "assets/sparkles-lisodQIP.js",
-    "name": "sparkles",
+  "_search-box-BTgmlY6L.js": {
+    "file": "assets/search-box-BTgmlY6L.js",
+    "name": "search-box",
     "imports": [
-      "_index-BV9LgQgg.js"
+      "resources/js/app.jsx",
+      "_field-CeOXrMIB.js",
+      "_search-DjZMOKVG.js"
     ]
   },
-  "_spinner-BRvE27r8.js": {
-    "file": "assets/spinner-BRvE27r8.js",
+  "_segmented-CgmlKjbV.js": {
+    "file": "assets/segmented-CgmlKjbV.js",
+    "name": "segmented",
+    "imports": [
+      "resources/js/app.jsx",
+      "_utils-BYozIJJC.js"
+    ]
+  },
+  "_sender-picker-CDmWpUIZ.js": {
+    "file": "assets/sender-picker-CDmWpUIZ.js",
+    "name": "sender-picker",
+    "imports": [
+      "resources/js/app.jsx",
+      "_supplier-cost-notice-CCu1aRoZ.js",
+      "_utils-BYozIJJC.js",
+      "_bottom-sheet-BUYxwsgz.js",
+      "_chip-BJf71vP1.js",
+      "_check-BVOtrv4u.js",
+      "_plus-BTkZW3Bq.js",
+      "_chevron-down-Bdo0NyAH.js"
+    ]
+  },
+  "_sender-states-B_-JFeCC.js": {
+    "file": "assets/sender-states-B_-JFeCC.js",
+    "name": "sender-states"
+  },
+  "_settings-layout-v52bbtDl.js": {
+    "file": "assets/settings-layout-v52bbtDl.js",
+    "name": "settings-layout",
+    "imports": [
+      "resources/js/app.jsx",
+      "_filter-chips-Hl0HKV_3.js",
+      "_phone-layout-D002Ei98.js",
+      "_index-BE6iadoY.js",
+      "_supplier-cost-notice-CCu1aRoZ.js",
+      "_index-CzK6u7LM.js"
+    ]
+  },
+  "_site-layout-DrLIgHU_.js": {
+    "file": "assets/site-layout-DrLIgHU_.js",
+    "name": "site-layout",
+    "imports": [
+      "resources/js/app.jsx",
+      "_kito-ByCU3MDj.js",
+      "_breeze-BOX1HrWg.js",
+      "_site-nav-CadK2uTe.js",
+      "_utils-BYozIJJC.js"
+    ]
+  },
+  "_site-nav-CadK2uTe.js": {
+    "file": "assets/site-nav-CadK2uTe.js",
+    "name": "site-nav",
+    "imports": [
+      "resources/js/app.jsx",
+      "_app-logo-CZUzrThf.js",
+      "_utils-BYozIJJC.js",
+      "_index-BE6iadoY.js"
+    ]
+  },
+  "_sms-D2_K3NjP.js": {
+    "file": "assets/sms-D2_K3NjP.js",
+    "name": "sms"
+  },
+  "_spinner-sqFLbTCa.js": {
+    "file": "assets/spinner-sqFLbTCa.js",
     "name": "spinner",
     "imports": [
       "resources/js/app.jsx",
-      "_utils-DFaayVYX.js",
-      "_loader-circle-DxXgBKva.js"
+      "_utils-BYozIJJC.js",
+      "_createLucideIcon-Dr3KH8tj.js"
     ]
   },
-  "_table-D7Qye2oa.js": {
-    "file": "assets/table-D7Qye2oa.js",
-    "name": "table",
+  "_start-BxsoS8uf.js": {
+    "file": "assets/start-BxsoS8uf.js",
+    "name": "start",
     "imports": [
       "resources/js/app.jsx",
-      "_utils-DFaayVYX.js"
+      "_breeze-BOX1HrWg.js",
+      "_button-BxvVANSk.js",
+      "_index-BE6iadoY.js"
     ]
   },
-  "_text-link-CpxNYNj0.js": {
-    "file": "assets/text-link-CpxNYNj0.js",
-    "name": "text-link",
+  "_steps-CcCnTkI1.js": {
+    "file": "assets/steps-CcCnTkI1.js",
+    "name": "steps",
     "imports": [
       "resources/js/app.jsx",
-      "_utils-DFaayVYX.js"
+      "_utils-BYozIJJC.js"
     ]
   },
-  "_textarea-dZ5N8NJE.js": {
-    "file": "assets/textarea-dZ5N8NJE.js",
-    "name": "textarea",
+  "_summary-C_3tJV6U.js": {
+    "file": "assets/summary-C_3tJV6U.js",
+    "name": "summary",
     "imports": [
       "resources/js/app.jsx",
-      "_utils-DFaayVYX.js"
+      "_utils-BYozIJJC.js"
     ]
   },
-  "_transition-DyuwjdPo.js": {
-    "file": "assets/transition-DyuwjdPo.js",
-    "name": "transition",
+  "_supplier-cost-notice-CCu1aRoZ.js": {
+    "file": "assets/supplier-cost-notice-CCu1aRoZ.js",
+    "name": "supplier-cost-notice",
     "imports": [
-      "resources/js/app.jsx"
+      "resources/js/app.jsx",
+      "_utils-BYozIJJC.js",
+      "_button-BxvVANSk.js",
+      "_createLucideIcon-Dr3KH8tj.js",
+      "_index-BE6iadoY.js",
+      "_index-DgL505Cv.js",
+      "_app-logo-CZUzrThf.js"
     ]
   },
-  "_trash-2-moLY6jfP.js": {
-    "file": "assets/trash-2-moLY6jfP.js",
+  "_text-area-DdlNr81J.js": {
+    "file": "assets/text-area-DdlNr81J.js",
+    "name": "text-area",
+    "imports": [
+      "resources/js/app.jsx",
+      "_utils-BYozIJJC.js"
+    ]
+  },
+  "_trash-2-fSv3Tlt6.js": {
+    "file": "assets/trash-2-fSv3Tlt6.js",
     "name": "trash-2",
     "imports": [
-      "_index-BV9LgQgg.js"
+      "_createLucideIcon-Dr3KH8tj.js"
     ]
   },
-  "_trending-up-BgBIKlvu.js": {
-    "file": "assets/trending-up-BgBIKlvu.js",
-    "name": "trending-up",
-    "imports": [
-      "_index-BV9LgQgg.js"
-    ]
-  },
-  "_upload-CyjYyb3G.js": {
-    "file": "assets/upload-CyjYyb3G.js",
-    "name": "upload",
-    "imports": [
-      "_index-BV9LgQgg.js"
-    ]
-  },
-  "_use-two-factor-auth-BC3AHbYW.js": {
-    "file": "assets/use-two-factor-auth-BC3AHbYW.js",
-    "name": "use-two-factor-auth",
-    "imports": [
-      "resources/js/app.jsx",
-      "_utils-DFaayVYX.js",
-      "_index-BV9LgQgg.js",
-      "_index-KVUm80di.js"
-    ]
-  },
-  "_users-BPIE1cfL.js": {
-    "file": "assets/users-BPIE1cfL.js",
+  "_users-B9Xnw0Ye.js": {
+    "file": "assets/users-B9Xnw0Ye.js",
     "name": "users",
     "imports": [
-      "_index-BV9LgQgg.js"
+      "_createLucideIcon-Dr3KH8tj.js"
     ]
   },
-  "_utils-DFaayVYX.js": {
-    "file": "assets/utils-DFaayVYX.js",
+  "_utils-BYozIJJC.js": {
+    "file": "assets/utils-BYozIJJC.js",
     "name": "utils"
   },
+  "_when-BmTrKMUg.js": {
+    "file": "assets/when-BmTrKMUg.js",
+    "name": "when"
+  },
+  "node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-extra-wght-normal.woff2": {
+    "file": "assets/bricolage-grotesque-extra-wght-normal-U9yILKb3.woff2",
+    "src": "node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-extra-wght-normal.woff2"
+  },
+  "node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-ext-wght-normal.woff2": {
+    "file": "assets/bricolage-grotesque-latin-ext-wght-normal-DXDYb96W.woff2",
+    "src": "node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-ext-wght-normal.woff2"
+  },
+  "node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2": {
+    "file": "assets/bricolage-grotesque-latin-wght-normal-BLIUlAo3.woff2",
+    "src": "node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2"
+  },
+  "node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-vietnamese-wght-normal.woff2": {
+    "file": "assets/bricolage-grotesque-vietnamese-wght-normal-DVsC2uaW.woff2",
+    "src": "node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-vietnamese-wght-normal.woff2"
+  },
+  "node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-cyrillic-ext-wght-normal.woff2": {
+    "file": "assets/plus-jakarta-sans-cyrillic-ext-wght-normal-DsiC6QFq.woff2",
+    "src": "node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-cyrillic-ext-wght-normal.woff2"
+  },
+  "node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-extra-wght-normal.woff2": {
+    "file": "assets/plus-jakarta-sans-extra-wght-normal-BRlk4pgH.woff2",
+    "src": "node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-extra-wght-normal.woff2"
+  },
+  "node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-ext-wght-normal.woff2": {
+    "file": "assets/plus-jakarta-sans-latin-ext-wght-normal-lDTdmkD6.woff2",
+    "src": "node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-ext-wght-normal.woff2"
+  },
+  "node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2": {
+    "file": "assets/plus-jakarta-sans-latin-wght-normal-CR8a237g.woff2",
+    "src": "node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2"
+  },
+  "node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-vietnamese-wght-normal.woff2": {
+    "file": "assets/plus-jakarta-sans-vietnamese-wght-normal-BHK7hIBp.woff2",
+    "src": "node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-vietnamese-wght-normal.woff2"
+  },
   "resources/css/app.css": {
-    "file": "assets/app-DVsnKvTf.css",
+    "file": "assets/app-6DDBtKoV.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "names": [
@@ -411,20 +534,26 @@
     ]
   },
   "resources/js/app.jsx": {
-    "file": "assets/app-BkR-Yu8_.js",
+    "file": "assets/app-DZ2tJ_pa.js",
     "name": "app",
     "src": "resources/js/app.jsx",
     "isEntry": true,
     "dynamicImports": [
-      "resources/js/pages/Campaigns/Create.jsx",
+      "resources/js/pages/Campaigns/Create/Message.jsx",
+      "resources/js/pages/Campaigns/Create/Mixer.jsx",
+      "resources/js/pages/Campaigns/Create/Review.jsx",
+      "resources/js/pages/Campaigns/Create/Who.jsx",
       "resources/js/pages/Campaigns/Index.jsx",
+      "resources/js/pages/Campaigns/Report.jsx",
+      "resources/js/pages/Campaigns/Sent.jsx",
       "resources/js/pages/Campaigns/Show.jsx",
+      "resources/js/pages/Contacts/Group.jsx",
+      "resources/js/pages/Contacts/Import.jsx",
+      "resources/js/pages/Contacts/Index.jsx",
       "resources/js/pages/SingleSms/Create.jsx",
       "resources/js/pages/SingleSms/Index.jsx",
-      "resources/js/pages/Subscribers/Index.jsx",
-      "resources/js/pages/Tags/Index.jsx",
       "resources/js/pages/admin/Settings/Index.jsx",
-      "resources/js/pages/admin/credit-bands/index.jsx",
+      "resources/js/pages/admin/pricing/index.jsx",
       "resources/js/pages/admin/senderIds/index.jsx",
       "resources/js/pages/auth/confirm-password.jsx",
       "resources/js/pages/auth/forgot-password.jsx",
@@ -434,14 +563,16 @@
       "resources/js/pages/auth/two-factor-challenge.jsx",
       "resources/js/pages/auth/verify-email.jsx",
       "resources/js/pages/billing/index.jsx",
+      "resources/js/pages/billing/payment.jsx",
+      "resources/js/pages/billing/top-up.jsx",
       "resources/js/pages/contactpage.jsx",
       "resources/js/pages/dashboard.jsx",
+      "resources/js/pages/error.jsx",
       "resources/js/pages/pricingpage.jsx",
       "resources/js/pages/privacypolicy.jsx",
       "resources/js/pages/senderIds/create.jsx",
       "resources/js/pages/senderIds/index.jsx",
       "resources/js/pages/senderIds/show.jsx",
-      "resources/js/pages/settings/appearance.jsx",
       "resources/js/pages/settings/password.jsx",
       "resources/js/pages/settings/profile.jsx",
       "resources/js/pages/settings/two-factor.jsx",
@@ -450,828 +581,1530 @@
       "resources/js/pages/welcome.jsx"
     ],
     "css": [
-      "assets/app-DVsnKvTf.css"
+      "assets/app-6DDBtKoV.css"
+    ],
+    "assets": [
+      "assets/plus-jakarta-sans-cyrillic-ext-wght-normal-DsiC6QFq.woff2",
+      "assets/plus-jakarta-sans-latin-ext-wght-normal-lDTdmkD6.woff2",
+      "assets/plus-jakarta-sans-vietnamese-wght-normal-BHK7hIBp.woff2",
+      "assets/plus-jakarta-sans-latin-wght-normal-CR8a237g.woff2",
+      "assets/plus-jakarta-sans-extra-wght-normal-BRlk4pgH.woff2",
+      "assets/bricolage-grotesque-latin-ext-wght-normal-DXDYb96W.woff2",
+      "assets/bricolage-grotesque-vietnamese-wght-normal-DVsC2uaW.woff2",
+      "assets/bricolage-grotesque-latin-wght-normal-BLIUlAo3.woff2",
+      "assets/bricolage-grotesque-extra-wght-normal-U9yILKb3.woff2"
     ]
   },
-  "resources/js/pages/Campaigns/Create.jsx": {
-    "file": "assets/Create-ChJVr8ap.js",
-    "name": "Create",
-    "src": "resources/js/pages/Campaigns/Create.jsx",
+  "resources/js/pages/Campaigns/Create/Message.jsx": {
+    "file": "assets/Message-COWAoMb-.js",
+    "name": "Message",
+    "src": "resources/js/pages/Campaigns/Create/Message.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_utils-DFaayVYX.js",
-      "_app-layout-6TmSMbxU.js",
-      "_index-C-iMGC_l.js",
-      "_button-BkeD6D9C.js",
-      "_input-BFktu1Ja.js",
-      "_label-B8qNWxTC.js",
-      "_textarea-dZ5N8NJE.js",
-      "_badge-jojBb81G.js",
-      "_checkbox-BiI6uQz7.js",
-      "_index-BV9LgQgg.js",
-      "_sparkles-lisodQIP.js",
-      "_users-BPIE1cfL.js",
-      "_phone-JmLs-27P.js",
-      "_clock-ORU7RUR6.js",
-      "_send-BIH-xC-j.js",
-      "_repeat-YCiHDVYw.js",
-      "_index-BxSFA7Jd.js",
-      "_shield-check-BR6okPK2.js",
-      "_coins-CBBvu4lK.js",
-      "_index--_rDGB40.js",
-      "_check-B5v_CoGh.js"
+      "_kito-ByCU3MDj.js",
+      "_sender-picker-CDmWpUIZ.js",
+      "_steps-CcCnTkI1.js",
+      "_button-BxvVANSk.js",
+      "_spinner-sqFLbTCa.js",
+      "_phone-layout-D002Ei98.js",
+      "_utils-BYozIJJC.js",
+      "_sms-D2_K3NjP.js",
+      "_index-DgL505Cv.js",
+      "_plus-BTkZW3Bq.js",
+      "_supplier-cost-notice-CCu1aRoZ.js",
+      "_createLucideIcon-Dr3KH8tj.js",
+      "_index-BE6iadoY.js",
+      "_app-logo-CZUzrThf.js",
+      "_bottom-sheet-BUYxwsgz.js",
+      "_chip-BJf71vP1.js",
+      "_check-BVOtrv4u.js",
+      "_chevron-down-Bdo0NyAH.js",
+      "_chevron-left-COhTkNyo.js"
     ],
     "css": [
-      "assets/Create-CZ3fAurK.css",
-      "assets/app-DVsnKvTf.css"
+      "assets/app-6DDBtKoV.css"
+    ],
+    "assets": [
+      "assets/plus-jakarta-sans-cyrillic-ext-wght-normal-DsiC6QFq.woff2",
+      "assets/plus-jakarta-sans-latin-ext-wght-normal-lDTdmkD6.woff2",
+      "assets/plus-jakarta-sans-vietnamese-wght-normal-BHK7hIBp.woff2",
+      "assets/plus-jakarta-sans-latin-wght-normal-CR8a237g.woff2",
+      "assets/plus-jakarta-sans-extra-wght-normal-BRlk4pgH.woff2",
+      "assets/bricolage-grotesque-latin-ext-wght-normal-DXDYb96W.woff2",
+      "assets/bricolage-grotesque-vietnamese-wght-normal-DVsC2uaW.woff2",
+      "assets/bricolage-grotesque-latin-wght-normal-BLIUlAo3.woff2",
+      "assets/bricolage-grotesque-extra-wght-normal-U9yILKb3.woff2"
+    ]
+  },
+  "resources/js/pages/Campaigns/Create/Mixer.jsx": {
+    "file": "assets/Mixer-MCA43S1o.js",
+    "name": "Mixer",
+    "src": "resources/js/pages/Campaigns/Create/Mixer.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_kito-ByCU3MDj.js",
+      "_choice-Dw1dN-_T.js",
+      "_button-BxvVANSk.js",
+      "_spinner-sqFLbTCa.js",
+      "_phone-layout-D002Ei98.js",
+      "_utils-BYozIJJC.js",
+      "_sms-D2_K3NjP.js",
+      "_index-DgL505Cv.js",
+      "_refresh-cw-D8HLLk9q.js",
+      "_createLucideIcon-Dr3KH8tj.js",
+      "_supplier-cost-notice-CCu1aRoZ.js",
+      "_index-BE6iadoY.js",
+      "_app-logo-CZUzrThf.js",
+      "_chevron-left-COhTkNyo.js"
+    ],
+    "css": [
+      "assets/app-6DDBtKoV.css"
+    ],
+    "assets": [
+      "assets/plus-jakarta-sans-cyrillic-ext-wght-normal-DsiC6QFq.woff2",
+      "assets/plus-jakarta-sans-latin-ext-wght-normal-lDTdmkD6.woff2",
+      "assets/plus-jakarta-sans-vietnamese-wght-normal-BHK7hIBp.woff2",
+      "assets/plus-jakarta-sans-latin-wght-normal-CR8a237g.woff2",
+      "assets/plus-jakarta-sans-extra-wght-normal-BRlk4pgH.woff2",
+      "assets/bricolage-grotesque-latin-ext-wght-normal-DXDYb96W.woff2",
+      "assets/bricolage-grotesque-vietnamese-wght-normal-DVsC2uaW.woff2",
+      "assets/bricolage-grotesque-latin-wght-normal-BLIUlAo3.woff2",
+      "assets/bricolage-grotesque-extra-wght-normal-U9yILKb3.woff2"
+    ]
+  },
+  "resources/js/pages/Campaigns/Create/Review.jsx": {
+    "file": "assets/Review-Dh75JDry.js",
+    "name": "Review",
+    "src": "resources/js/pages/Campaigns/Create/Review.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_supplier-cost-notice-CCu1aRoZ.js",
+      "_kito-ByCU3MDj.js",
+      "_bottom-sheet-BUYxwsgz.js",
+      "_campaign-row-BnOoKWKg.js",
+      "_field-CeOXrMIB.js",
+      "_route-choice-BIWFz67W.js",
+      "_segmented-CgmlKjbV.js",
+      "_steps-CcCnTkI1.js",
+      "_button-BxvVANSk.js",
+      "_spinner-sqFLbTCa.js",
+      "_phone-layout-D002Ei98.js",
+      "_utils-BYozIJJC.js",
+      "_money-xMxlJgU0.js",
+      "_when-BmTrKMUg.js",
+      "_index-DgL505Cv.js",
+      "_clock-BFWs_CRE.js",
+      "_createLucideIcon-Dr3KH8tj.js",
+      "_index-BE6iadoY.js",
+      "_app-logo-CZUzrThf.js",
+      "_chip-BJf71vP1.js",
+      "_choice-Dw1dN-_T.js",
+      "_chevron-left-COhTkNyo.js"
+    ],
+    "css": [
+      "assets/app-6DDBtKoV.css"
+    ],
+    "assets": [
+      "assets/plus-jakarta-sans-cyrillic-ext-wght-normal-DsiC6QFq.woff2",
+      "assets/plus-jakarta-sans-latin-ext-wght-normal-lDTdmkD6.woff2",
+      "assets/plus-jakarta-sans-vietnamese-wght-normal-BHK7hIBp.woff2",
+      "assets/plus-jakarta-sans-latin-wght-normal-CR8a237g.woff2",
+      "assets/plus-jakarta-sans-extra-wght-normal-BRlk4pgH.woff2",
+      "assets/bricolage-grotesque-latin-ext-wght-normal-DXDYb96W.woff2",
+      "assets/bricolage-grotesque-vietnamese-wght-normal-DVsC2uaW.woff2",
+      "assets/bricolage-grotesque-latin-wght-normal-BLIUlAo3.woff2",
+      "assets/bricolage-grotesque-extra-wght-normal-U9yILKb3.woff2"
+    ]
+  },
+  "resources/js/pages/Campaigns/Create/Who.jsx": {
+    "file": "assets/Who-oMhXRTl5.js",
+    "name": "Who",
+    "src": "resources/js/pages/Campaigns/Create/Who.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_campaign-row-BnOoKWKg.js",
+      "_choice-Dw1dN-_T.js",
+      "_segmented-CgmlKjbV.js",
+      "_steps-CcCnTkI1.js",
+      "_button-BxvVANSk.js",
+      "_spinner-sqFLbTCa.js",
+      "_phone-layout-D002Ei98.js",
+      "_index-BE6iadoY.js",
+      "_index-DgL505Cv.js",
+      "_supplier-cost-notice-CCu1aRoZ.js",
+      "_createLucideIcon-Dr3KH8tj.js",
+      "_when-BmTrKMUg.js",
+      "_chip-BJf71vP1.js",
+      "_utils-BYozIJJC.js",
+      "_chevron-left-COhTkNyo.js",
+      "_app-logo-CZUzrThf.js"
+    ],
+    "css": [
+      "assets/app-6DDBtKoV.css"
+    ],
+    "assets": [
+      "assets/plus-jakarta-sans-cyrillic-ext-wght-normal-DsiC6QFq.woff2",
+      "assets/plus-jakarta-sans-latin-ext-wght-normal-lDTdmkD6.woff2",
+      "assets/plus-jakarta-sans-vietnamese-wght-normal-BHK7hIBp.woff2",
+      "assets/plus-jakarta-sans-latin-wght-normal-CR8a237g.woff2",
+      "assets/plus-jakarta-sans-extra-wght-normal-BRlk4pgH.woff2",
+      "assets/bricolage-grotesque-latin-ext-wght-normal-DXDYb96W.woff2",
+      "assets/bricolage-grotesque-vietnamese-wght-normal-DVsC2uaW.woff2",
+      "assets/bricolage-grotesque-latin-wght-normal-BLIUlAo3.woff2",
+      "assets/bricolage-grotesque-extra-wght-normal-U9yILKb3.woff2"
     ]
   },
   "resources/js/pages/Campaigns/Index.jsx": {
-    "file": "assets/Index-DdMw1wEf.js",
+    "file": "assets/Index-CUxpvH5v.js",
     "name": "Index",
     "src": "resources/js/pages/Campaigns/Index.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_badge-jojBb81G.js",
-      "_button-BkeD6D9C.js",
-      "_table-D7Qye2oa.js",
-      "_pagination-9b1HcMdN.js",
-      "_app-layout-6TmSMbxU.js",
-      "_index-BV9LgQgg.js",
-      "_plus-D8sy_HuF.js",
-      "_repeat-YCiHDVYw.js",
-      "_eye-B-3DQCdc.js",
-      "_utils-DFaayVYX.js",
-      "_index-C-iMGC_l.js",
-      "_index-BxSFA7Jd.js",
-      "_send-BIH-xC-j.js",
-      "_shield-check-BR6okPK2.js",
-      "_users-BPIE1cfL.js",
-      "_coins-CBBvu4lK.js"
+      "_kito-ByCU3MDj.js",
+      "_campaign-row-BnOoKWKg.js",
+      "_filter-chips-Hl0HKV_3.js",
+      "_pager-BI1jUjZ3.js",
+      "_search-box-BTgmlY6L.js",
+      "_button-BxvVANSk.js",
+      "_phone-layout-D002Ei98.js",
+      "_index-DgL505Cv.js",
+      "_search-DjZMOKVG.js",
+      "_utils-BYozIJJC.js",
+      "_when-BmTrKMUg.js",
+      "_chip-BJf71vP1.js",
+      "_field-CeOXrMIB.js",
+      "_supplier-cost-notice-CCu1aRoZ.js",
+      "_createLucideIcon-Dr3KH8tj.js",
+      "_index-BE6iadoY.js",
+      "_app-logo-CZUzrThf.js",
+      "_chevron-left-COhTkNyo.js"
     ],
     "css": [
-      "assets/app-DVsnKvTf.css"
+      "assets/app-6DDBtKoV.css"
+    ],
+    "assets": [
+      "assets/plus-jakarta-sans-cyrillic-ext-wght-normal-DsiC6QFq.woff2",
+      "assets/plus-jakarta-sans-latin-ext-wght-normal-lDTdmkD6.woff2",
+      "assets/plus-jakarta-sans-vietnamese-wght-normal-BHK7hIBp.woff2",
+      "assets/plus-jakarta-sans-latin-wght-normal-CR8a237g.woff2",
+      "assets/plus-jakarta-sans-extra-wght-normal-BRlk4pgH.woff2",
+      "assets/bricolage-grotesque-latin-ext-wght-normal-DXDYb96W.woff2",
+      "assets/bricolage-grotesque-vietnamese-wght-normal-DVsC2uaW.woff2",
+      "assets/bricolage-grotesque-latin-wght-normal-BLIUlAo3.woff2",
+      "assets/bricolage-grotesque-extra-wght-normal-U9yILKb3.woff2"
+    ]
+  },
+  "resources/js/pages/Campaigns/Report.jsx": {
+    "file": "assets/Report-7hDyJjln.js",
+    "name": "Report",
+    "src": "resources/js/pages/Campaigns/Report.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_campaign-row-BnOoKWKg.js",
+      "_chip-BJf71vP1.js",
+      "_pager-BI1jUjZ3.js",
+      "_button-BxvVANSk.js",
+      "_spinner-sqFLbTCa.js",
+      "_phone-layout-D002Ei98.js",
+      "_utils-BYozIJJC.js",
+      "_money-xMxlJgU0.js",
+      "_when-BmTrKMUg.js",
+      "_supplier-cost-notice-CCu1aRoZ.js",
+      "_index-DgL505Cv.js",
+      "_check-BVOtrv4u.js",
+      "_clock-BFWs_CRE.js",
+      "_circle-alert-ioFz1MFG.js",
+      "_createLucideIcon-Dr3KH8tj.js",
+      "_index-BE6iadoY.js",
+      "_chevron-left-COhTkNyo.js",
+      "_app-logo-CZUzrThf.js"
+    ],
+    "css": [
+      "assets/app-6DDBtKoV.css"
+    ],
+    "assets": [
+      "assets/plus-jakarta-sans-cyrillic-ext-wght-normal-DsiC6QFq.woff2",
+      "assets/plus-jakarta-sans-latin-ext-wght-normal-lDTdmkD6.woff2",
+      "assets/plus-jakarta-sans-vietnamese-wght-normal-BHK7hIBp.woff2",
+      "assets/plus-jakarta-sans-latin-wght-normal-CR8a237g.woff2",
+      "assets/plus-jakarta-sans-extra-wght-normal-BRlk4pgH.woff2",
+      "assets/bricolage-grotesque-latin-ext-wght-normal-DXDYb96W.woff2",
+      "assets/bricolage-grotesque-vietnamese-wght-normal-DVsC2uaW.woff2",
+      "assets/bricolage-grotesque-latin-wght-normal-BLIUlAo3.woff2",
+      "assets/bricolage-grotesque-extra-wght-normal-U9yILKb3.woff2"
+    ]
+  },
+  "resources/js/pages/Campaigns/Sent.jsx": {
+    "file": "assets/Sent-BngUQ-gl.js",
+    "name": "Sent",
+    "src": "resources/js/pages/Campaigns/Sent.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_kito-ByCU3MDj.js",
+      "_campaign-row-BnOoKWKg.js",
+      "_chip-BJf71vP1.js",
+      "_button-BxvVANSk.js",
+      "_phone-layout-D002Ei98.js",
+      "_index-BE6iadoY.js",
+      "_money-xMxlJgU0.js",
+      "_when-BmTrKMUg.js",
+      "_index-DgL505Cv.js",
+      "_utils-BYozIJJC.js",
+      "_supplier-cost-notice-CCu1aRoZ.js",
+      "_createLucideIcon-Dr3KH8tj.js",
+      "_app-logo-CZUzrThf.js",
+      "_chevron-left-COhTkNyo.js"
+    ],
+    "css": [
+      "assets/app-6DDBtKoV.css"
+    ],
+    "assets": [
+      "assets/plus-jakarta-sans-cyrillic-ext-wght-normal-DsiC6QFq.woff2",
+      "assets/plus-jakarta-sans-latin-ext-wght-normal-lDTdmkD6.woff2",
+      "assets/plus-jakarta-sans-vietnamese-wght-normal-BHK7hIBp.woff2",
+      "assets/plus-jakarta-sans-latin-wght-normal-CR8a237g.woff2",
+      "assets/plus-jakarta-sans-extra-wght-normal-BRlk4pgH.woff2",
+      "assets/bricolage-grotesque-latin-ext-wght-normal-DXDYb96W.woff2",
+      "assets/bricolage-grotesque-vietnamese-wght-normal-DVsC2uaW.woff2",
+      "assets/bricolage-grotesque-latin-wght-normal-BLIUlAo3.woff2",
+      "assets/bricolage-grotesque-extra-wght-normal-U9yILKb3.woff2"
     ]
   },
   "resources/js/pages/Campaigns/Show.jsx": {
-    "file": "assets/Show-C2fPj8wA.js",
+    "file": "assets/Show-B7V9niYI.js",
     "name": "Show",
     "src": "resources/js/pages/Campaigns/Show.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_button-BkeD6D9C.js",
-      "_table-D7Qye2oa.js",
-      "_badge-jojBb81G.js",
-      "_app-layout-6TmSMbxU.js",
-      "_pagination-9b1HcMdN.js",
-      "_arrow-left-CokfllWW.js",
-      "_repeat-YCiHDVYw.js",
-      "_sparkles-lisodQIP.js",
-      "_index-BV9LgQgg.js",
-      "_circle-check-big-oFmMvvLA.js",
-      "_users-BPIE1cfL.js",
-      "_trending-up-BgBIKlvu.js",
-      "_calendar-BhurMeWr.js",
-      "_send-BIH-xC-j.js",
-      "_clock-ORU7RUR6.js",
-      "_utils-DFaayVYX.js",
-      "_index-C-iMGC_l.js",
-      "_index-BxSFA7Jd.js",
-      "_shield-check-BR6okPK2.js",
-      "_coins-CBBvu4lK.js"
+      "_kito-ByCU3MDj.js",
+      "_campaign-row-BnOoKWKg.js",
+      "_chip-BJf71vP1.js",
+      "_button-BxvVANSk.js",
+      "_spinner-sqFLbTCa.js",
+      "_phone-layout-D002Ei98.js",
+      "_money-xMxlJgU0.js",
+      "_when-BmTrKMUg.js",
+      "_supplier-cost-notice-CCu1aRoZ.js",
+      "_index-DgL505Cv.js",
+      "_refresh-cw-D8HLLk9q.js",
+      "_utils-BYozIJJC.js",
+      "_createLucideIcon-Dr3KH8tj.js",
+      "_index-BE6iadoY.js",
+      "_chevron-left-COhTkNyo.js",
+      "_app-logo-CZUzrThf.js"
     ],
     "css": [
-      "assets/app-DVsnKvTf.css"
+      "assets/app-6DDBtKoV.css"
+    ],
+    "assets": [
+      "assets/plus-jakarta-sans-cyrillic-ext-wght-normal-DsiC6QFq.woff2",
+      "assets/plus-jakarta-sans-latin-ext-wght-normal-lDTdmkD6.woff2",
+      "assets/plus-jakarta-sans-vietnamese-wght-normal-BHK7hIBp.woff2",
+      "assets/plus-jakarta-sans-latin-wght-normal-CR8a237g.woff2",
+      "assets/plus-jakarta-sans-extra-wght-normal-BRlk4pgH.woff2",
+      "assets/bricolage-grotesque-latin-ext-wght-normal-DXDYb96W.woff2",
+      "assets/bricolage-grotesque-vietnamese-wght-normal-DVsC2uaW.woff2",
+      "assets/bricolage-grotesque-latin-wght-normal-BLIUlAo3.woff2",
+      "assets/bricolage-grotesque-extra-wght-normal-U9yILKb3.woff2"
+    ]
+  },
+  "resources/js/pages/Contacts/Group.jsx": {
+    "file": "assets/Group-Bvc_xyq-.js",
+    "name": "Group",
+    "src": "resources/js/pages/Contacts/Group.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_supplier-cost-notice-CCu1aRoZ.js",
+      "_group-form-Cn0YsGbD.js",
+      "_bottom-sheet-BUYxwsgz.js",
+      "_campaign-row-BnOoKWKg.js",
+      "_pager-BI1jUjZ3.js",
+      "_person-row-Dm2xVYKi.js",
+      "_search-box-BTgmlY6L.js",
+      "_button-BxvVANSk.js",
+      "_phone-layout-D002Ei98.js",
+      "_index-DgL505Cv.js",
+      "_plus-BTkZW3Bq.js",
+      "_utils-BYozIJJC.js",
+      "_createLucideIcon-Dr3KH8tj.js",
+      "_index-BE6iadoY.js",
+      "_app-logo-CZUzrThf.js",
+      "_account-menu-Dw67zXP8.js",
+      "_check-BVOtrv4u.js",
+      "_chevron-right-DaLCFVnE.js",
+      "_spinner-sqFLbTCa.js",
+      "_choice-Dw1dN-_T.js",
+      "_field-CeOXrMIB.js",
+      "_trash-2-fSv3Tlt6.js",
+      "_when-BmTrKMUg.js",
+      "_chip-BJf71vP1.js",
+      "_search-DjZMOKVG.js",
+      "_chevron-left-COhTkNyo.js"
+    ],
+    "css": [
+      "assets/app-6DDBtKoV.css"
+    ],
+    "assets": [
+      "assets/plus-jakarta-sans-cyrillic-ext-wght-normal-DsiC6QFq.woff2",
+      "assets/plus-jakarta-sans-latin-ext-wght-normal-lDTdmkD6.woff2",
+      "assets/plus-jakarta-sans-vietnamese-wght-normal-BHK7hIBp.woff2",
+      "assets/plus-jakarta-sans-latin-wght-normal-CR8a237g.woff2",
+      "assets/plus-jakarta-sans-extra-wght-normal-BRlk4pgH.woff2",
+      "assets/bricolage-grotesque-latin-ext-wght-normal-DXDYb96W.woff2",
+      "assets/bricolage-grotesque-vietnamese-wght-normal-DVsC2uaW.woff2",
+      "assets/bricolage-grotesque-latin-wght-normal-BLIUlAo3.woff2",
+      "assets/bricolage-grotesque-extra-wght-normal-U9yILKb3.woff2"
+    ]
+  },
+  "resources/js/pages/Contacts/Import.jsx": {
+    "file": "assets/Import-BJ5gKdeC.js",
+    "name": "Import",
+    "src": "resources/js/pages/Contacts/Import.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_campaign-row-BnOoKWKg.js",
+      "_field-CeOXrMIB.js",
+      "_button-BxvVANSk.js",
+      "_spinner-sqFLbTCa.js",
+      "_phone-layout-D002Ei98.js",
+      "_utils-BYozIJJC.js",
+      "_supplier-cost-notice-CCu1aRoZ.js",
+      "_refresh-cw-D8HLLk9q.js",
+      "_circle-alert-ioFz1MFG.js",
+      "_createLucideIcon-Dr3KH8tj.js",
+      "_chevron-down-Bdo0NyAH.js",
+      "_when-BmTrKMUg.js",
+      "_index-DgL505Cv.js",
+      "_index-BE6iadoY.js",
+      "_chip-BJf71vP1.js",
+      "_chevron-left-COhTkNyo.js",
+      "_app-logo-CZUzrThf.js"
+    ],
+    "css": [
+      "assets/app-6DDBtKoV.css"
+    ],
+    "assets": [
+      "assets/plus-jakarta-sans-cyrillic-ext-wght-normal-DsiC6QFq.woff2",
+      "assets/plus-jakarta-sans-latin-ext-wght-normal-lDTdmkD6.woff2",
+      "assets/plus-jakarta-sans-vietnamese-wght-normal-BHK7hIBp.woff2",
+      "assets/plus-jakarta-sans-latin-wght-normal-CR8a237g.woff2",
+      "assets/plus-jakarta-sans-extra-wght-normal-BRlk4pgH.woff2",
+      "assets/bricolage-grotesque-latin-ext-wght-normal-DXDYb96W.woff2",
+      "assets/bricolage-grotesque-vietnamese-wght-normal-DVsC2uaW.woff2",
+      "assets/bricolage-grotesque-latin-wght-normal-BLIUlAo3.woff2",
+      "assets/bricolage-grotesque-extra-wght-normal-U9yILKb3.woff2"
+    ]
+  },
+  "resources/js/pages/Contacts/Index.jsx": {
+    "file": "assets/Index-Bpn2M3SG.js",
+    "name": "Index",
+    "src": "resources/js/pages/Contacts/Index.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_group-form-Cn0YsGbD.js",
+      "_bottom-sheet-BUYxwsgz.js",
+      "_campaign-row-BnOoKWKg.js",
+      "_pager-BI1jUjZ3.js",
+      "_person-row-Dm2xVYKi.js",
+      "_search-box-BTgmlY6L.js",
+      "_button-BxvVANSk.js",
+      "_phone-layout-D002Ei98.js",
+      "_supplier-cost-notice-CCu1aRoZ.js",
+      "_users-B9Xnw0Ye.js",
+      "_chevron-right-DaLCFVnE.js",
+      "_plus-BTkZW3Bq.js",
+      "_account-menu-Dw67zXP8.js",
+      "_index-BE6iadoY.js",
+      "_utils-BYozIJJC.js",
+      "_check-BVOtrv4u.js",
+      "_createLucideIcon-Dr3KH8tj.js",
+      "_spinner-sqFLbTCa.js",
+      "_choice-Dw1dN-_T.js",
+      "_field-CeOXrMIB.js",
+      "_trash-2-fSv3Tlt6.js",
+      "_when-BmTrKMUg.js",
+      "_index-DgL505Cv.js",
+      "_chip-BJf71vP1.js",
+      "_search-DjZMOKVG.js",
+      "_chevron-left-COhTkNyo.js",
+      "_app-logo-CZUzrThf.js"
+    ],
+    "css": [
+      "assets/app-6DDBtKoV.css"
+    ],
+    "assets": [
+      "assets/plus-jakarta-sans-cyrillic-ext-wght-normal-DsiC6QFq.woff2",
+      "assets/plus-jakarta-sans-latin-ext-wght-normal-lDTdmkD6.woff2",
+      "assets/plus-jakarta-sans-vietnamese-wght-normal-BHK7hIBp.woff2",
+      "assets/plus-jakarta-sans-latin-wght-normal-CR8a237g.woff2",
+      "assets/plus-jakarta-sans-extra-wght-normal-BRlk4pgH.woff2",
+      "assets/bricolage-grotesque-latin-ext-wght-normal-DXDYb96W.woff2",
+      "assets/bricolage-grotesque-vietnamese-wght-normal-DVsC2uaW.woff2",
+      "assets/bricolage-grotesque-latin-wght-normal-BLIUlAo3.woff2",
+      "assets/bricolage-grotesque-extra-wght-normal-U9yILKb3.woff2"
     ]
   },
   "resources/js/pages/SingleSms/Create.jsx": {
-    "file": "assets/Create-BuAS5CP7.js",
+    "file": "assets/Create-BWAOe37d.js",
     "name": "Create",
     "src": "resources/js/pages/SingleSms/Create.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_button-BkeD6D9C.js",
-      "_input-BFktu1Ja.js",
-      "_label-B8qNWxTC.js",
-      "_textarea-dZ5N8NJE.js",
-      "_checkbox-BiI6uQz7.js",
-      "_app-layout-6TmSMbxU.js",
-      "_index-BV9LgQgg.js",
-      "_input-error-mOXaJ-E5.js",
-      "_utils-DFaayVYX.js",
-      "_index-C-iMGC_l.js",
-      "_index-BxSFA7Jd.js",
-      "_index--_rDGB40.js",
-      "_check-B5v_CoGh.js",
-      "_send-BIH-xC-j.js",
-      "_shield-check-BR6okPK2.js",
-      "_users-BPIE1cfL.js",
-      "_coins-CBBvu4lK.js"
+      "_field-CeOXrMIB.js",
+      "_person-row-Dm2xVYKi.js",
+      "_route-choice-BIWFz67W.js",
+      "_segmented-CgmlKjbV.js",
+      "_sender-picker-CDmWpUIZ.js",
+      "_text-area-DdlNr81J.js",
+      "_button-BxvVANSk.js",
+      "_spinner-sqFLbTCa.js",
+      "_phone-layout-D002Ei98.js",
+      "_money-xMxlJgU0.js",
+      "_sms-D2_K3NjP.js",
+      "_supplier-cost-notice-CCu1aRoZ.js",
+      "_search-DjZMOKVG.js",
+      "_utils-BYozIJJC.js",
+      "_account-menu-Dw67zXP8.js",
+      "_index-BE6iadoY.js",
+      "_check-BVOtrv4u.js",
+      "_createLucideIcon-Dr3KH8tj.js",
+      "_chevron-right-DaLCFVnE.js",
+      "_bottom-sheet-BUYxwsgz.js",
+      "_choice-Dw1dN-_T.js",
+      "_chip-BJf71vP1.js",
+      "_plus-BTkZW3Bq.js",
+      "_chevron-down-Bdo0NyAH.js",
+      "_index-DgL505Cv.js",
+      "_chevron-left-COhTkNyo.js",
+      "_app-logo-CZUzrThf.js"
     ],
     "css": [
-      "assets/app-DVsnKvTf.css"
+      "assets/app-6DDBtKoV.css"
+    ],
+    "assets": [
+      "assets/plus-jakarta-sans-cyrillic-ext-wght-normal-DsiC6QFq.woff2",
+      "assets/plus-jakarta-sans-latin-ext-wght-normal-lDTdmkD6.woff2",
+      "assets/plus-jakarta-sans-vietnamese-wght-normal-BHK7hIBp.woff2",
+      "assets/plus-jakarta-sans-latin-wght-normal-CR8a237g.woff2",
+      "assets/plus-jakarta-sans-extra-wght-normal-BRlk4pgH.woff2",
+      "assets/bricolage-grotesque-latin-ext-wght-normal-DXDYb96W.woff2",
+      "assets/bricolage-grotesque-vietnamese-wght-normal-DVsC2uaW.woff2",
+      "assets/bricolage-grotesque-latin-wght-normal-BLIUlAo3.woff2",
+      "assets/bricolage-grotesque-extra-wght-normal-U9yILKb3.woff2"
     ]
   },
   "resources/js/pages/SingleSms/Index.jsx": {
-    "file": "assets/Index-CFmz40zl.js",
+    "file": "assets/Index-BCpktEk-.js",
     "name": "Index",
     "src": "resources/js/pages/SingleSms/Index.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_badge-jojBb81G.js",
-      "_button-BkeD6D9C.js",
-      "_table-D7Qye2oa.js",
-      "_pagination-9b1HcMdN.js",
-      "_app-layout-6TmSMbxU.js",
-      "_index-BV9LgQgg.js",
-      "_plus-D8sy_HuF.js",
-      "_utils-DFaayVYX.js",
-      "_index-C-iMGC_l.js",
-      "_index-BxSFA7Jd.js",
-      "_send-BIH-xC-j.js",
-      "_shield-check-BR6okPK2.js",
-      "_users-BPIE1cfL.js",
-      "_coins-CBBvu4lK.js"
+      "_kito-ByCU3MDj.js",
+      "_chip-BJf71vP1.js",
+      "_pager-BI1jUjZ3.js",
+      "_person-row-Dm2xVYKi.js",
+      "_button-BxvVANSk.js",
+      "_phone-layout-D002Ei98.js",
+      "_index-BE6iadoY.js",
+      "_money-xMxlJgU0.js",
+      "_when-BmTrKMUg.js",
+      "_supplier-cost-notice-CCu1aRoZ.js",
+      "_utils-BYozIJJC.js",
+      "_account-menu-Dw67zXP8.js",
+      "_check-BVOtrv4u.js",
+      "_createLucideIcon-Dr3KH8tj.js",
+      "_chevron-right-DaLCFVnE.js",
+      "_bottom-sheet-BUYxwsgz.js",
+      "_index-DgL505Cv.js",
+      "_chevron-left-COhTkNyo.js",
+      "_app-logo-CZUzrThf.js"
     ],
     "css": [
-      "assets/app-DVsnKvTf.css"
-    ]
-  },
-  "resources/js/pages/Subscribers/Index.jsx": {
-    "file": "assets/Index-ceQDBOel.js",
-    "name": "Index",
-    "src": "resources/js/pages/Subscribers/Index.jsx",
-    "isDynamicEntry": true,
-    "imports": [
-      "resources/js/app.jsx",
-      "_button-BkeD6D9C.js",
-      "_input-BFktu1Ja.js",
-      "_label-B8qNWxTC.js",
-      "_dialog-Bnza0FdC.js",
-      "_table-D7Qye2oa.js",
-      "_badge-jojBb81G.js",
-      "_app-layout-6TmSMbxU.js",
-      "_index-BV9LgQgg.js",
-      "_pagination-9b1HcMdN.js",
-      "_upload-CyjYyb3G.js",
-      "_plus-D8sy_HuF.js",
-      "_utils-DFaayVYX.js",
-      "_index-C-iMGC_l.js",
-      "_index-BxSFA7Jd.js",
-      "_send-BIH-xC-j.js",
-      "_shield-check-BR6okPK2.js",
-      "_users-BPIE1cfL.js",
-      "_coins-CBBvu4lK.js"
+      "assets/app-6DDBtKoV.css"
     ],
-    "css": [
-      "assets/app-DVsnKvTf.css"
-    ]
-  },
-  "resources/js/pages/Tags/Index.jsx": {
-    "file": "assets/Index-BB8kex5d.js",
-    "name": "Index",
-    "src": "resources/js/pages/Tags/Index.jsx",
-    "isDynamicEntry": true,
-    "imports": [
-      "resources/js/app.jsx",
-      "_button-BkeD6D9C.js",
-      "_input-BFktu1Ja.js",
-      "_label-B8qNWxTC.js",
-      "_dialog-Bnza0FdC.js",
-      "_table-D7Qye2oa.js",
-      "_badge-jojBb81G.js",
-      "_app-layout-6TmSMbxU.js",
-      "_index-BV9LgQgg.js",
-      "_plus-D8sy_HuF.js",
-      "_trash-2-moLY6jfP.js",
-      "_utils-DFaayVYX.js",
-      "_index-C-iMGC_l.js",
-      "_index-BxSFA7Jd.js",
-      "_send-BIH-xC-j.js",
-      "_shield-check-BR6okPK2.js",
-      "_users-BPIE1cfL.js",
-      "_coins-CBBvu4lK.js"
-    ],
-    "css": [
-      "assets/app-DVsnKvTf.css"
+    "assets": [
+      "assets/plus-jakarta-sans-cyrillic-ext-wght-normal-DsiC6QFq.woff2",
+      "assets/plus-jakarta-sans-latin-ext-wght-normal-lDTdmkD6.woff2",
+      "assets/plus-jakarta-sans-vietnamese-wght-normal-BHK7hIBp.woff2",
+      "assets/plus-jakarta-sans-latin-wght-normal-CR8a237g.woff2",
+      "assets/plus-jakarta-sans-extra-wght-normal-BRlk4pgH.woff2",
+      "assets/bricolage-grotesque-latin-ext-wght-normal-DXDYb96W.woff2",
+      "assets/bricolage-grotesque-vietnamese-wght-normal-DVsC2uaW.woff2",
+      "assets/bricolage-grotesque-latin-wght-normal-BLIUlAo3.woff2",
+      "assets/bricolage-grotesque-extra-wght-normal-U9yILKb3.woff2"
     ]
   },
   "resources/js/pages/admin/Settings/Index.jsx": {
-    "file": "assets/Index-B7WYc3ld.js",
+    "file": "assets/Index-D9y2-2iV.js",
     "name": "Index",
     "src": "resources/js/pages/admin/Settings/Index.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_app-layout-6TmSMbxU.js",
-      "_button-BkeD6D9C.js",
-      "_input-BFktu1Ja.js",
-      "_label-B8qNWxTC.js",
-      "_index-C-iMGC_l.js",
-      "_index-BxSFA7Jd.js",
-      "_index--_rDGB40.js",
-      "_utils-DFaayVYX.js",
-      "_chevron-down-fod5QjCx.js",
-      "_check-B5v_CoGh.js",
-      "_index-BV9LgQgg.js",
-      "_card-BzTNPnb3.js",
-      "_input-error-mOXaJ-E5.js",
-      "_send-BIH-xC-j.js",
-      "_shield-check-BR6okPK2.js",
-      "_users-BPIE1cfL.js",
-      "_coins-CBBvu4lK.js"
+      "_app-layout-Bakyw5LY.js",
+      "_button-BxvVANSk.js",
+      "_input-error-DrucfYJB.js",
+      "_supplier-cost-notice-CCu1aRoZ.js",
+      "_utils-BYozIJJC.js",
+      "_chevron-down-Bdo0NyAH.js",
+      "_check-BVOtrv4u.js",
+      "_createLucideIcon-Dr3KH8tj.js",
+      "_chevron-right-DaLCFVnE.js",
+      "_index-BE6iadoY.js",
+      "_index-DgL505Cv.js",
+      "_app-logo-CZUzrThf.js"
     ],
     "css": [
-      "assets/app-DVsnKvTf.css"
+      "assets/app-6DDBtKoV.css"
+    ],
+    "assets": [
+      "assets/plus-jakarta-sans-cyrillic-ext-wght-normal-DsiC6QFq.woff2",
+      "assets/plus-jakarta-sans-latin-ext-wght-normal-lDTdmkD6.woff2",
+      "assets/plus-jakarta-sans-vietnamese-wght-normal-BHK7hIBp.woff2",
+      "assets/plus-jakarta-sans-latin-wght-normal-CR8a237g.woff2",
+      "assets/plus-jakarta-sans-extra-wght-normal-BRlk4pgH.woff2",
+      "assets/bricolage-grotesque-latin-ext-wght-normal-DXDYb96W.woff2",
+      "assets/bricolage-grotesque-vietnamese-wght-normal-DVsC2uaW.woff2",
+      "assets/bricolage-grotesque-latin-wght-normal-BLIUlAo3.woff2",
+      "assets/bricolage-grotesque-extra-wght-normal-U9yILKb3.woff2"
     ]
   },
-  "resources/js/pages/admin/credit-bands/index.jsx": {
-    "file": "assets/index-B3YU2xHo.js",
+  "resources/js/pages/admin/pricing/index.jsx": {
+    "file": "assets/index-CDmGOJrz.js",
     "name": "index",
-    "src": "resources/js/pages/admin/credit-bands/index.jsx",
+    "src": "resources/js/pages/admin/pricing/index.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_badge-jojBb81G.js",
-      "_button-BkeD6D9C.js",
-      "_dialog-Bnza0FdC.js",
-      "_input-BFktu1Ja.js",
-      "_label-B8qNWxTC.js",
-      "_table-D7Qye2oa.js",
-      "_app-layout-6TmSMbxU.js",
-      "_index-BV9LgQgg.js",
-      "_trash-2-moLY6jfP.js",
-      "_plus-D8sy_HuF.js",
-      "_coins-CBBvu4lK.js",
-      "_utils-DFaayVYX.js",
-      "_index-C-iMGC_l.js",
-      "_index-BxSFA7Jd.js",
-      "_send-BIH-xC-j.js",
-      "_shield-check-BR6okPK2.js",
-      "_users-BPIE1cfL.js"
+      "_input-error-DrucfYJB.js",
+      "_button-BxvVANSk.js",
+      "_app-layout-Bakyw5LY.js",
+      "_money-xMxlJgU0.js",
+      "_utils-BYozIJJC.js",
+      "_supplier-cost-notice-CCu1aRoZ.js",
+      "_createLucideIcon-Dr3KH8tj.js",
+      "_index-BE6iadoY.js",
+      "_index-DgL505Cv.js",
+      "_app-logo-CZUzrThf.js",
+      "_chevron-right-DaLCFVnE.js"
     ],
     "css": [
-      "assets/app-DVsnKvTf.css"
+      "assets/app-6DDBtKoV.css"
+    ],
+    "assets": [
+      "assets/plus-jakarta-sans-cyrillic-ext-wght-normal-DsiC6QFq.woff2",
+      "assets/plus-jakarta-sans-latin-ext-wght-normal-lDTdmkD6.woff2",
+      "assets/plus-jakarta-sans-vietnamese-wght-normal-BHK7hIBp.woff2",
+      "assets/plus-jakarta-sans-latin-wght-normal-CR8a237g.woff2",
+      "assets/plus-jakarta-sans-extra-wght-normal-BRlk4pgH.woff2",
+      "assets/bricolage-grotesque-latin-ext-wght-normal-DXDYb96W.woff2",
+      "assets/bricolage-grotesque-vietnamese-wght-normal-DVsC2uaW.woff2",
+      "assets/bricolage-grotesque-latin-wght-normal-BLIUlAo3.woff2",
+      "assets/bricolage-grotesque-extra-wght-normal-U9yILKb3.woff2"
     ]
   },
   "resources/js/pages/admin/senderIds/index.jsx": {
-    "file": "assets/index-xNtUz4J_.js",
+    "file": "assets/index-CQeNB1I6.js",
     "name": "index",
     "src": "resources/js/pages/admin/senderIds/index.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_badge-jojBb81G.js",
-      "_button-BkeD6D9C.js",
-      "_dialog-Bnza0FdC.js",
-      "_table-D7Qye2oa.js",
-      "_textarea-dZ5N8NJE.js",
-      "_pagination-9b1HcMdN.js",
-      "_app-layout-6TmSMbxU.js",
-      "_circle-check-big-oFmMvvLA.js",
-      "_trash-2-moLY6jfP.js",
-      "_index-BV9LgQgg.js",
-      "_utils-DFaayVYX.js",
-      "_index-C-iMGC_l.js",
-      "_index-BxSFA7Jd.js",
-      "_send-BIH-xC-j.js",
-      "_shield-check-BR6okPK2.js",
-      "_users-BPIE1cfL.js",
-      "_coins-CBBvu4lK.js"
+      "_utils-BYozIJJC.js",
+      "_button-BxvVANSk.js",
+      "_supplier-cost-notice-CCu1aRoZ.js",
+      "_app-layout-Bakyw5LY.js",
+      "_createLucideIcon-Dr3KH8tj.js",
+      "_trash-2-fSv3Tlt6.js",
+      "_index-BE6iadoY.js",
+      "_index-DgL505Cv.js",
+      "_app-logo-CZUzrThf.js",
+      "_chevron-right-DaLCFVnE.js"
     ],
     "css": [
-      "assets/app-DVsnKvTf.css"
+      "assets/app-6DDBtKoV.css"
+    ],
+    "assets": [
+      "assets/plus-jakarta-sans-cyrillic-ext-wght-normal-DsiC6QFq.woff2",
+      "assets/plus-jakarta-sans-latin-ext-wght-normal-lDTdmkD6.woff2",
+      "assets/plus-jakarta-sans-vietnamese-wght-normal-BHK7hIBp.woff2",
+      "assets/plus-jakarta-sans-latin-wght-normal-CR8a237g.woff2",
+      "assets/plus-jakarta-sans-extra-wght-normal-BRlk4pgH.woff2",
+      "assets/bricolage-grotesque-latin-ext-wght-normal-DXDYb96W.woff2",
+      "assets/bricolage-grotesque-vietnamese-wght-normal-DVsC2uaW.woff2",
+      "assets/bricolage-grotesque-latin-wght-normal-BLIUlAo3.woff2",
+      "assets/bricolage-grotesque-extra-wght-normal-U9yILKb3.woff2"
     ]
   },
   "resources/js/pages/auth/confirm-password.jsx": {
-    "file": "assets/confirm-password-DG3lTLwG.js",
+    "file": "assets/confirm-password-CbVeuedv.js",
     "name": "confirm-password",
     "src": "resources/js/pages/auth/confirm-password.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_input-error-mOXaJ-E5.js",
-      "_button-BkeD6D9C.js",
-      "_input-BFktu1Ja.js",
-      "_label-B8qNWxTC.js",
-      "_spinner-BRvE27r8.js",
-      "_auth-layout-CDuR229S.js",
-      "_index-LRIX3YnH.js",
-      "_utils-DFaayVYX.js",
-      "_index-C-iMGC_l.js",
-      "_loader-circle-DxXgBKva.js",
-      "_index-BV9LgQgg.js"
+      "_password-field-BGrd841s.js",
+      "_button-BxvVANSk.js",
+      "_spinner-sqFLbTCa.js",
+      "_auth-layout-iXoSk-IO.js",
+      "_index-BE6iadoY.js",
+      "_index-tPe3dmv9.js",
+      "_field-CeOXrMIB.js",
+      "_utils-BYozIJJC.js",
+      "_createLucideIcon-Dr3KH8tj.js",
+      "_kito-ByCU3MDj.js",
+      "_breeze-BOX1HrWg.js"
     ],
     "css": [
-      "assets/app-DVsnKvTf.css"
+      "assets/app-6DDBtKoV.css"
+    ],
+    "assets": [
+      "assets/plus-jakarta-sans-cyrillic-ext-wght-normal-DsiC6QFq.woff2",
+      "assets/plus-jakarta-sans-latin-ext-wght-normal-lDTdmkD6.woff2",
+      "assets/plus-jakarta-sans-vietnamese-wght-normal-BHK7hIBp.woff2",
+      "assets/plus-jakarta-sans-latin-wght-normal-CR8a237g.woff2",
+      "assets/plus-jakarta-sans-extra-wght-normal-BRlk4pgH.woff2",
+      "assets/bricolage-grotesque-latin-ext-wght-normal-DXDYb96W.woff2",
+      "assets/bricolage-grotesque-vietnamese-wght-normal-DVsC2uaW.woff2",
+      "assets/bricolage-grotesque-latin-wght-normal-BLIUlAo3.woff2",
+      "assets/bricolage-grotesque-extra-wght-normal-U9yILKb3.woff2"
     ]
   },
   "resources/js/pages/auth/forgot-password.jsx": {
-    "file": "assets/forgot-password-BGPJfVzl.js",
+    "file": "assets/forgot-password-ub35CfUW.js",
     "name": "forgot-password",
     "src": "resources/js/pages/auth/forgot-password.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_index-BV9LgQgg.js",
-      "_index-BNBOjDlx.js",
-      "_input-error-mOXaJ-E5.js",
-      "_text-link-CpxNYNj0.js",
-      "_button-BkeD6D9C.js",
-      "_input-BFktu1Ja.js",
-      "_label-B8qNWxTC.js",
-      "_auth-layout-CDuR229S.js",
-      "_loader-circle-DxXgBKva.js",
-      "_index-LRIX3YnH.js",
-      "_utils-DFaayVYX.js",
-      "_index-C-iMGC_l.js"
+      "_field-CeOXrMIB.js",
+      "_button-BxvVANSk.js",
+      "_spinner-sqFLbTCa.js",
+      "_auth-layout-iXoSk-IO.js",
+      "_index-BE6iadoY.js",
+      "_index-Cl1Hea_p.js",
+      "_utils-BYozIJJC.js",
+      "_createLucideIcon-Dr3KH8tj.js",
+      "_kito-ByCU3MDj.js",
+      "_breeze-BOX1HrWg.js",
+      "_index-tPe3dmv9.js"
     ],
     "css": [
-      "assets/app-DVsnKvTf.css"
+      "assets/app-6DDBtKoV.css"
+    ],
+    "assets": [
+      "assets/plus-jakarta-sans-cyrillic-ext-wght-normal-DsiC6QFq.woff2",
+      "assets/plus-jakarta-sans-latin-ext-wght-normal-lDTdmkD6.woff2",
+      "assets/plus-jakarta-sans-vietnamese-wght-normal-BHK7hIBp.woff2",
+      "assets/plus-jakarta-sans-latin-wght-normal-CR8a237g.woff2",
+      "assets/plus-jakarta-sans-extra-wght-normal-BRlk4pgH.woff2",
+      "assets/bricolage-grotesque-latin-ext-wght-normal-DXDYb96W.woff2",
+      "assets/bricolage-grotesque-vietnamese-wght-normal-DVsC2uaW.woff2",
+      "assets/bricolage-grotesque-latin-wght-normal-BLIUlAo3.woff2",
+      "assets/bricolage-grotesque-extra-wght-normal-U9yILKb3.woff2"
     ]
   },
   "resources/js/pages/auth/login.jsx": {
-    "file": "assets/login-BXKt5Fat.js",
+    "file": "assets/login-DaY0JgXi.js",
     "name": "login",
     "src": "resources/js/pages/auth/login.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_input-error-mOXaJ-E5.js",
-      "_text-link-CpxNYNj0.js",
-      "_button-BkeD6D9C.js",
-      "_checkbox-BiI6uQz7.js",
-      "_input-BFktu1Ja.js",
-      "_label-B8qNWxTC.js",
-      "_spinner-BRvE27r8.js",
-      "_auth-layout-CDuR229S.js",
-      "_index-BV9LgQgg.js",
-      "_index-BNBOjDlx.js",
-      "_utils-DFaayVYX.js",
-      "_index-BxSFA7Jd.js",
-      "_index--_rDGB40.js",
-      "_index-C-iMGC_l.js",
-      "_check-B5v_CoGh.js",
-      "_loader-circle-DxXgBKva.js",
-      "_index-LRIX3YnH.js"
+      "_field-CeOXrMIB.js",
+      "_password-field-BGrd841s.js",
+      "_button-BxvVANSk.js",
+      "_spinner-sqFLbTCa.js",
+      "_auth-layout-iXoSk-IO.js",
+      "_index-BE6iadoY.js",
+      "_index-Cl1Hea_p.js",
+      "_utils-BYozIJJC.js",
+      "_createLucideIcon-Dr3KH8tj.js",
+      "_kito-ByCU3MDj.js",
+      "_breeze-BOX1HrWg.js",
+      "_index-tPe3dmv9.js"
     ],
     "css": [
-      "assets/app-DVsnKvTf.css"
+      "assets/app-6DDBtKoV.css"
+    ],
+    "assets": [
+      "assets/plus-jakarta-sans-cyrillic-ext-wght-normal-DsiC6QFq.woff2",
+      "assets/plus-jakarta-sans-latin-ext-wght-normal-lDTdmkD6.woff2",
+      "assets/plus-jakarta-sans-vietnamese-wght-normal-BHK7hIBp.woff2",
+      "assets/plus-jakarta-sans-latin-wght-normal-CR8a237g.woff2",
+      "assets/plus-jakarta-sans-extra-wght-normal-BRlk4pgH.woff2",
+      "assets/bricolage-grotesque-latin-ext-wght-normal-DXDYb96W.woff2",
+      "assets/bricolage-grotesque-vietnamese-wght-normal-DVsC2uaW.woff2",
+      "assets/bricolage-grotesque-latin-wght-normal-BLIUlAo3.woff2",
+      "assets/bricolage-grotesque-extra-wght-normal-U9yILKb3.woff2"
     ]
   },
   "resources/js/pages/auth/register.jsx": {
-    "file": "assets/register-1ZXoHrXn.js",
+    "file": "assets/register-BqPKRUXb.js",
     "name": "register",
     "src": "resources/js/pages/auth/register.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_index-BV9LgQgg.js",
-      "_input-error-mOXaJ-E5.js",
-      "_text-link-CpxNYNj0.js",
-      "_button-BkeD6D9C.js",
-      "_input-BFktu1Ja.js",
-      "_label-B8qNWxTC.js",
-      "_spinner-BRvE27r8.js",
-      "_auth-layout-CDuR229S.js",
-      "_utils-DFaayVYX.js",
-      "_index-C-iMGC_l.js",
-      "_loader-circle-DxXgBKva.js"
+      "_field-CeOXrMIB.js",
+      "_password-field-BGrd841s.js",
+      "_button-BxvVANSk.js",
+      "_spinner-sqFLbTCa.js",
+      "_auth-layout-iXoSk-IO.js",
+      "_index-BE6iadoY.js",
+      "_utils-BYozIJJC.js",
+      "_createLucideIcon-Dr3KH8tj.js",
+      "_kito-ByCU3MDj.js",
+      "_breeze-BOX1HrWg.js"
     ],
     "css": [
-      "assets/app-DVsnKvTf.css"
+      "assets/app-6DDBtKoV.css"
+    ],
+    "assets": [
+      "assets/plus-jakarta-sans-cyrillic-ext-wght-normal-DsiC6QFq.woff2",
+      "assets/plus-jakarta-sans-latin-ext-wght-normal-lDTdmkD6.woff2",
+      "assets/plus-jakarta-sans-vietnamese-wght-normal-BHK7hIBp.woff2",
+      "assets/plus-jakarta-sans-latin-wght-normal-CR8a237g.woff2",
+      "assets/plus-jakarta-sans-extra-wght-normal-BRlk4pgH.woff2",
+      "assets/bricolage-grotesque-latin-ext-wght-normal-DXDYb96W.woff2",
+      "assets/bricolage-grotesque-vietnamese-wght-normal-DVsC2uaW.woff2",
+      "assets/bricolage-grotesque-latin-wght-normal-BLIUlAo3.woff2",
+      "assets/bricolage-grotesque-extra-wght-normal-U9yILKb3.woff2"
     ]
   },
   "resources/js/pages/auth/reset-password.jsx": {
-    "file": "assets/reset-password-CfPCMKVX.js",
+    "file": "assets/reset-password-57CBMJKr.js",
     "name": "reset-password",
     "src": "resources/js/pages/auth/reset-password.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_index-BNBOjDlx.js",
-      "_input-error-mOXaJ-E5.js",
-      "_button-BkeD6D9C.js",
-      "_input-BFktu1Ja.js",
-      "_label-B8qNWxTC.js",
-      "_spinner-BRvE27r8.js",
-      "_auth-layout-CDuR229S.js",
-      "_index-BV9LgQgg.js",
-      "_index-LRIX3YnH.js",
-      "_utils-DFaayVYX.js",
-      "_index-C-iMGC_l.js",
-      "_loader-circle-DxXgBKva.js"
+      "_field-CeOXrMIB.js",
+      "_password-field-BGrd841s.js",
+      "_button-BxvVANSk.js",
+      "_spinner-sqFLbTCa.js",
+      "_auth-layout-iXoSk-IO.js",
+      "_index-Cl1Hea_p.js",
+      "_utils-BYozIJJC.js",
+      "_createLucideIcon-Dr3KH8tj.js",
+      "_kito-ByCU3MDj.js",
+      "_breeze-BOX1HrWg.js",
+      "_index-BE6iadoY.js",
+      "_index-tPe3dmv9.js"
     ],
     "css": [
-      "assets/app-DVsnKvTf.css"
+      "assets/app-6DDBtKoV.css"
+    ],
+    "assets": [
+      "assets/plus-jakarta-sans-cyrillic-ext-wght-normal-DsiC6QFq.woff2",
+      "assets/plus-jakarta-sans-latin-ext-wght-normal-lDTdmkD6.woff2",
+      "assets/plus-jakarta-sans-vietnamese-wght-normal-BHK7hIBp.woff2",
+      "assets/plus-jakarta-sans-latin-wght-normal-CR8a237g.woff2",
+      "assets/plus-jakarta-sans-extra-wght-normal-BRlk4pgH.woff2",
+      "assets/bricolage-grotesque-latin-ext-wght-normal-DXDYb96W.woff2",
+      "assets/bricolage-grotesque-vietnamese-wght-normal-DVsC2uaW.woff2",
+      "assets/bricolage-grotesque-latin-wght-normal-BLIUlAo3.woff2",
+      "assets/bricolage-grotesque-extra-wght-normal-U9yILKb3.woff2"
     ]
   },
   "resources/js/pages/auth/two-factor-challenge.jsx": {
-    "file": "assets/two-factor-challenge-B9zw7RhZ.js",
+    "file": "assets/two-factor-challenge-B1VQLOmb.js",
     "name": "two-factor-challenge",
     "src": "resources/js/pages/auth/two-factor-challenge.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_input-error-mOXaJ-E5.js",
-      "_button-BkeD6D9C.js",
-      "_input-BFktu1Ja.js",
-      "_use-two-factor-auth-BC3AHbYW.js",
-      "_auth-layout-CDuR229S.js",
-      "_index-KVUm80di.js",
-      "_utils-DFaayVYX.js",
-      "_index-BV9LgQgg.js"
+      "_code-input-ofUwHF_G.js",
+      "_field-CeOXrMIB.js",
+      "_button-BxvVANSk.js",
+      "_spinner-sqFLbTCa.js",
+      "_auth-layout-iXoSk-IO.js",
+      "_index-BE6iadoY.js",
+      "_index-CzK6u7LM.js",
+      "_utils-BYozIJJC.js",
+      "_createLucideIcon-Dr3KH8tj.js",
+      "_kito-ByCU3MDj.js",
+      "_breeze-BOX1HrWg.js"
     ],
     "css": [
-      "assets/app-DVsnKvTf.css"
+      "assets/app-6DDBtKoV.css"
+    ],
+    "assets": [
+      "assets/plus-jakarta-sans-cyrillic-ext-wght-normal-DsiC6QFq.woff2",
+      "assets/plus-jakarta-sans-latin-ext-wght-normal-lDTdmkD6.woff2",
+      "assets/plus-jakarta-sans-vietnamese-wght-normal-BHK7hIBp.woff2",
+      "assets/plus-jakarta-sans-latin-wght-normal-CR8a237g.woff2",
+      "assets/plus-jakarta-sans-extra-wght-normal-BRlk4pgH.woff2",
+      "assets/bricolage-grotesque-latin-ext-wght-normal-DXDYb96W.woff2",
+      "assets/bricolage-grotesque-vietnamese-wght-normal-DVsC2uaW.woff2",
+      "assets/bricolage-grotesque-latin-wght-normal-BLIUlAo3.woff2",
+      "assets/bricolage-grotesque-extra-wght-normal-U9yILKb3.woff2"
     ]
   },
   "resources/js/pages/auth/verify-email.jsx": {
-    "file": "assets/verify-email-DoHXk_On.js",
+    "file": "assets/verify-email-BhKnGFUy.js",
     "name": "verify-email",
     "src": "resources/js/pages/auth/verify-email.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_text-link-CpxNYNj0.js",
-      "_button-BkeD6D9C.js",
-      "_spinner-BRvE27r8.js",
-      "_auth-layout-CDuR229S.js",
-      "_index-BV9LgQgg.js",
-      "_index-2tgfX3vv.js",
-      "_utils-DFaayVYX.js",
-      "_loader-circle-DxXgBKva.js"
+      "_kito-ByCU3MDj.js",
+      "_code-input-ofUwHF_G.js",
+      "_field-CeOXrMIB.js",
+      "_button-BxvVANSk.js",
+      "_spinner-sqFLbTCa.js",
+      "_index-BE6iadoY.js",
+      "_index-D3BCl4M7.js",
+      "_mail-DGWo9aaI.js",
+      "_chevron-left-COhTkNyo.js",
+      "_utils-BYozIJJC.js",
+      "_createLucideIcon-Dr3KH8tj.js"
     ],
     "css": [
-      "assets/app-DVsnKvTf.css"
+      "assets/app-6DDBtKoV.css"
+    ],
+    "assets": [
+      "assets/plus-jakarta-sans-cyrillic-ext-wght-normal-DsiC6QFq.woff2",
+      "assets/plus-jakarta-sans-latin-ext-wght-normal-lDTdmkD6.woff2",
+      "assets/plus-jakarta-sans-vietnamese-wght-normal-BHK7hIBp.woff2",
+      "assets/plus-jakarta-sans-latin-wght-normal-CR8a237g.woff2",
+      "assets/plus-jakarta-sans-extra-wght-normal-BRlk4pgH.woff2",
+      "assets/bricolage-grotesque-latin-ext-wght-normal-DXDYb96W.woff2",
+      "assets/bricolage-grotesque-vietnamese-wght-normal-DVsC2uaW.woff2",
+      "assets/bricolage-grotesque-latin-wght-normal-BLIUlAo3.woff2",
+      "assets/bricolage-grotesque-extra-wght-normal-U9yILKb3.woff2"
     ]
   },
   "resources/js/pages/billing/index.jsx": {
-    "file": "assets/index-Dx-Xuif9.js",
+    "file": "assets/index-BC3Y3bFB.js",
     "name": "index",
     "src": "resources/js/pages/billing/index.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_app-layout-6TmSMbxU.js",
-      "_badge-jojBb81G.js",
-      "_card-BzTNPnb3.js",
-      "_utils-DFaayVYX.js",
-      "_button-BkeD6D9C.js",
-      "_input-BFktu1Ja.js",
-      "_label-B8qNWxTC.js",
-      "_coins-CBBvu4lK.js",
-      "_index-BV9LgQgg.js",
-      "_trending-up-BgBIKlvu.js",
-      "_index-C-iMGC_l.js",
-      "_index-BxSFA7Jd.js",
-      "_send-BIH-xC-j.js",
-      "_shield-check-BR6okPK2.js",
-      "_users-BPIE1cfL.js"
+      "_supplier-cost-notice-CCu1aRoZ.js",
+      "_bottom-sheet-BUYxwsgz.js",
+      "_breeze-BOX1HrWg.js",
+      "_campaign-row-BnOoKWKg.js",
+      "_field-CeOXrMIB.js",
+      "_filter-chips-Hl0HKV_3.js",
+      "_pager-BI1jUjZ3.js",
+      "_button-BxvVANSk.js",
+      "_phone-layout-D002Ei98.js",
+      "_utils-BYozIJJC.js",
+      "_money-xMxlJgU0.js",
+      "_when-BmTrKMUg.js",
+      "_index-DgL505Cv.js",
+      "_createLucideIcon-Dr3KH8tj.js",
+      "_index-BE6iadoY.js",
+      "_app-logo-CZUzrThf.js",
+      "_chip-BJf71vP1.js",
+      "_chevron-left-COhTkNyo.js"
     ],
     "css": [
-      "assets/app-DVsnKvTf.css"
+      "assets/app-6DDBtKoV.css"
+    ],
+    "assets": [
+      "assets/plus-jakarta-sans-cyrillic-ext-wght-normal-DsiC6QFq.woff2",
+      "assets/plus-jakarta-sans-latin-ext-wght-normal-lDTdmkD6.woff2",
+      "assets/plus-jakarta-sans-vietnamese-wght-normal-BHK7hIBp.woff2",
+      "assets/plus-jakarta-sans-latin-wght-normal-CR8a237g.woff2",
+      "assets/plus-jakarta-sans-extra-wght-normal-BRlk4pgH.woff2",
+      "assets/bricolage-grotesque-latin-ext-wght-normal-DXDYb96W.woff2",
+      "assets/bricolage-grotesque-vietnamese-wght-normal-DVsC2uaW.woff2",
+      "assets/bricolage-grotesque-latin-wght-normal-BLIUlAo3.woff2",
+      "assets/bricolage-grotesque-extra-wght-normal-U9yILKb3.woff2"
+    ]
+  },
+  "resources/js/pages/billing/payment.jsx": {
+    "file": "assets/payment-CiZ0Y8P0.js",
+    "name": "payment",
+    "src": "resources/js/pages/billing/payment.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_supplier-cost-notice-CCu1aRoZ.js",
+      "_kito-ByCU3MDj.js",
+      "_campaign-row-BnOoKWKg.js",
+      "_summary-C_3tJV6U.js",
+      "_button-BxvVANSk.js",
+      "_spinner-sqFLbTCa.js",
+      "_phone-layout-D002Ei98.js",
+      "_index-BE6iadoY.js",
+      "_money-xMxlJgU0.js",
+      "_index-DgL505Cv.js",
+      "_refresh-cw-D8HLLk9q.js",
+      "_utils-BYozIJJC.js",
+      "_createLucideIcon-Dr3KH8tj.js",
+      "_app-logo-CZUzrThf.js",
+      "_when-BmTrKMUg.js",
+      "_chip-BJf71vP1.js",
+      "_chevron-left-COhTkNyo.js"
+    ],
+    "css": [
+      "assets/app-6DDBtKoV.css"
+    ],
+    "assets": [
+      "assets/plus-jakarta-sans-cyrillic-ext-wght-normal-DsiC6QFq.woff2",
+      "assets/plus-jakarta-sans-latin-ext-wght-normal-lDTdmkD6.woff2",
+      "assets/plus-jakarta-sans-vietnamese-wght-normal-BHK7hIBp.woff2",
+      "assets/plus-jakarta-sans-latin-wght-normal-CR8a237g.woff2",
+      "assets/plus-jakarta-sans-extra-wght-normal-BRlk4pgH.woff2",
+      "assets/bricolage-grotesque-latin-ext-wght-normal-DXDYb96W.woff2",
+      "assets/bricolage-grotesque-vietnamese-wght-normal-DVsC2uaW.woff2",
+      "assets/bricolage-grotesque-latin-wght-normal-BLIUlAo3.woff2",
+      "assets/bricolage-grotesque-extra-wght-normal-U9yILKb3.woff2"
+    ]
+  },
+  "resources/js/pages/billing/top-up.jsx": {
+    "file": "assets/top-up-DHwE3gue.js",
+    "name": "top-up",
+    "src": "resources/js/pages/billing/top-up.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_campaign-row-BnOoKWKg.js",
+      "_summary-C_3tJV6U.js",
+      "_button-BxvVANSk.js",
+      "_spinner-sqFLbTCa.js",
+      "_phone-layout-D002Ei98.js",
+      "_utils-BYozIJJC.js",
+      "_money-xMxlJgU0.js",
+      "_supplier-cost-notice-CCu1aRoZ.js",
+      "_when-BmTrKMUg.js",
+      "_index-DgL505Cv.js",
+      "_index-BE6iadoY.js",
+      "_chip-BJf71vP1.js",
+      "_createLucideIcon-Dr3KH8tj.js",
+      "_chevron-left-COhTkNyo.js",
+      "_app-logo-CZUzrThf.js"
+    ],
+    "css": [
+      "assets/app-6DDBtKoV.css"
+    ],
+    "assets": [
+      "assets/plus-jakarta-sans-cyrillic-ext-wght-normal-DsiC6QFq.woff2",
+      "assets/plus-jakarta-sans-latin-ext-wght-normal-lDTdmkD6.woff2",
+      "assets/plus-jakarta-sans-vietnamese-wght-normal-BHK7hIBp.woff2",
+      "assets/plus-jakarta-sans-latin-wght-normal-CR8a237g.woff2",
+      "assets/plus-jakarta-sans-extra-wght-normal-BRlk4pgH.woff2",
+      "assets/bricolage-grotesque-latin-ext-wght-normal-DXDYb96W.woff2",
+      "assets/bricolage-grotesque-vietnamese-wght-normal-DVsC2uaW.woff2",
+      "assets/bricolage-grotesque-latin-wght-normal-BLIUlAo3.woff2",
+      "assets/bricolage-grotesque-extra-wght-normal-U9yILKb3.woff2"
     ]
   },
   "resources/js/pages/contactpage.jsx": {
-    "file": "assets/contactpage-BY3rYpYO.js",
+    "file": "assets/contactpage-CITHbrYR.js",
     "name": "contactpage",
     "src": "resources/js/pages/contactpage.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_footer-BBYXvJjo.js",
-      "_contactus-3gHJqeG6.js",
-      "_index-BV9LgQgg.js",
-      "_phone-JmLs-27P.js",
-      "_send-BIH-xC-j.js"
+      "_site-layout-DrLIgHU_.js",
+      "_createLucideIcon-Dr3KH8tj.js",
+      "_mail-DGWo9aaI.js",
+      "_chevron-right-DaLCFVnE.js",
+      "_kito-ByCU3MDj.js",
+      "_utils-BYozIJJC.js",
+      "_breeze-BOX1HrWg.js",
+      "_site-nav-CadK2uTe.js",
+      "_app-logo-CZUzrThf.js",
+      "_index-BE6iadoY.js"
     ],
     "css": [
-      "assets/app-DVsnKvTf.css"
+      "assets/app-6DDBtKoV.css"
+    ],
+    "assets": [
+      "assets/plus-jakarta-sans-cyrillic-ext-wght-normal-DsiC6QFq.woff2",
+      "assets/plus-jakarta-sans-latin-ext-wght-normal-lDTdmkD6.woff2",
+      "assets/plus-jakarta-sans-vietnamese-wght-normal-BHK7hIBp.woff2",
+      "assets/plus-jakarta-sans-latin-wght-normal-CR8a237g.woff2",
+      "assets/plus-jakarta-sans-extra-wght-normal-BRlk4pgH.woff2",
+      "assets/bricolage-grotesque-latin-ext-wght-normal-DXDYb96W.woff2",
+      "assets/bricolage-grotesque-vietnamese-wght-normal-DVsC2uaW.woff2",
+      "assets/bricolage-grotesque-latin-wght-normal-BLIUlAo3.woff2",
+      "assets/bricolage-grotesque-extra-wght-normal-U9yILKb3.woff2"
     ]
   },
   "resources/js/pages/dashboard.jsx": {
-    "file": "assets/dashboard-DiS24pni.js",
+    "file": "assets/dashboard-BxYRL5_V.js",
     "name": "dashboard",
     "src": "resources/js/pages/dashboard.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_card-BzTNPnb3.js",
-      "_button-BkeD6D9C.js",
-      "_badge-jojBb81G.js",
-      "_app-layout-6TmSMbxU.js",
-      "_utils-DFaayVYX.js",
-      "_index-BV9LgQgg.js",
-      "_upload-CyjYyb3G.js",
-      "_index-C-iMGC_l.js",
-      "_chart-column-Djap3tTG.js",
-      "_users-BPIE1cfL.js",
-      "_send-BIH-xC-j.js",
-      "_circle-alert-DJL936k5.js",
-      "_index-BxSFA7Jd.js",
-      "_shield-check-BR6okPK2.js",
-      "_coins-CBBvu4lK.js"
+      "_supplier-cost-notice-CCu1aRoZ.js",
+      "_kito-ByCU3MDj.js",
+      "_account-menu-Dw67zXP8.js",
+      "_breeze-BOX1HrWg.js",
+      "_campaign-row-BnOoKWKg.js",
+      "_button-BxvVANSk.js",
+      "_phone-layout-D002Ei98.js",
+      "_money-xMxlJgU0.js",
+      "_index-DgL505Cv.js",
+      "_utils-BYozIJJC.js",
+      "_createLucideIcon-Dr3KH8tj.js",
+      "_index-BE6iadoY.js",
+      "_app-logo-CZUzrThf.js",
+      "_check-BVOtrv4u.js",
+      "_chevron-right-DaLCFVnE.js",
+      "_bottom-sheet-BUYxwsgz.js",
+      "_when-BmTrKMUg.js",
+      "_chip-BJf71vP1.js",
+      "_chevron-left-COhTkNyo.js"
     ],
     "css": [
-      "assets/app-DVsnKvTf.css"
+      "assets/app-6DDBtKoV.css"
+    ],
+    "assets": [
+      "assets/plus-jakarta-sans-cyrillic-ext-wght-normal-DsiC6QFq.woff2",
+      "assets/plus-jakarta-sans-latin-ext-wght-normal-lDTdmkD6.woff2",
+      "assets/plus-jakarta-sans-vietnamese-wght-normal-BHK7hIBp.woff2",
+      "assets/plus-jakarta-sans-latin-wght-normal-CR8a237g.woff2",
+      "assets/plus-jakarta-sans-extra-wght-normal-BRlk4pgH.woff2",
+      "assets/bricolage-grotesque-latin-ext-wght-normal-DXDYb96W.woff2",
+      "assets/bricolage-grotesque-vietnamese-wght-normal-DVsC2uaW.woff2",
+      "assets/bricolage-grotesque-latin-wght-normal-BLIUlAo3.woff2",
+      "assets/bricolage-grotesque-extra-wght-normal-U9yILKb3.woff2"
+    ]
+  },
+  "resources/js/pages/error.jsx": {
+    "file": "assets/error-BCnyFfXZ.js",
+    "name": "error",
+    "src": "resources/js/pages/error.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_app-logo-CZUzrThf.js",
+      "_kito-ByCU3MDj.js",
+      "_button-BxvVANSk.js",
+      "_utils-BYozIJJC.js"
+    ],
+    "css": [
+      "assets/app-6DDBtKoV.css"
+    ],
+    "assets": [
+      "assets/plus-jakarta-sans-cyrillic-ext-wght-normal-DsiC6QFq.woff2",
+      "assets/plus-jakarta-sans-latin-ext-wght-normal-lDTdmkD6.woff2",
+      "assets/plus-jakarta-sans-vietnamese-wght-normal-BHK7hIBp.woff2",
+      "assets/plus-jakarta-sans-latin-wght-normal-CR8a237g.woff2",
+      "assets/plus-jakarta-sans-extra-wght-normal-BRlk4pgH.woff2",
+      "assets/bricolage-grotesque-latin-ext-wght-normal-DXDYb96W.woff2",
+      "assets/bricolage-grotesque-vietnamese-wght-normal-DVsC2uaW.woff2",
+      "assets/bricolage-grotesque-latin-wght-normal-BLIUlAo3.woff2",
+      "assets/bricolage-grotesque-extra-wght-normal-U9yILKb3.woff2"
     ]
   },
   "resources/js/pages/pricingpage.jsx": {
-    "file": "assets/pricingpage-DGHRNvjY.js",
+    "file": "assets/pricingpage-Cm3ZwGV7.js",
     "name": "pricingpage",
     "src": "resources/js/pages/pricingpage.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_coins-CBBvu4lK.js",
-      "_index-BV9LgQgg.js",
-      "_check-B5v_CoGh.js",
-      "_footer-BBYXvJjo.js",
-      "_phone-JmLs-27P.js"
+      "_campaign-row-BnOoKWKg.js",
+      "_price-DcW5PbvS.js",
+      "_start-BxsoS8uf.js",
+      "_site-layout-DrLIgHU_.js",
+      "_check-BVOtrv4u.js",
+      "_when-BmTrKMUg.js",
+      "_index-DgL505Cv.js",
+      "_index-BE6iadoY.js",
+      "_chip-BJf71vP1.js",
+      "_utils-BYozIJJC.js",
+      "_money-xMxlJgU0.js",
+      "_breeze-BOX1HrWg.js",
+      "_button-BxvVANSk.js",
+      "_kito-ByCU3MDj.js",
+      "_site-nav-CadK2uTe.js",
+      "_app-logo-CZUzrThf.js",
+      "_createLucideIcon-Dr3KH8tj.js"
     ],
     "css": [
-      "assets/app-DVsnKvTf.css"
+      "assets/app-6DDBtKoV.css"
+    ],
+    "assets": [
+      "assets/plus-jakarta-sans-cyrillic-ext-wght-normal-DsiC6QFq.woff2",
+      "assets/plus-jakarta-sans-latin-ext-wght-normal-lDTdmkD6.woff2",
+      "assets/plus-jakarta-sans-vietnamese-wght-normal-BHK7hIBp.woff2",
+      "assets/plus-jakarta-sans-latin-wght-normal-CR8a237g.woff2",
+      "assets/plus-jakarta-sans-extra-wght-normal-BRlk4pgH.woff2",
+      "assets/bricolage-grotesque-latin-ext-wght-normal-DXDYb96W.woff2",
+      "assets/bricolage-grotesque-vietnamese-wght-normal-DVsC2uaW.woff2",
+      "assets/bricolage-grotesque-latin-wght-normal-BLIUlAo3.woff2",
+      "assets/bricolage-grotesque-extra-wght-normal-U9yILKb3.woff2"
     ]
   },
   "resources/js/pages/privacypolicy.jsx": {
-    "file": "assets/privacypolicy-Dn5q_iyL.js",
+    "file": "assets/privacypolicy-B9LDPKZY.js",
     "name": "privacypolicy",
     "src": "resources/js/pages/privacypolicy.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_footer-BBYXvJjo.js",
-      "_shield-DkT5Efxc.js",
-      "_index-BV9LgQgg.js",
-      "_phone-JmLs-27P.js"
+      "_legal-BiSIbWAc.js",
+      "_site-layout-DrLIgHU_.js",
+      "_kito-ByCU3MDj.js",
+      "_utils-BYozIJJC.js",
+      "_breeze-BOX1HrWg.js",
+      "_site-nav-CadK2uTe.js",
+      "_app-logo-CZUzrThf.js",
+      "_index-BE6iadoY.js"
     ],
     "css": [
-      "assets/app-DVsnKvTf.css"
+      "assets/app-6DDBtKoV.css"
+    ],
+    "assets": [
+      "assets/plus-jakarta-sans-cyrillic-ext-wght-normal-DsiC6QFq.woff2",
+      "assets/plus-jakarta-sans-latin-ext-wght-normal-lDTdmkD6.woff2",
+      "assets/plus-jakarta-sans-vietnamese-wght-normal-BHK7hIBp.woff2",
+      "assets/plus-jakarta-sans-latin-wght-normal-CR8a237g.woff2",
+      "assets/plus-jakarta-sans-extra-wght-normal-BRlk4pgH.woff2",
+      "assets/bricolage-grotesque-latin-ext-wght-normal-DXDYb96W.woff2",
+      "assets/bricolage-grotesque-vietnamese-wght-normal-DVsC2uaW.woff2",
+      "assets/bricolage-grotesque-latin-wght-normal-BLIUlAo3.woff2",
+      "assets/bricolage-grotesque-extra-wght-normal-U9yILKb3.woff2"
     ]
   },
   "resources/js/pages/senderIds/create.jsx": {
-    "file": "assets/create-B9FBFEEm.js",
+    "file": "assets/create-9AevT3jd.js",
     "name": "create",
     "src": "resources/js/pages/senderIds/create.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_button-BkeD6D9C.js",
-      "_input-BFktu1Ja.js",
-      "_label-B8qNWxTC.js",
-      "_textarea-dZ5N8NJE.js",
-      "_app-layout-6TmSMbxU.js",
-      "_index-BV9LgQgg.js",
-      "_arrow-left-CokfllWW.js",
-      "_utils-DFaayVYX.js",
-      "_index-C-iMGC_l.js",
-      "_index-BxSFA7Jd.js",
-      "_send-BIH-xC-j.js",
-      "_shield-check-BR6okPK2.js",
-      "_users-BPIE1cfL.js",
-      "_coins-CBBvu4lK.js"
+      "_field-CeOXrMIB.js",
+      "_text-area-DdlNr81J.js",
+      "_button-BxvVANSk.js",
+      "_spinner-sqFLbTCa.js",
+      "_phone-layout-D002Ei98.js",
+      "_supplier-cost-notice-CCu1aRoZ.js",
+      "_utils-BYozIJJC.js",
+      "_createLucideIcon-Dr3KH8tj.js",
+      "_index-BE6iadoY.js",
+      "_index-DgL505Cv.js",
+      "_chevron-left-COhTkNyo.js",
+      "_app-logo-CZUzrThf.js"
     ],
     "css": [
-      "assets/app-DVsnKvTf.css"
+      "assets/app-6DDBtKoV.css"
+    ],
+    "assets": [
+      "assets/plus-jakarta-sans-cyrillic-ext-wght-normal-DsiC6QFq.woff2",
+      "assets/plus-jakarta-sans-latin-ext-wght-normal-lDTdmkD6.woff2",
+      "assets/plus-jakarta-sans-vietnamese-wght-normal-BHK7hIBp.woff2",
+      "assets/plus-jakarta-sans-latin-wght-normal-CR8a237g.woff2",
+      "assets/plus-jakarta-sans-extra-wght-normal-BRlk4pgH.woff2",
+      "assets/bricolage-grotesque-latin-ext-wght-normal-DXDYb96W.woff2",
+      "assets/bricolage-grotesque-vietnamese-wght-normal-DVsC2uaW.woff2",
+      "assets/bricolage-grotesque-latin-wght-normal-BLIUlAo3.woff2",
+      "assets/bricolage-grotesque-extra-wght-normal-U9yILKb3.woff2"
     ]
   },
   "resources/js/pages/senderIds/index.jsx": {
-    "file": "assets/index-C--3ASwP.js",
+    "file": "assets/index-BFySPDwX.js",
     "name": "index",
     "src": "resources/js/pages/senderIds/index.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_badge-jojBb81G.js",
-      "_button-BkeD6D9C.js",
-      "_table-D7Qye2oa.js",
-      "_pagination-9b1HcMdN.js",
-      "_app-layout-6TmSMbxU.js",
-      "_plus-D8sy_HuF.js",
-      "_clock-ORU7RUR6.js",
-      "_circle-check-big-oFmMvvLA.js",
-      "_eye-B-3DQCdc.js",
-      "_trash-2-moLY6jfP.js",
-      "_utils-DFaayVYX.js",
-      "_index-C-iMGC_l.js",
-      "_index-BxSFA7Jd.js",
-      "_index-BV9LgQgg.js",
-      "_send-BIH-xC-j.js",
-      "_shield-check-BR6okPK2.js",
-      "_users-BPIE1cfL.js",
-      "_coins-CBBvu4lK.js"
+      "_kito-ByCU3MDj.js",
+      "_chip-BJf71vP1.js",
+      "_pager-BI1jUjZ3.js",
+      "_button-BxvVANSk.js",
+      "_phone-layout-D002Ei98.js",
+      "_index-BE6iadoY.js",
+      "_sender-states-B_-JFeCC.js",
+      "_when-BmTrKMUg.js",
+      "_supplier-cost-notice-CCu1aRoZ.js",
+      "_plus-BTkZW3Bq.js",
+      "_chevron-right-DaLCFVnE.js",
+      "_utils-BYozIJJC.js",
+      "_index-DgL505Cv.js",
+      "_createLucideIcon-Dr3KH8tj.js",
+      "_chevron-left-COhTkNyo.js",
+      "_app-logo-CZUzrThf.js"
     ],
     "css": [
-      "assets/app-DVsnKvTf.css"
+      "assets/app-6DDBtKoV.css"
+    ],
+    "assets": [
+      "assets/plus-jakarta-sans-cyrillic-ext-wght-normal-DsiC6QFq.woff2",
+      "assets/plus-jakarta-sans-latin-ext-wght-normal-lDTdmkD6.woff2",
+      "assets/plus-jakarta-sans-vietnamese-wght-normal-BHK7hIBp.woff2",
+      "assets/plus-jakarta-sans-latin-wght-normal-CR8a237g.woff2",
+      "assets/plus-jakarta-sans-extra-wght-normal-BRlk4pgH.woff2",
+      "assets/bricolage-grotesque-latin-ext-wght-normal-DXDYb96W.woff2",
+      "assets/bricolage-grotesque-vietnamese-wght-normal-DVsC2uaW.woff2",
+      "assets/bricolage-grotesque-latin-wght-normal-BLIUlAo3.woff2",
+      "assets/bricolage-grotesque-extra-wght-normal-U9yILKb3.woff2"
     ]
   },
   "resources/js/pages/senderIds/show.jsx": {
-    "file": "assets/show-B679j3GJ.js",
+    "file": "assets/show-Cj-JMJvO.js",
     "name": "show",
     "src": "resources/js/pages/senderIds/show.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_badge-jojBb81G.js",
-      "_button-BkeD6D9C.js",
-      "_app-layout-6TmSMbxU.js",
-      "_clock-ORU7RUR6.js",
-      "_circle-check-big-oFmMvvLA.js",
-      "_arrow-left-CokfllWW.js",
-      "_utils-DFaayVYX.js",
-      "_index-C-iMGC_l.js",
-      "_index-BxSFA7Jd.js",
-      "_index-BV9LgQgg.js",
-      "_send-BIH-xC-j.js",
-      "_shield-check-BR6okPK2.js",
-      "_users-BPIE1cfL.js",
-      "_coins-CBBvu4lK.js"
+      "_kito-ByCU3MDj.js",
+      "_chip-BJf71vP1.js",
+      "_summary-C_3tJV6U.js",
+      "_button-BxvVANSk.js",
+      "_phone-layout-D002Ei98.js",
+      "_sender-states-B_-JFeCC.js",
+      "_when-BmTrKMUg.js",
+      "_index-DgL505Cv.js",
+      "_supplier-cost-notice-CCu1aRoZ.js",
+      "_utils-BYozIJJC.js",
+      "_index-BE6iadoY.js",
+      "_createLucideIcon-Dr3KH8tj.js",
+      "_chevron-left-COhTkNyo.js",
+      "_app-logo-CZUzrThf.js"
     ],
     "css": [
-      "assets/app-DVsnKvTf.css"
-    ]
-  },
-  "resources/js/pages/settings/appearance.jsx": {
-    "file": "assets/appearance-DhnsY2Pe.js",
-    "name": "appearance",
-    "src": "resources/js/pages/settings/appearance.jsx",
-    "isDynamicEntry": true,
-    "imports": [
-      "resources/js/app.jsx",
-      "_layout-CTyzX9vx.js",
-      "_app-layout-6TmSMbxU.js",
-      "_button-BkeD6D9C.js",
-      "_utils-DFaayVYX.js",
-      "_index-BV9LgQgg.js",
-      "_index-KVUm80di.js",
-      "_index-C-iMGC_l.js",
-      "_index-BxSFA7Jd.js",
-      "_send-BIH-xC-j.js",
-      "_shield-check-BR6okPK2.js",
-      "_users-BPIE1cfL.js",
-      "_coins-CBBvu4lK.js"
+      "assets/app-6DDBtKoV.css"
     ],
-    "css": [
-      "assets/app-DVsnKvTf.css"
+    "assets": [
+      "assets/plus-jakarta-sans-cyrillic-ext-wght-normal-DsiC6QFq.woff2",
+      "assets/plus-jakarta-sans-latin-ext-wght-normal-lDTdmkD6.woff2",
+      "assets/plus-jakarta-sans-vietnamese-wght-normal-BHK7hIBp.woff2",
+      "assets/plus-jakarta-sans-latin-wght-normal-CR8a237g.woff2",
+      "assets/plus-jakarta-sans-extra-wght-normal-BRlk4pgH.woff2",
+      "assets/bricolage-grotesque-latin-ext-wght-normal-DXDYb96W.woff2",
+      "assets/bricolage-grotesque-vietnamese-wght-normal-DVsC2uaW.woff2",
+      "assets/bricolage-grotesque-latin-wght-normal-BLIUlAo3.woff2",
+      "assets/bricolage-grotesque-extra-wght-normal-U9yILKb3.woff2"
     ]
   },
   "resources/js/pages/settings/password.jsx": {
-    "file": "assets/password-CAA1W24S.js",
+    "file": "assets/password-CULQlUH6.js",
     "name": "password",
     "src": "resources/js/pages/settings/password.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_index-BV9LgQgg.js",
-      "_input-error-mOXaJ-E5.js",
-      "_app-layout-6TmSMbxU.js",
-      "_layout-CTyzX9vx.js",
-      "_button-BkeD6D9C.js",
-      "_input-BFktu1Ja.js",
-      "_label-B8qNWxTC.js",
-      "_transition-DyuwjdPo.js",
-      "_utils-DFaayVYX.js",
-      "_index-C-iMGC_l.js",
-      "_index-BxSFA7Jd.js",
-      "_send-BIH-xC-j.js",
-      "_shield-check-BR6okPK2.js",
-      "_users-BPIE1cfL.js",
-      "_coins-CBBvu4lK.js",
-      "_index-KVUm80di.js"
+      "_index-BE6iadoY.js",
+      "_password-field-BGrd841s.js",
+      "_button-BxvVANSk.js",
+      "_spinner-sqFLbTCa.js",
+      "_settings-layout-v52bbtDl.js",
+      "_field-CeOXrMIB.js",
+      "_utils-BYozIJJC.js",
+      "_createLucideIcon-Dr3KH8tj.js",
+      "_filter-chips-Hl0HKV_3.js",
+      "_phone-layout-D002Ei98.js",
+      "_supplier-cost-notice-CCu1aRoZ.js",
+      "_index-DgL505Cv.js",
+      "_app-logo-CZUzrThf.js",
+      "_chevron-left-COhTkNyo.js",
+      "_index-CzK6u7LM.js"
     ],
     "css": [
-      "assets/app-DVsnKvTf.css"
+      "assets/app-6DDBtKoV.css"
+    ],
+    "assets": [
+      "assets/plus-jakarta-sans-cyrillic-ext-wght-normal-DsiC6QFq.woff2",
+      "assets/plus-jakarta-sans-latin-ext-wght-normal-lDTdmkD6.woff2",
+      "assets/plus-jakarta-sans-vietnamese-wght-normal-BHK7hIBp.woff2",
+      "assets/plus-jakarta-sans-latin-wght-normal-CR8a237g.woff2",
+      "assets/plus-jakarta-sans-extra-wght-normal-BRlk4pgH.woff2",
+      "assets/bricolage-grotesque-latin-ext-wght-normal-DXDYb96W.woff2",
+      "assets/bricolage-grotesque-vietnamese-wght-normal-DVsC2uaW.woff2",
+      "assets/bricolage-grotesque-latin-wght-normal-BLIUlAo3.woff2",
+      "assets/bricolage-grotesque-extra-wght-normal-U9yILKb3.woff2"
     ]
   },
   "resources/js/pages/settings/profile.jsx": {
-    "file": "assets/profile-CzmQHP1W.js",
+    "file": "assets/profile-C4aA9QAG.js",
     "name": "profile",
     "src": "resources/js/pages/settings/profile.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_index-BV9LgQgg.js",
-      "_index-2tgfX3vv.js",
-      "_layout-CTyzX9vx.js",
-      "_input-error-mOXaJ-E5.js",
-      "_button-BkeD6D9C.js",
-      "_input-BFktu1Ja.js",
-      "_label-B8qNWxTC.js",
-      "_app-layout-6TmSMbxU.js",
-      "_transition-DyuwjdPo.js",
-      "_utils-DFaayVYX.js",
-      "_index-KVUm80di.js",
-      "_index-C-iMGC_l.js",
-      "_index-BxSFA7Jd.js",
-      "_send-BIH-xC-j.js",
-      "_shield-check-BR6okPK2.js",
-      "_users-BPIE1cfL.js",
-      "_coins-CBBvu4lK.js"
+      "_index-BE6iadoY.js",
+      "_field-CeOXrMIB.js",
+      "_button-BxvVANSk.js",
+      "_spinner-sqFLbTCa.js",
+      "_settings-layout-v52bbtDl.js",
+      "_index-D3BCl4M7.js",
+      "_utils-BYozIJJC.js",
+      "_createLucideIcon-Dr3KH8tj.js",
+      "_filter-chips-Hl0HKV_3.js",
+      "_phone-layout-D002Ei98.js",
+      "_supplier-cost-notice-CCu1aRoZ.js",
+      "_index-DgL505Cv.js",
+      "_app-logo-CZUzrThf.js",
+      "_chevron-left-COhTkNyo.js",
+      "_index-CzK6u7LM.js"
     ],
     "css": [
-      "assets/app-DVsnKvTf.css"
+      "assets/app-6DDBtKoV.css"
+    ],
+    "assets": [
+      "assets/plus-jakarta-sans-cyrillic-ext-wght-normal-DsiC6QFq.woff2",
+      "assets/plus-jakarta-sans-latin-ext-wght-normal-lDTdmkD6.woff2",
+      "assets/plus-jakarta-sans-vietnamese-wght-normal-BHK7hIBp.woff2",
+      "assets/plus-jakarta-sans-latin-wght-normal-CR8a237g.woff2",
+      "assets/plus-jakarta-sans-extra-wght-normal-BRlk4pgH.woff2",
+      "assets/bricolage-grotesque-latin-ext-wght-normal-DXDYb96W.woff2",
+      "assets/bricolage-grotesque-vietnamese-wght-normal-DVsC2uaW.woff2",
+      "assets/bricolage-grotesque-latin-wght-normal-BLIUlAo3.woff2",
+      "assets/bricolage-grotesque-extra-wght-normal-U9yILKb3.woff2"
     ]
   },
   "resources/js/pages/settings/two-factor.jsx": {
-    "file": "assets/two-factor-CTWWAGd6.js",
+    "file": "assets/two-factor-C0fIqRa8.js",
     "name": "two-factor",
     "src": "resources/js/pages/settings/two-factor.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_layout-CTyzX9vx.js",
-      "_button-BkeD6D9C.js",
-      "_card-BzTNPnb3.js",
-      "_index-KVUm80di.js",
-      "_app-layout-6TmSMbxU.js",
-      "_circle-alert-DJL936k5.js",
-      "_index-BV9LgQgg.js",
-      "_eye-B-3DQCdc.js",
-      "_input-error-mOXaJ-E5.js",
-      "_dialog-Bnza0FdC.js",
-      "_use-two-factor-auth-BC3AHbYW.js",
-      "_spinner-BRvE27r8.js",
-      "_check-B5v_CoGh.js",
-      "_badge-jojBb81G.js",
-      "_shield-check-BR6okPK2.js",
-      "_utils-DFaayVYX.js",
-      "_index-C-iMGC_l.js",
-      "_index-BxSFA7Jd.js",
-      "_send-BIH-xC-j.js",
-      "_users-BPIE1cfL.js",
-      "_coins-CBBvu4lK.js",
-      "_loader-circle-DxXgBKva.js"
+      "_chip-BJf71vP1.js",
+      "_button-BxvVANSk.js",
+      "_spinner-sqFLbTCa.js",
+      "_settings-layout-v52bbtDl.js",
+      "_check-BVOtrv4u.js",
+      "_createLucideIcon-Dr3KH8tj.js",
+      "_code-input-ofUwHF_G.js",
+      "_bottom-sheet-BUYxwsgz.js",
+      "_utils-BYozIJJC.js",
+      "_filter-chips-Hl0HKV_3.js",
+      "_phone-layout-D002Ei98.js",
+      "_supplier-cost-notice-CCu1aRoZ.js",
+      "_index-BE6iadoY.js",
+      "_index-DgL505Cv.js",
+      "_app-logo-CZUzrThf.js",
+      "_chevron-left-COhTkNyo.js",
+      "_index-CzK6u7LM.js"
     ],
     "css": [
-      "assets/app-DVsnKvTf.css"
+      "assets/app-6DDBtKoV.css"
+    ],
+    "assets": [
+      "assets/plus-jakarta-sans-cyrillic-ext-wght-normal-DsiC6QFq.woff2",
+      "assets/plus-jakarta-sans-latin-ext-wght-normal-lDTdmkD6.woff2",
+      "assets/plus-jakarta-sans-vietnamese-wght-normal-BHK7hIBp.woff2",
+      "assets/plus-jakarta-sans-latin-wght-normal-CR8a237g.woff2",
+      "assets/plus-jakarta-sans-extra-wght-normal-BRlk4pgH.woff2",
+      "assets/bricolage-grotesque-latin-ext-wght-normal-DXDYb96W.woff2",
+      "assets/bricolage-grotesque-vietnamese-wght-normal-DVsC2uaW.woff2",
+      "assets/bricolage-grotesque-latin-wght-normal-BLIUlAo3.woff2",
+      "assets/bricolage-grotesque-extra-wght-normal-U9yILKb3.woff2"
     ]
   },
   "resources/js/pages/stories.jsx": {
-    "file": "assets/stories-GZ3JLYk5.js",
+    "file": "assets/stories-CCgVOYLn.js",
     "name": "stories",
     "src": "resources/js/pages/stories.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_card-BzTNPnb3.js",
-      "_footer-BBYXvJjo.js",
-      "_index-BV9LgQgg.js",
-      "_users-BPIE1cfL.js",
-      "_utils-DFaayVYX.js",
-      "_phone-JmLs-27P.js"
+      "_start-BxsoS8uf.js",
+      "_site-layout-DrLIgHU_.js",
+      "_createLucideIcon-Dr3KH8tj.js",
+      "_users-B9Xnw0Ye.js",
+      "_breeze-BOX1HrWg.js",
+      "_utils-BYozIJJC.js",
+      "_button-BxvVANSk.js",
+      "_index-BE6iadoY.js",
+      "_kito-ByCU3MDj.js",
+      "_site-nav-CadK2uTe.js",
+      "_app-logo-CZUzrThf.js"
     ],
     "css": [
-      "assets/app-DVsnKvTf.css"
+      "assets/app-6DDBtKoV.css"
+    ],
+    "assets": [
+      "assets/plus-jakarta-sans-cyrillic-ext-wght-normal-DsiC6QFq.woff2",
+      "assets/plus-jakarta-sans-latin-ext-wght-normal-lDTdmkD6.woff2",
+      "assets/plus-jakarta-sans-vietnamese-wght-normal-BHK7hIBp.woff2",
+      "assets/plus-jakarta-sans-latin-wght-normal-CR8a237g.woff2",
+      "assets/plus-jakarta-sans-extra-wght-normal-BRlk4pgH.woff2",
+      "assets/bricolage-grotesque-latin-ext-wght-normal-DXDYb96W.woff2",
+      "assets/bricolage-grotesque-vietnamese-wght-normal-DVsC2uaW.woff2",
+      "assets/bricolage-grotesque-latin-wght-normal-BLIUlAo3.woff2",
+      "assets/bricolage-grotesque-extra-wght-normal-U9yILKb3.woff2"
     ]
   },
   "resources/js/pages/termspage.jsx": {
-    "file": "assets/termspage-Cz5LMlAo.js",
+    "file": "assets/termspage-CTGRYgIi.js",
     "name": "termspage",
     "src": "resources/js/pages/termspage.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_footer-BBYXvJjo.js",
-      "_index-BV9LgQgg.js",
-      "_shield-DkT5Efxc.js",
-      "_phone-JmLs-27P.js"
+      "_legal-BiSIbWAc.js",
+      "_index-BE6iadoY.js",
+      "_site-layout-DrLIgHU_.js",
+      "_kito-ByCU3MDj.js",
+      "_utils-BYozIJJC.js",
+      "_breeze-BOX1HrWg.js",
+      "_site-nav-CadK2uTe.js",
+      "_app-logo-CZUzrThf.js"
     ],
     "css": [
-      "assets/app-DVsnKvTf.css"
+      "assets/app-6DDBtKoV.css"
+    ],
+    "assets": [
+      "assets/plus-jakarta-sans-cyrillic-ext-wght-normal-DsiC6QFq.woff2",
+      "assets/plus-jakarta-sans-latin-ext-wght-normal-lDTdmkD6.woff2",
+      "assets/plus-jakarta-sans-vietnamese-wght-normal-BHK7hIBp.woff2",
+      "assets/plus-jakarta-sans-latin-wght-normal-CR8a237g.woff2",
+      "assets/plus-jakarta-sans-extra-wght-normal-BRlk4pgH.woff2",
+      "assets/bricolage-grotesque-latin-ext-wght-normal-DXDYb96W.woff2",
+      "assets/bricolage-grotesque-vietnamese-wght-normal-DVsC2uaW.woff2",
+      "assets/bricolage-grotesque-latin-wght-normal-BLIUlAo3.woff2",
+      "assets/bricolage-grotesque-extra-wght-normal-U9yILKb3.woff2"
     ]
   },
   "resources/js/pages/welcome.jsx": {
-    "file": "assets/welcome-kqdGoBD3.js",
+    "file": "assets/welcome-bk6eXSQj.js",
     "name": "welcome",
     "src": "resources/js/pages/welcome.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_shield-check-BR6okPK2.js",
-      "_sparkles-lisodQIP.js",
-      "_users-BPIE1cfL.js",
-      "_index-BV9LgQgg.js",
-      "_chart-column-Djap3tTG.js",
-      "_send-BIH-xC-j.js",
-      "_chevron-down-fod5QjCx.js",
-      "_contactus-3gHJqeG6.js",
-      "_circle-check-big-oFmMvvLA.js",
-      "_footer-BBYXvJjo.js",
-      "_card-BzTNPnb3.js",
-      "_upload-CyjYyb3G.js",
-      "_calendar-BhurMeWr.js",
-      "_trending-up-BgBIKlvu.js",
-      "_phone-JmLs-27P.js",
-      "_utils-DFaayVYX.js"
+      "_kito-ByCU3MDj.js",
+      "_price-DcW5PbvS.js",
+      "_site-nav-CadK2uTe.js",
+      "_start-BxsoS8uf.js",
+      "_utils-BYozIJJC.js",
+      "_money-xMxlJgU0.js",
+      "_chevron-down-Bdo0NyAH.js",
+      "_app-logo-CZUzrThf.js",
+      "_index-BE6iadoY.js",
+      "_breeze-BOX1HrWg.js",
+      "_button-BxvVANSk.js",
+      "_createLucideIcon-Dr3KH8tj.js"
     ],
     "css": [
-      "assets/app-DVsnKvTf.css"
+      "assets/app-6DDBtKoV.css"
+    ],
+    "assets": [
+      "assets/plus-jakarta-sans-cyrillic-ext-wght-normal-DsiC6QFq.woff2",
+      "assets/plus-jakarta-sans-latin-ext-wght-normal-lDTdmkD6.woff2",
+      "assets/plus-jakarta-sans-vietnamese-wght-normal-BHK7hIBp.woff2",
+      "assets/plus-jakarta-sans-latin-wght-normal-CR8a237g.woff2",
+      "assets/plus-jakarta-sans-extra-wght-normal-BRlk4pgH.woff2",
+      "assets/bricolage-grotesque-latin-ext-wght-normal-DXDYb96W.woff2",
+      "assets/bricolage-grotesque-vietnamese-wght-normal-DVsC2uaW.woff2",
+      "assets/bricolage-grotesque-latin-wght-normal-BLIUlAo3.woff2",
+      "assets/bricolage-grotesque-extra-wght-normal-U9yILKb3.woff2"
     ]
   }
 }
