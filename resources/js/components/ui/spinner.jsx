@@ -1,10 +1,8 @@
-import { Loader2Icon } from "lucide-react";
+import WindLoader from '../wind-loader.jsx';
 
-import { cn } from "@/lib/utils";
-
-function Spinner({ className, ...props }) {
-    return (<Loader2Icon role="status" aria-label="Loading" className={cn("size-4 animate-spin", className)} {...props}/>);
+/** The brand loader at button size, in the colour of the text beside it. */
+function Spinner({ size = 16, ...props }) {
+    return <WindLoader variant="breeze" tone="current" size={size} {...props} />;
 }
 
 export { Spinner };
-

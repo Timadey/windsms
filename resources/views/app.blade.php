@@ -4,21 +4,8 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
-        {{-- Inline script to detect system dark mode preference and apply it immediately --}}
-        <script>
-            (function() {
-                const appearance = '{{ $appearance ?? "system" }}';
-
-                if (appearance === 'system') {
-                    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-
-                    if (prefersDark) {
-                        document.documentElement.classList.add('dark');
-                    }
-                }
-            })();
-        </script>
-
+        {{-- The app always runs light for now (use-appearance.jsx), so a phone in dark mode must not
+             start dark here: the page would flash from dark to light. --}}
         {{-- Inline style to set the HTML background color based on our theme in app.css --}}
         <style>
             html {
@@ -41,6 +28,7 @@
         @inertiaHead
     </head>
     <body class="font-sans antialiased">
+        @include('partials.ws-splash')
         @inertia
     </body>
 </html>
