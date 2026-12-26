@@ -39,7 +39,7 @@ class SenderIdController extends Controller
             );
 
             return redirect()->route('sender-ids.index')
-                ->with('success', 'Sender ID application submitted successfully. It will be reviewed by our team.');
+                ->with('success', 'Sender ID requested. We approve it in 24 to 72 hours.');
         } catch (\Exception $e) {
             return back()->with('error', $e->getMessage());
         }

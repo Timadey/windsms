@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\SenderIdController as AdminSenderIdController;
 use App\Http\Controllers\BillingController;
 use App\Http\Controllers\CampaignController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\EmailCodeController;
 use App\Http\Controllers\SenderIdController;
 use App\Http\Controllers\SubscriberController;
 use App\Http\Controllers\TagController;
@@ -39,6 +40,11 @@ Route::get('/privacy', function () {
 Route::get('/terms', function () {
     return Inertia::render('termspage');
 })->name('terms');
+
+Route::middleware('auth')->group(function () {
+    Route::post('email/verify/code', [EmailCodeController::class, 'verify'])->middleware('throttle:10,1')->name('verification.code');
+    Route::put('email/verify/address', [EmailCodeController::class, 'changeAddress'])->middleware('throttle:5,60')->name('verification.address');
+});
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');

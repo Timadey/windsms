@@ -96,8 +96,7 @@ export default function Show({ senderId }) {
                                             <p className="mt-1 text-sm text-warning">
                                                 Your sender ID application is
                                                 being reviewed by our team. This
-                                                typically takes 1-3 business
-                                                days. You'll be notified once a
+                                                takes 24 to 72 hours. You'll be notified once a
                                                 decision is made.
                                             </p>
                                         </div>

@@ -41,7 +41,7 @@ const brandIcon = (name) => {
 
 const mainNavItems = [
     {
-        title: 'Dashboard',
+        title: 'Home',
         href: dashboard(),
         icon: LayoutGrid,
     },

@@ -31,7 +31,7 @@ export default function Profile({ mustVerifyEmail, status }) {
                 <div className="space-y-6">
                     <HeadingSmall
                         title="Profile information"
-                        description="Update your name and email address"
+                        description="Update your business, name and contact details"
                     />
 
                     <Form
@@ -60,6 +60,32 @@ export default function Profile({ mustVerifyEmail, status }) {
                                         className="mt-2"
                                         message={errors.name}
                                     />
+                                </div>
+
+                                <div className="grid gap-2">
+                                    <Label htmlFor="business_name">Business name</Label>
+                                    <Input
+                                        id="business_name"
+                                        name="business_name"
+                                        type="text"
+                                        className="mt-1 block w-full"
+                                        defaultValue={auth.user.business_name ?? ''}
+                                        autoComplete="organization"
+                                    />
+                                    <InputError className="mt-2" message={errors.business_name} />
+                                </div>
+
+                                <div className="grid gap-2">
+                                    <Label htmlFor="phone">Phone number</Label>
+                                    <Input
+                                        id="phone"
+                                        name="phone"
+                                        type="tel"
+                                        className="mt-1 block w-full"
+                                        defaultValue={auth.user.phone ?? ''}
+                                        autoComplete="tel"
+                                    />
+                                    <InputError className="mt-2" message={errors.phone} />
                                 </div>
 
                                 <div className="grid gap-2">
@@ -93,17 +119,14 @@ export default function Profile({ mustVerifyEmail, status }) {
                                                     as="button"
                                                     className="text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"
                                                 >
-                                                    Click here to resend the
-                                                    verification email.
+                                                    Send me a new code.
                                                 </Link>
                                             </p>
 
                                             {status ===
                                                 'verification-link-sent' && (
                                                 <div className="mt-2 text-sm font-medium text-success">
-                                                    A new verification link has
-                                                    been sent to your email
-                                                    address.
+                                                    A new code has been sent to your email address.
                                                 </div>
                                             )}
                                         </div>

@@ -61,8 +61,7 @@ export default function Create() {
                                                 reviewed by our team
                                             </li>
                                             <li>
-                                                Approval typically takes 1-3
-                                                business days
+                                                We approve sender IDs in 24 to 72 hours
                                             </li>
                                             <li>
                                                 Provide a clear purpose for

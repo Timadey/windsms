@@ -1,75 +1,13 @@
-import { Alert, AlertDescription } from '@/components/ui/alert';
+import FlashMessage from '@/components/flash-message';
 import AppLayoutTemplate from '@/layouts/app/app-sidebar-layout';
-import { cn } from '@/lib/utils';
-import { usePage } from '@inertiajs/react';
-import { CheckCircle2, X, XCircle } from 'lucide-react';
-import { useEffect, useState } from 'react';
 
-export default ({ children, breadcrumbs, ...props }) => {
-    const { flash } = usePage().props;
-    const [showAlert, setShowAlert] = useState(false);
-    const [alertMessage, setAlertMessage] = useState('');
-    const [alertType, setAlertType] = useState('success');
-
-    useEffect(() => {
-        if (flash?.success) {
-            setAlertMessage(flash.success);
-            setAlertType('success');
-            setShowAlert(true);
-            const timer = setTimeout(() => setShowAlert(false), 10000);
-            return () => clearTimeout(timer);
-        }else if (flash?.error) {
-            setAlertMessage(flash.error);
-            setAlertType('error');
-            setShowAlert(true);
-            const timer = setTimeout(() => setShowAlert(false), 10000);
-            return () => clearTimeout(timer);
-        }
-    }, [flash]);
-
+export default function AppLayout({ children, breadcrumbs, ...props }) {
     return (
         <>
-            {showAlert && (
-                <div
-                    className={cn(
-                        'fixed inset-x-4 top-4 z-50 sm:right-6 sm:left-auto sm:w-full sm:max-w-md transition-all duration-500 ease-in-out',
-                        showAlert
-                            ? 'translate-y-0 opacity-100'
-                            : '-translate-y-2 opacity-0',
-                    )}
-                >
-                    <Alert
-                        className={cn(
-                            'relative flex items-start gap-3 rounded-2xl p-4 pr-12',
-                            alertType === 'success'
-                                ? 'bg-success-bg text-success'
-                                : 'bg-danger-bg text-danger'
-                        )}
-                    >
-                        <div className="mt-0.5">
-                            {alertType === 'success' ? (
-                                <CheckCircle2 className="h-5 w-5 text-success" />
-                            ) : (
-                                <XCircle className="h-5 w-5 text-danger" />
-                            )}
-                        </div>
-                        <AlertDescription className="flex-1 text-sm leading-snug">
-                            {alertMessage}
-                        </AlertDescription>
-                        <button
-                            aria-label="Dismiss"
-                            onClick={() => setShowAlert(false)}
-                            className="absolute top-2 right-2 rounded-md p-1 transition hover:bg-muted"
-                        >
-                            <X className="h-4 w-4" />
-                        </button>
-                    </Alert>
-                </div>
-            )}
-
+            <FlashMessage />
             <AppLayoutTemplate breadcrumbs={breadcrumbs} {...props}>
                 {children}
             </AppLayoutTemplate>
         </>
     );
-};
+}

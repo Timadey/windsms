@@ -21,14 +21,11 @@ class WelcomeMail extends Notification implements ShouldQueue
     public function toMail($notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('Welcome to WindSMS 🎉')
+            ->subject('Welcome to windsms')
             ->greeting('Hi '.$this->user->name.',')
-            ->line('Welcome to **WindSMS**, your all-in-one bulk SMS and messaging platform.')
-            ->line('We’re excited to have you onboard!')
-            ->line('As a welcome gift from us, you just got 🎁 **10 FREE SMS Unit** to enjoy our service before even committing to our plans. You can now start sending SMS campaigns, manage delivery, and reach your audience faster.')
-            ->action('Send your first SMS', url('/campaign/create'))
+            ->line('Your account is ready. Three things get you sending: top up your wallet, add your customers, and request a sender ID. We approve sender IDs in 24 to 72 hours.')
+            ->action('Get set up', route('dashboard'))
             ->line('Need help getting started? Reply to this email — we’re happy to assist.')
-            ->salutation('Best regards,
-                The WindSMS Team');
+            ->salutation('The windsms team');
     }
 }

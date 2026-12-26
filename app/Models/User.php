@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Services\EmailCodeService;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -22,6 +23,8 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     protected $fillable = [
         'name',
+        'business_name',
+        'phone',
         'email',
         'password',
         'is_admin',
@@ -57,6 +60,12 @@ class User extends Authenticatable implements MustVerifyEmail
         ];
     }
 
+    /** Fortify and Laravel both call this; we send a code instead of a link. */
+    public function sendEmailVerificationNotification(): void
+    {
+        app(EmailCodeService::class)->send($this);
+    }
+
     /**
      * Relationships
      */
@@ -73,6 +82,11 @@ class User extends Authenticatable implements MustVerifyEmail
     public function tags(): HasMany
     {
         return $this->hasMany(Tag::class);
+    }
+
+    public function senderIds(): HasMany
+    {
+        return $this->hasMany(SenderId::class);
     }
 
     public function walletEntries(): HasMany
