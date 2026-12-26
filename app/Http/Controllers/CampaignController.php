@@ -2,13 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\GenerateSpintaxRequest;
+use App\Exceptions\InsufficientBalanceException;
 use App\Http\Requests\StoreCampaignRequest;
 use App\Models\Campaign;
-use App\Models\SenderId;
-use App\Models\Tag;
-use App\Services\Ai\AiServiceManager;
+use App\Services\CampaignReportService;
 use App\Services\CampaignService;
+use App\Services\Wallet\CampaignQuoteService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -20,77 +19,115 @@ class CampaignController extends Controller
 
     public function index(Request $request)
     {
-        $campaigns = Campaign::where('user_id', $request->user()->id)
-            ->withCount('logs')
-            ->latest()
-            ->paginate(10);
+        $filter = in_array($request->query('show'), ['sending', 'scheduled', 'done'], true) ? $request->query('show') : null;
+        $search = trim((string) $request->query('search'));
 
         return Inertia::render('Campaigns/Index', [
-            'campaigns' => $campaigns,
-        ]);
-    }
-
-    public function create(Request $request)
-    {
-        $tags = Tag::where('user_id', $request->user()->id)
-            ->withCount('subscribers')
-            ->get();
-
-        $senderIds = SenderId::where('user_id', $request->user()->id)
-            ->approved()
-            ->get();
-
-        return Inertia::render('Campaigns/Create', [
-            'tags' => $tags,
-            'senderIds' => $senderIds,
+            'campaigns' => $request->user()->campaigns()
+                ->withTracking()
+                ->when($filter, fn ($q) => $q->inStage($filter))
+                ->when($search !== '', fn ($q) => $q->where('name', 'like', "%{$search}%"))
+                ->latest('id')
+                ->paginate(15)
+                ->withQueryString()
+                ->through(fn (Campaign $campaign) => $campaign->toRow()),
+            'filter' => $filter,
+            'search' => $search,
         ]);
     }
 
     public function store(StoreCampaignRequest $request)
     {
         try {
-            $campaign = $this->campaignService->createCampaign(
-                $request->validated(),
-                $request->user()
-            );
-
-            $message = $this->campaignService->getSuccessMessage(
-                $request->validated(),
-                $campaign->status,
-                $campaign->dispatch_at
-            );
-
-            return redirect()->route('campaigns.index')->with('success', $message);
+            $campaign = $this->campaignService->createCampaign($request->validated(), $request->user(), $request->draft);
+        } catch (InsufficientBalanceException $e) {
+            return back()->withErrors(['balance' => $e->getMessage()]);
         } catch (\Exception $e) {
             return back()->with('error', $e->getMessage());
         }
+
+        // Null when a second tap arrives after the first one has sent it.
+        return $campaign
+            ? redirect()->route('campaigns.sent', $campaign)
+            : redirect()->route('campaigns.index');
     }
 
-    public function show(Campaign $campaign)
+    public function sent(Request $request, Campaign $campaign)
     {
-        if ($campaign->user_id !== auth()->id()) {
-            abort(403);
-        }
+        abort_unless($campaign->user_id === $request->user()->id, 403);
 
-        $logs = $campaign->logs()->with('subscriber')->paginate(10);
-        $campaign->setRelation('logs', $logs);
+        return Inertia::render('Campaigns/Sent', [
+            'campaign' => $campaign->only(['id', 'route', 'total_recipients', 'held_kobo', 'recurrence_type']) + [
+                'scheduled' => $campaign->status === 'scheduled',
+                'dispatch_at' => $campaign->dispatch_at?->toIso8601String(),
+                'versions' => count($campaign->versions ?? []),
+            ],
+        ]);
+    }
+
+    public function show(Request $request, Campaign $campaign, CampaignQuoteService $quotes, CampaignReportService $reports)
+    {
+        abort_unless($campaign->user_id === $request->user()->id, 403);
+
+        $campaign = $campaign->newQuery()->withTracking()->find($campaign->id);
 
         return Inertia::render('Campaigns/Show', [
-            'campaign' => $campaign,
+            'campaign' => $campaign->only(['id', 'name', 'message', 'status', 'sender_id', 'route', 'total_recipients', 'recurrence_type']) + [
+                'stage' => $campaign->stage(),
+                'at' => ($campaign->dispatch_at ?? $campaign->created_at)->toIso8601String(),
+            ],
+            'summary' => $reports->summary($campaign),
+            // Nothing held yet on a paused campaign means it never started.
+            'unpaid' => $campaign->status === 'paused' && $campaign->held_kobo === null
+                ? $this->unpaid($campaign, $quotes)
+                : null,
+            // Whether the page should keep itself up to date.
+            'live' => $campaign->status === 'processing' || $campaign->is_tracking,
         ]);
     }
 
-    public function generateSpintax(GenerateSpintaxRequest $request, AiServiceManager $aiService)
+    /** Every number in the campaign, with what became of it. */
+    public function report(Request $request, Campaign $campaign, CampaignReportService $reports)
     {
-        $user = $request->user();
+        abort_unless($campaign->user_id === $request->user()->id, 403);
 
-        $spintax = $aiService->generateSpintax($request->validated()['message']);
+        $tab = in_array($request->query('tab'), CampaignReportService::TABS, true) ? $request->query('tab') : 'delivered';
 
-        logger()->debug('Debug spintax: sending response now');
-
-        return response()->json([
-            'spintax' => $spintax,
+        return Inertia::render('Campaigns/Report', [
+            'campaign' => $campaign->only(['id', 'name']),
+            'tab' => $tab,
+            'summary' => $reports->summary($campaign),
+            'numbers' => $reports->numbers($campaign, $tab),
+            'resend' => $tab === 'failed' ? $reports->resend($campaign) : null,
+            'balanceKobo' => $request->user()->wallet_balance_kobo,
         ]);
+    }
+
+    public function resend(Request $request, Campaign $campaign, CampaignReportService $reports)
+    {
+        abort_unless($campaign->user_id === $request->user()->id, 403);
+        $request->validate(['quoted_kobo' => ['nullable', 'integer']]);
+
+        try {
+            $resend = $reports->resendOnCorporate($campaign, $request->integer('quoted_kobo') ?: null);
+        } catch (\Exception $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return $resend ? redirect()->route('campaigns.sent', $resend) : back();
+    }
+
+    private function unpaid(Campaign $campaign, CampaignQuoteService $quotes): ?array
+    {
+        try {
+            $total = $quotes->quoteCampaign($campaign)['total_kobo'];
+        } catch (\Exception) {
+            return null; // No price set for the route.
+        }
+
+        $balance = $campaign->user->wallet_balance_kobo;
+
+        return ['total_kobo' => $total, 'balance_kobo' => $balance, 'shortfall_kobo' => max(0, $total - $balance)];
     }
 
     public function restart(Campaign $campaign)
@@ -100,9 +137,9 @@ class CampaignController extends Controller
         }
 
         try {
-            $this->campaignService->restartCampaign($campaign);
+            $message = $this->campaignService->restartCampaign($campaign);
 
-            return redirect()->back()->with('success', 'Campaign restarted successfully.');
+            return redirect()->back()->with('success', $message);
         } catch (\Exception $e) {
             return redirect()->back()->with('error', $e->getMessage());
         }

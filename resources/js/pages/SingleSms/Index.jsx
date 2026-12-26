@@ -1,134 +1,72 @@
-import { Badge } from '@/components/ui/badge';
+import Kito from '@/components/kito';
+import Chip from '@/components/phone/chip';
+import Pager from '@/components/phone/pager';
+import { spaced } from '@/components/phone/person-row';
 import { Button } from '@/components/ui/button';
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from '@/components/ui/table';
-import { Head, Link } from '@inertiajs/react';
-import { Plus } from 'lucide-react';
-import Pagination from '@/components/pagination.jsx';
-import AppLayout from '@/layouts/app-layout.jsx';
+import PhoneLayout from '@/layouts/phone-layout';
+import { dashboard } from '@/routes';
+import { Link } from '@inertiajs/react';
+import { formatNaira } from '../../lib/money.js';
+import { formatWhen } from '../../lib/when.js';
 import singleSms from '../../routes/single-sms/index.ts';
-import { dashboard } from '../../routes/index.ts';
 
-const breadcrumbs = [
-    {
-        title: 'Dashboard',
-        href: dashboard().url,
-    },
-];
+const states = {
+    delivered: ['green', 'Delivered'],
+    sending: ['blue', 'On its way'],
+    checking: ['amber', 'Checking'],
+    unconfirmed: ['grey', 'Not confirmed'],
+    failed: ['red', 'Failed'],
+};
 
-export default function Index({ logs }) {
-    const paginationLinks = logs?.links || [];
+function Message({ message }) {
+    const [tone, label] = states[message.state];
+    const cost = message.price_kobo ? `${formatNaira(message.price_kobo)}${message.refunded ? ' refunded' : ''}` : null;
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title="Single SMS Logs" />
-
-            <div className="py-12">
-                <div className="mx-auto max-w-7xl sm:px-6 lg:px-8">
-                    <div className="overflow-hidden bg-white shadow-sm sm:rounded-lg">
-                        <div className="border-b p-6">
-                            <div className="flex items-center justify-between">
-                                <h2 className="text-2xl font-semibold">
-                                    Single SMS Logs
-                                </h2>
-                                <Link href={singleSms.create().url}>
-                                    <Button>
-                                        <Plus className="mr-2 h-4 w-4" />
-                                        Send New SMS
-                                    </Button>
-                                </Link>
-                            </div>
-                        </div>
-
-                        <div className="p-6">
-                            <Table>
-                                <TableHeader>
-                                    <TableRow>
-                                        <TableHead>Recipient</TableHead>
-                                        <TableHead>Message</TableHead>
-                                        <TableHead>Status</TableHead>
-                                        <TableHead>Credits Charged</TableHead>
-                                        <TableHead>Balance Before</TableHead>
-                                        <TableHead>Balance After</TableHead>
-                                        <TableHead>Sent At</TableHead>
-                                        <TableHead>Type</TableHead>
-                                    </TableRow>
-                                </TableHeader>
-                                <TableBody>
-                                    {logs.data.map((log) => (
-                                        <TableRow key={log.id}>
-                                            <TableCell className="font-medium">
-                                                {log.subscriber ? (
-                                                    <div>
-                                                        <div className="font-bold">{log.subscriber.name}</div>
-                                                        <div className="text-sm text-gray-500">{log.subscriber.phone_number}</div>
-                                                    </div>
-                                                ) : (
-                                                    log.phone_number
-                                                )}
-                                            </TableCell>
-                                            <TableCell className="max-w-xs truncate" title={log.message_sent}>
-                                                {log.message_sent}
-                                            </TableCell>
-                                            <TableCell>
-                                                <Badge
-                                                    className={
-                                                        log.status === 'sent' ? 'bg-green-500' :
-                                                            log.status === 'failed' ? 'bg-red-500' : 'bg-gray-500'
-                                                    }
-                                                >
-                                                    {log.status}
-                                                </Badge>
-                                            </TableCell>
-                                            <TableCell>
-                                                {Number(log.credits_charged) > 0
-                                                    ? `${Number(log.credits_charged).toLocaleString()}`
-                                                    : '—'}
-                                            </TableCell>
-                                            <TableCell>
-                                                {log.credit_balance_before != null
-                                                    ? `${Number(log.credit_balance_before).toLocaleString()}`
-                                                    : '—'}
-                                            </TableCell>
-                                            <TableCell>
-                                                {log.credit_balance_after != null
-                                                    ? `${Number(log.credit_balance_after).toLocaleString()}`
-                                                    : '—'}
-                                            </TableCell>
-                                            <TableCell>
-                                                {log.sent_at
-                                                    ? new Date(log.sent_at).toLocaleString()
-                                                    : '-'}
-                                            </TableCell>
-                                            <TableCell>
-                                                {log.campaign_id ? (
-                                                    <Badge variant="outline">Campaign</Badge>
-                                                ) : (
-                                                    <Badge variant="outline">Single</Badge>
-                                                )}
-                                            </TableCell>
-                                        </TableRow>
-                                    ))}
-                                </TableBody>
-                            </Table>
-
-                            <Pagination links={paginationLinks} />
-
-                            {logs.data.length === 0 && (
-                                <div className="py-12 text-center text-gray-500">
-                                    No SMS logs found.
-                                </div>
-                            )}
-                        </div>
-                    </div>
+        <li className="border-b">
+            <details className="group">
+                <summary className="flex min-h-[64px] cursor-pointer list-none items-center gap-2.5 py-2.5 [&::-webkit-details-marker]:hidden">
+                    <span className="min-w-0 flex-1">
+                        <span className="block truncate text-[15px] font-bold">{message.name || spaced(message.phone)}</span>
+                        <span className="block truncate text-[13px] text-muted-foreground group-open:hidden">{message.text}</span>
+                    </span>
+                    <Chip tone={tone}>{label}</Chip>
+                </summary>
+                <div className="flex flex-col gap-1.5 pb-3.5">
+                    <p className="max-w-[320px] self-start rounded-2xl rounded-tl bg-muted px-3 py-2.5 text-sm wrap-break-word whitespace-pre-wrap">{message.text}</p>
+                    <p className="text-[13px] text-muted-foreground tabular-nums">
+                        {[message.name && spaced(message.phone), formatWhen(message.at), cost, message.reason].filter(Boolean).join(' · ')}
+                    </p>
                 </div>
-            </div>
-        </AppLayout>
+            </details>
+        </li>
+    );
+}
+
+export default function SingleMessages({ messages }) {
+    const write = (
+        <Button asChild size="xl">
+            <Link href={singleSms.create().url} prefetch>Write a message</Link>
+        </Button>
+    );
+
+    return (
+        <PhoneLayout title="Single SMS" back={dashboard().url} footer={messages.data.length > 0 && write}>
+            {messages.data.length === 0 ? (
+                <div className="flex flex-1 flex-col items-center justify-center gap-3 py-8 text-center">
+                    <Kito pose="personal" className="w-28" />
+                    <h2 className="text-xl font-extrabold">Just one person?</h2>
+                    <p className="max-w-[280px] text-sm text-muted-foreground">
+                        Send a quick message to one number, without setting up a campaign.
+                    </p>
+                    {write}
+                </div>
+            ) : (
+                <>
+                    <ul>{messages.data.map((message) => <Message key={message.id} message={message} />)}</ul>
+                    <Pager page={messages} />
+                </>
+            )}
+        </PhoneLayout>
     );
 }

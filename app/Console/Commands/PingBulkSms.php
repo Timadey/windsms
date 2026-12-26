@@ -13,6 +13,12 @@ class PingBulkSms extends Command
 
     public function handle()
     {
+        if (config('sms.fake')) {
+            $this->info('Fake SMS mode is on; MTN was not contacted.');
+
+            return;
+        }
+
         $smsService = app(MtnSmsProvider::class);
 
         $response = $smsService->pingSession();

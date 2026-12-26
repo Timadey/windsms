@@ -2,34 +2,47 @@
 
 namespace App\Services;
 
+use App\Enums\SmsRoute;
+use App\Exceptions\InsufficientBalanceException;
 use App\Jobs\SendCampaignSms;
 use App\Models\Campaign;
-use App\Models\Subscriber;
+use App\Models\CampaignDraft;
+use App\Models\SenderId;
 use App\Models\User;
+use App\Services\Wallet\CampaignQuoteService;
+use App\Services\Wallet\SmsBillingService;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 
 class CampaignService
 {
     public function __construct(
-        private CreditChargeService $chargeService
+        private CampaignQuoteService $quotes,
+        private SmsBillingService $billing,
     ) {}
 
     /**
-     * Create a new campaign
+     * Create a new campaign, from a draft if there is one. A draft is used up
+     * by this, so pressing Send twice cannot send twice.
      */
-    public function createCampaign(array $data, User $user): Campaign
+    public function createCampaign(array $data, User $user, ?CampaignDraft $draft = null): ?Campaign
     {
-        // Count total recipients
-        $totalRecipients = $this->countRecipients($data['recipient_type'], $data, $user);
+        $route = SmsRoute::from($data['route'] ?? SmsRoute::Promotional->value);
 
-        // Validate recipients count
-        if ($totalRecipients === 0) {
+        $quote = $this->quotes->quote($user, $data);
+
+        if ($quote['recipients'] === 0) {
             throw new \Exception('Please provide at least one valid recipient.');
         }
 
-        // Non-deducting affordability check using the estimated cost
-        if (! $this->chargeService->canSendTotal($user, $totalRecipients, $data['message'])) {
-            throw new \Exception('You do not have sufficient credits to run this campaign. Reduce your contacts or buy more credits.');
+        // Contacts or prices can change while the review page is open.
+        if (isset($data['quoted_kobo']) && $quote['total_kobo'] > $data['quoted_kobo']) {
+            throw new \Exception('The cost has gone up to '.formatNaira($quote['total_kobo']).' since you opened this page. Check it, then send again.');
+        }
+
+        // Scheduled campaigns are checked again, and paid for, when they start.
+        if ($user->fresh()->wallet_balance_kobo < $quote['total_kobo']) {
+            throw new InsufficientBalanceException($quote['total_kobo'], $user->fresh()->wallet_balance_kobo);
         }
 
         // Get valid dispatch time
@@ -48,49 +61,48 @@ class CampaignService
         // Determine status
         $status = $this->determineCampaignStatus($data, $dispatchTime);
 
-        // Create campaign
-        $campaign = Campaign::create([
-            'user_id' => $user->id,
-            'name' => $data['name'],
-            'message' => $data['message'],
-            'sender_id' => $data['sender_id'] ?? 'Windnotes',
-            'spintax_message' => $data['spintax_message'] ?? $data['message'],
-            'recipient_type' => $data['recipient_type'],
-            'tag_ids' => $data['recipient_type'] === 'tags' ? $data['tag_ids'] : null,
-            'phone_numbers' => $data['recipient_type'] === 'manual' ? $data['phone_numbers'] : null,
-            'dispatch_at' => $dispatchTime,
-            'status' => $status,
-            'total_recipients' => $totalRecipients,
-            'is_recurring' => $data['is_recurring'] ?? false,
-            'recurrence_type' => $data['recurrence_type'] ?? null,
-            'recurrence_interval' => $data['recurrence_interval'] ?? null,
-            'recurrence_end_date' => $data['recurrence_end_date'] ?? null,
-            'next_run_at' => $nextRunAt,
-        ]);
+        // Create the campaign and, if it starts now, hold its full cost. If the
+        // money has gone in the meantime, neither happens.
+        $campaign = DB::transaction(function () use ($data, $user, $route, $dispatchTime, $status, $quote, $nextRunAt, $draft) {
+            if ($draft && CampaignDraft::whereKey($draft->id)->delete() !== 1) {
+                return null;
+            }
+
+            $campaign = Campaign::create([
+                'user_id' => $user->id,
+                'name' => $data['name'],
+                'route' => $route,
+                'message' => $data['message'],
+                'sender_id' => $data['sender_id'] ?? SenderId::SHARED,
+                'versions' => ($data['versions'] ?? null) ?: null,
+                'spintax_message' => $data['spintax_message'] ?? $data['message'],
+                'recipient_type' => $data['recipient_type'],
+                'tag_ids' => $data['recipient_type'] === 'tags' ? $data['tag_ids'] : null,
+                'resend_of_id' => $data['resend_of_id'] ?? null,
+                'phone_numbers' => in_array($data['recipient_type'], ['manual', 'resend'], true) ? $data['phone_numbers'] : null,
+                'dispatch_at' => $dispatchTime,
+                'status' => $status,
+                'total_recipients' => $quote['recipients'],
+                'is_recurring' => $data['is_recurring'] ?? false,
+                'recurrence_type' => $data['recurrence_type'] ?? null,
+                'recurrence_interval' => $data['recurrence_interval'] ?? null,
+                'recurrence_end_date' => $data['recurrence_end_date'] ?? null,
+                'next_run_at' => $nextRunAt,
+            ]);
+
+            if ($status === 'processing') {
+                $this->billing->holdCampaign($campaign);
+            }
+
+            return $campaign;
+        });
 
         // Dispatch immediately if processing
-        if ($status === 'processing') {
+        if ($campaign && $status === 'processing') {
             SendCampaignSms::dispatch($campaign);
         }
 
         return $campaign;
-    }
-
-    /**
-     * Count total recipients based on type
-     */
-    public function countRecipients(string $type, array $data, User $user): int
-    {
-        if ($type === 'tags') {
-            return Subscriber::where('user_id', $user->id)
-                ->whereHas('tags', function ($q) use ($data) {
-                    $q->whereIn('tags.id', $data['tag_ids']);
-                })
-                ->distinct()
-                ->count();
-        }
-
-        return count($data['phone_numbers'] ?? []);
     }
 
     /**
@@ -178,38 +190,36 @@ class CampaignService
     }
 
     /**
-     * Get success message for campaign creation
+     * Send a campaign that could not start, or did not finish.
+     *
+     * @throws InsufficientBalanceException
      */
-    public function getSuccessMessage(array $data, string $status, Carbon $dispatchTime): string
-    {
-        $isRecurring = $data['is_recurring'] ?? false;
-        $timezone = 'Africa/Lagos';
-
-        $baseMessage = $isRecurring ? 'Recurring campaign created successfully.' : 'Campaign created successfully.';
-
-        if ($status === 'scheduled') {
-            $formattedTime = $dispatchTime->timezone($timezone)->format('M j, Y \a\t g:i A');
-            $baseMessage .= " Scheduled for dispatch at {$formattedTime} WAT.";
-        } elseif ($data['dispatch_now'] ?? false) {
-            if (! $this->isWithinAllowedHours(now($timezone))) {
-                $formattedTime = $dispatchTime->timezone($timezone)->format('M j, Y \a\t g:i A');
-                $baseMessage .= " SMS can only be sent between 8:00 AM - 8:00 PM WAT. Scheduled for {$formattedTime} WAT.";
-            }
-        }
-
-        return $baseMessage;
-    }
-
-    /**
-     * Restart a paused or failed campaign
-     */
-    public function restartCampaign(Campaign $campaign): void
+    public function restartCampaign(Campaign $campaign): string
     {
         if (! in_array($campaign->status, ['paused', 'failed'])) {
             throw new \Exception('Only paused or failed campaigns can be restarted.');
         }
 
+        $now = now('Africa/Lagos');
+
+        if (! $this->isWithinAllowedHours($now)) {
+            $quote = $campaign->held_kobo === null ? $this->quotes->quoteCampaign($campaign) : null;
+            $balance = $campaign->user->fresh()->wallet_balance_kobo;
+
+            if ($quote && $balance < $quote['total_kobo']) {
+                throw new InsufficientBalanceException($quote['total_kobo'], $balance);
+            }
+
+            $next = $this->getNextAllowedTime($now);
+            $campaign->update(['status' => 'scheduled', 'dispatch_at' => $next]);
+
+            return 'SMS can only be sent between 8:00 AM - 8:00 PM WAT. Scheduled for '.$next->format('M j, Y \a\t g:i A').' WAT.';
+        }
+
+        $this->billing->holdCampaign($campaign);
         $campaign->update(['status' => 'processing']);
         SendCampaignSms::dispatch($campaign);
+
+        return 'Your campaign is being sent.';
     }
 }

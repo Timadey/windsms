@@ -1,48 +1,29 @@
-import InputError from '@/components/input-error';
+import PasswordField from '@/components/phone/password-field';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import AuthLayout from '@/layouts/auth-layout';
+import { dashboard } from '@/routes';
 import { store } from '@/routes/password/confirm';
-import { Form, Head } from '@inertiajs/react';
+import { Form } from '@inertiajs/react';
 
 export default function ConfirmPassword() {
     return (
         <AuthLayout
             title="Confirm your password"
-            description="This is a secure area of the application. Please confirm your password before continuing."
+            heading="Is it still you?"
+            lead="Enter your password to change your security settings."
+            pose="waiting"
+            link={{ href: dashboard(), label: 'Cancel' }}
         >
-            <Head title="Confirm password" />
-
-            <Form {...store.form()} resetOnSuccess={['password']}>
+            <Form {...store.form()} resetOnError={['password']} disableWhileProcessing className="flex flex-col gap-3.5">
                 {({ processing, errors }) => (
-                    <div className="space-y-6">
-                        <div className="grid gap-2">
-                            <Label htmlFor="password">Password</Label>
-                            <Input
-                                id="password"
-                                type="password"
-                                name="password"
-                                placeholder="Password"
-                                autoComplete="current-password"
-                                autoFocus
-                            />
-
-                            <InputError message={errors.password} />
-                        </div>
-
-                        <div className="flex items-center">
-                            <Button
-                                className="w-full"
-                                disabled={processing}
-                                data-test="confirm-password-button"
-                            >
-                                {processing && <Spinner />}
-                                Confirm password
-                            </Button>
-                        </div>
-                    </div>
+                    <>
+                        <PasswordField autoComplete="current-password" autoFocus error={errors.password} />
+                        <Button type="submit" size="xl" data-test="confirm-password-button">
+                            {processing && <Spinner />}
+                            Continue
+                        </Button>
+                    </>
                 )}
             </Form>
         </AuthLayout>

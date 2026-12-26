@@ -113,4 +113,14 @@ return [
         'name' => env('MAIL_FROM_NAME', 'Example'),
     ],
 
+    // Where answers to our emails go.
+    'reply_to' => [
+        'address' => env('MAIL_REPLY_TO_ADDRESS', 'support@windsms.com'),
+        'name' => 'windsms support',
+    ],
+
+    // Gets the emails meant for the team: sender IDs to review, supplier
+    // cost changes. Without it those are only logged.
+    'admin_address' => env('ADMIN_NOTIFY_EMAIL'),
+
 ];

@@ -1,21 +1,22 @@
-import AppLogoIcon from './app-logo-icon';
-
-export default function AppLogo() {
+export default function AppLogo({ className = 'h-7' }) {
     return (
         <>
-            <div className="flex aspect-square size-32 items-center justify-center rounded-md text-sidebar-primary-foreground">
-                <img
-                    src="/windsms-logo.png"
-                    alt="Windsms logo"
-                    className="fill-current text-white dark:text-black"
-                />
-                {/*<AppLogoIcon className="size-5 fill-current text-white dark:text-black" />*/}
-            </div>
-            {/*<div className="ml-1 grid flex-1 text-left text-sm">*/}
-            {/*    <span className="mb-0.5 truncate leading-tight font-semibold">*/}
-            {/*        WindSMS*/}
-            {/*    </span>*/}
-            {/*</div>*/}
+            <img
+                src="/brand/logo/windsms-wordmark.svg"
+                alt="windsms"
+                className={`${className} w-auto group-data-[collapsible=icon]:hidden dark:hidden`}
+            />
+            <img
+                src="/brand/logo/windsms-wordmark-white.svg"
+                alt="windsms"
+                className={`${className} hidden w-auto dark:block dark:group-data-[collapsible=icon]:hidden`}
+            />
+            {/* Only the mark fits in the collapsed sidebar. */}
+            <img
+                src="/brand/logo/windsms-mark.svg"
+                alt="windsms"
+                className="hidden w-7 group-data-[collapsible=icon]:block"
+            />
         </>
     );
 }

@@ -1,265 +1,163 @@
-import { Head, Link } from '@inertiajs/react';
-import { BarChart3, Users, Send, AlertCircle, PlusCircle, Upload, Tag } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import BrandIcon from '@/components/brand-icon';
+import Kito from '@/components/kito';
+import AccountMenu from '@/components/phone/account-menu';
+import ActionRow from '@/components/phone/action-row';
+import { BluePanel } from '@/components/phone/breeze';
+import CampaignRow, { number } from '@/components/phone/campaign-row';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import AppLayout from '@/layouts/app-layout';
-import { PlaceholderPattern } from '@/components/ui/placeholder-pattern';
-import {
-    create as createCampaign,
-    index as campaignIndex,
-} from '@/routes/campaigns/index';
-import { index as subscriberIndex } from '@/routes/subscribers/index';
-import { index as tagIndex } from '@/routes/tags/index';
-import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip } from 'recharts';
-import BillingStat from '../components/billing/billing-stats.jsx';
-import { index as billingIndex } from '../routes/billing/index.ts';
-import BillingAlert from '../components/billing/billing-alert.jsx';
+import PhoneLayout from '@/layouts/phone-layout';
+import { Link, usePage } from '@inertiajs/react';
+import { formatNaira } from '../lib/money.js';
+import topUp from '../routes/billing/top-up/index.ts';
+import campaignRoutes from '../routes/campaigns/index.ts';
+import senderIds from '../routes/sender-ids/index.ts';
+import subscribers from '../routes/subscribers/index.ts';
 
-export default function Dashboard({ stats, recentCampaigns, messageTrends, creditBalance }) {
-    const breadcrumbs = [{ title: 'Dashboard', href: campaignIndex().url }];
+function greeting() {
+    const hour = Number(
+        new Date().toLocaleString('en-GB', { hour: '2-digit', hour12: false, timeZone: 'Africa/Lagos' }),
+    );
+    if (hour < 12) return 'Good morning';
+    return hour < 17 ? 'Good afternoon' : 'Good evening';
+}
+
+const senderIdHint = {
+    pending: 'Requested. We approve it in 24 to 72 hours',
+    approved: 'Approved',
+};
+
+function Checklist({ setup }) {
+    const steps = [setup.wallet, setup.contacts, Boolean(setup.sender_id)];
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title="Dashboard" />
-            <div className="flex flex-col gap-6 p-6">
-                {/* Header */}
-                <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
+        <section className="rounded-2xl border bg-card px-4 pt-3.5 pb-1.5">
+            <div className="mb-1 flex items-center justify-between">
+                <h2 className="font-sans text-[15px] font-bold tracking-normal">Get set up</h2>
+                <span className="text-[13px] text-muted-foreground">
+                    {steps.filter(Boolean).length} of 3 done
+                </span>
+            </div>
+            <ActionRow
+                icon={<BrandIcon name="top-up" className="size-[22px]" />}
+                title="Top up your wallet"
+                hint="Card, transfer or USSD"
+                href={topUp.create().url}
+                done={setup.wallet}
+            />
+            <ActionRow
+                icon={<BrandIcon name="contacts" className="size-[22px]" />}
+                title="Add your customers"
+                hint="From your phone, a file or paste"
+                href={subscribers.index().url}
+                done={setup.contacts}
+            />
+            <ActionRow
+                icon={<BrandIcon name="sender-id" className="size-[22px]" />}
+                title="Request your sender ID"
+                hint={senderIdHint[setup.sender_id] ?? 'We approve it in 24 to 72 hours'}
+                href={setup.sender_id ? senderIds.index().url : senderIds.create().url}
+                done={Boolean(setup.sender_id)}
+            />
+        </section>
+    );
+}
+
+export default function Dashboard({ balanceKobo, pricePerPage, month, setup, campaigns }) {
+    const { user } = usePage().props.auth;
+    const name = user.business_name || user.name;
+    const settingUp = !(setup.wallet && setup.contacts && setup.sender_id);
+    const started = campaigns.length > 0;
+    const messages = pricePerPage ? Math.floor(balanceKobo / pricePerPage) : null;
+
+    return (
+        <PhoneLayout title="Home" heading={null} tab="home" className="gap-4 pt-4">
+            <div className="flex items-center justify-between">
+                <div className="min-w-0">
+                    <p className="text-[13px] text-muted-foreground">
+                        {started ? greeting() : `Welcome, ${user.name.split(' ')[0]}`}
+                    </p>
+                    <h1 className="truncate text-[22px] leading-tight font-extrabold">{name}</h1>
+                </div>
+                <AccountMenu name={name} />
+            </div>
+
+            <BluePanel>
+                <p className="text-[13px] text-mist">Wallet balance</p>
+                <p className="my-0.5 font-display text-[32px] leading-tight font-extrabold tracking-tight tabular-nums">
+                    {formatNaira(balanceKobo)}
+                </p>
+                <p className="text-[13px] text-mist">
+                    {balanceKobo > 0 && messages !== null
+                        ? `About ${number(messages)} promo messages`
+                        : `Top up to send your ${started ? 'next' : 'first'} campaign`}
+                </p>
+                {balanceKobo > 0 ? (
+                    <div className="mt-4 grid grid-cols-2 gap-2">
+                        <Button
+                            asChild
+                            size="xl"
+                            className="border-[1.5px] border-white bg-transparent text-white hover:bg-white/10"
+                        >
+                            <Link href={topUp.create().url}>Top up</Link>
+                        </Button>
+                        <Button asChild size="xl" variant="onBlue">
+                            <Link href={campaignRoutes.create().url}>New campaign</Link>
+                        </Button>
+                    </div>
+                ) : (
+                    <Button asChild size="xl" variant="onBlue" className="mt-4 w-full">
+                        <Link href={topUp.create().url}>
+                            <BrandIcon name="top-up" />
+                            Top up wallet
+                        </Link>
+                    </Button>
+                )}
+            </BluePanel>
+
+            {settingUp && <Checklist setup={setup} />}
+
+            {started ? (
+                <>
+                    <dl className="grid grid-cols-2 divide-x rounded-[14px] border bg-card">
+                        <div className="p-3">
+                            <dt className="text-xs text-muted-foreground">Sent this month</dt>
+                            <dd className="font-display text-xl font-bold tabular-nums">{number(month.sent)}</dd>
+                        </div>
+                        <div className="p-3">
+                            <dt className="text-xs text-muted-foreground">Delivered</dt>
+                            <dd className="font-display text-xl font-bold tabular-nums">
+                                {month.delivered_percent === null ? 'None yet' : `${month.delivered_percent}%`}
+                            </dd>
+                        </div>
+                    </dl>
+                    <section>
+                        <div className="flex items-center justify-between">
+                            <h2 className="font-sans text-[15px] font-bold tracking-normal">Recent campaigns</h2>
+                            <Link
+                                href={campaignRoutes.index().url}
+                                className="flex min-h-11 items-center text-[13px] font-bold text-primary underline"
+                            >
+                                See all
+                            </Link>
+                        </div>
+                        <ul>
+                            {campaigns.map((campaign) => (
+                                <CampaignRow key={campaign.id} campaign={campaign} short />
+                            ))}
+                        </ul>
+                    </section>
+                </>
+            ) : (
+                <div className="flex items-center gap-3 p-1">
+                    <Kito pose="hello" className="w-16" />
                     <div>
-                        <h1 className="text-3xl font-semibold text-gray-800 dark:text-gray-100">
-                            Welcome back <span className="wave-emoji">👋</span>
-                        </h1>
-                        <p className="text-gray-500">
-                            Here's an overview of your SMS performance and
-                            activity.
+                        <h2 className="font-sans text-[15px] font-bold tracking-normal">No campaigns yet</h2>
+                        <p className="text-[13px] text-muted-foreground">
+                            Your first message is one breeze away. Write it, pick your customers and send.
                         </p>
                     </div>
-
-                    <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
-                        <Link href={createCampaign().url}>
-                            <Button className="flex items-center gap-2">
-                                <PlusCircle className="h-4 w-4" />
-                                New Campaign
-                            </Button>
-                        </Link>
-                        <Link href={subscriberIndex().url}>
-                            <Button
-                                variant="outline"
-                                className="flex items-center gap-2"
-                            >
-                                <Upload className="h-4 w-4" />
-                                Import Subscribers
-                            </Button>
-                        </Link>
-                        <Link className="hidden md:block" href={tagIndex().url}>
-                            <Button
-                                variant="secondary"
-                                className="flex items-center gap-2"
-                            >
-                                <Tag className="h-4 w-4" />
-                                Manage Tags
-                            </Button>
-                        </Link>
-                    </div>
                 </div>
-
-                {Number(creditBalance) <= 0 && (
-                    <BillingAlert
-                        variant="attention"
-                        title="No SMS credits"
-                        message="You need credits to send SMS. Buy credits to start sending messages."
-                        actionText="Buy Credits"
-                        actionUrl={billingIndex().url}
-                    />
-                )}
-
-                {Number(creditBalance) > 0 && Number(creditBalance) < 100 && (
-                    <BillingAlert
-                        variant="warning"
-                        title="Low credit balance"
-                        message={`You have ${Number(creditBalance).toLocaleString()} credits left. Top up to avoid interruptions.`}
-                        actionText="Top Up"
-                        actionUrl={billingIndex().url}
-                    />
-                )}
-
-                {/* Stats Section */}
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
-                    <Card>
-                        <CardHeader className="flex flex-row items-center justify-between pb-2">
-                            <CardTitle>Total Campaigns</CardTitle>
-                            <BarChart3 className="h-5 w-5 text-blue-500" />
-                        </CardHeader>
-                        <CardContent>
-                            <p className="text-3xl font-bold">
-                                {stats.total_campaigns}
-                            </p>
-                            <p className="text-sm text-gray-500">
-                                All time campaigns
-                            </p>
-                        </CardContent>
-                    </Card>
-
-                    <Card>
-                        <CardHeader className="flex flex-row items-center justify-between pb-2">
-                            <CardTitle>Subscribers</CardTitle>
-                            <Users className="h-5 w-5 text-green-500" />
-                        </CardHeader>
-                        <CardContent>
-                            <p className="text-3xl font-bold">
-                                {stats.total_subscribers}
-                            </p>
-                            <p className="text-sm text-gray-500">
-                                Across all tags
-                            </p>
-                        </CardContent>
-                    </Card>
-
-                    <Card>
-                        <CardHeader className="flex flex-row items-center justify-between pb-2">
-                            <CardTitle>Messages Sent</CardTitle>
-                            <Send className="h-5 w-5 text-indigo-500" />
-                        </CardHeader>
-                        <CardContent>
-                            <p className="text-3xl font-bold">
-                                {stats.total_sent}
-                            </p>
-                            <p className="text-sm text-gray-500">
-                                Successfully delivered
-                            </p>
-                        </CardContent>
-                    </Card>
-
-                    <Card>
-                        <CardHeader className="flex flex-row items-center justify-between pb-2">
-                            <CardTitle>Failed Messages</CardTitle>
-                            <AlertCircle className="h-5 w-5 text-red-500" />
-                        </CardHeader>
-                        <CardContent>
-                            <p className="text-3xl font-bold">
-                                {stats.total_failed}
-                            </p>
-                            <p className="text-sm text-gray-500">
-                                Messages not delivered
-                            </p>
-                        </CardContent>
-                    </Card>
-                </div>
-
-                {/* Trends Chart */}
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Message Trends (Last 30 Days)</CardTitle>
-                    </CardHeader>
-                    <CardContent className="h-64">
-                        {messageTrends?.length ? (
-                            <ResponsiveContainer width="100%" height="100%">
-                                <LineChart data={messageTrends}>
-                                    <XAxis dataKey="date" />
-                                    <YAxis />
-                                    <Tooltip />
-                                    <Line
-                                        type="monotone"
-                                        dataKey="sent"
-                                        stroke="#3b82f6"
-                                        strokeWidth={2}
-                                    />
-                                    <Line
-                                        type="monotone"
-                                        dataKey="failed"
-                                        stroke="#ef4444"
-                                        strokeWidth={2}
-                                    />
-                                </LineChart>
-                            </ResponsiveContainer>
-                        ) : (
-                            <div className="relative h-full">
-                                <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/10 dark:stroke-neutral-100/10" />
-                            </div>
-                        )}
-                    </CardContent>
-                </Card>
-
-                {/* Recent Campaigns */}
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Recent Campaigns</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <div className="overflow-x-auto">
-                            <table className="w-full text-sm">
-                                <thead>
-                                    <tr className="border-b text-left">
-                                        <th className="px-2 py-3">Name</th>
-                                        <th className="px-2 py-3">Status</th>
-                                        <th className="px-2 py-3">Sent</th>
-                                        <th className="px-2 py-3">Failed</th>
-                                        <th className="px-2 py-3">Created</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {recentCampaigns?.length ? (
-                                        recentCampaigns.map((campaign) => (
-                                            <tr
-                                                key={campaign.id}
-                                                className="border-b transition hover:bg-gray-50 dark:hover:bg-gray-800/30"
-                                            >
-                                                <td className="px-2 py-2 font-medium text-gray-800 dark:text-gray-100">
-                                                    <Link
-                                                        href={`/campaigns/${campaign.id}`}
-                                                        className="hover:underline"
-                                                    >
-                                                        {campaign.name}
-                                                    </Link>
-                                                </td>
-                                                <td className="px-2 py-2">
-                                                    <Badge
-                                                        variant="outline"
-                                                        className={`capitalize ${
-                                                            campaign.status ===
-                                                            'completed'
-                                                                ? 'bg-green-100 text-green-700'
-                                                                : campaign.status ===
-                                                                    'failed'
-                                                                  ? 'bg-red-100 text-red-700'
-                                                                  : campaign.status ===
-                                                                      'processing'
-                                                                    ? 'bg-yellow-100 text-yellow-700'
-                                                                    : 'bg-blue-100 text-blue-700'
-                                                        }`}
-                                                    >
-                                                        {campaign.status}
-                                                    </Badge>
-                                                </td>
-                                                <td className="px-2 py-2 text-green-600">
-                                                    {campaign.sent_count}
-                                                </td>
-                                                <td className="px-2 py-2 text-red-500">
-                                                    {campaign.failed_count}
-                                                </td>
-                                                <td className="px-2 py-2 text-gray-500">
-                                                    {new Date(
-                                                        campaign.created_at,
-                                                    ).toLocaleDateString()}
-                                                </td>
-                                            </tr>
-                                        ))
-                                    ) : (
-                                        <tr>
-                                            <td
-                                                colSpan="5"
-                                                className="py-8 text-center text-gray-500"
-                                            >
-                                                No campaigns yet.
-                                            </td>
-                                        </tr>
-                                    )}
-                                </tbody>
-                            </table>
-                        </div>
-                    </CardContent>
-                </Card>
-            </div>
-        </AppLayout>
+            )}
+        </PhoneLayout>
     );
 }

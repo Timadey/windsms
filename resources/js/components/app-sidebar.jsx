@@ -15,35 +15,38 @@ import { dashboard } from '@/routes';
 import { Link, usePage } from '@inertiajs/react';
 import { index as campaignsIndex } from '@/routes/campaigns';
 import { index as subscribersIndex } from '@/routes/subscribers';
-import { index as tagsIndex } from '@/routes/tags';
 import { index as SenderIdIndex } from '@/routes/sender-ids';
 import { index as singleSmsIndex } from '@/routes/single-sms';
 import {
-    Send,
     LayoutGrid,
     Megaphone,
-    Users,
-    Tag,
-    IdCard,
     Coins,
     Settings,
     ShieldCheck,
 } from 'lucide-react';
 import AppLogo from './app-logo';
+import BrandIcon from './brand-icon';
 import billing from '../routes/billing/index.ts';
 import admin from '../routes/admin/index.ts';
 // import { admin } from '../routes/admin/index.ts';
 
+const brandIcon = (name) => {
+    const Icon = () => <BrandIcon name={name} className="size-4" />;
+    Icon.displayName = `BrandIcon(${name})`;
+
+    return Icon;
+};
+
 const mainNavItems = [
     {
-        title: 'Dashboard',
+        title: 'Home',
         href: dashboard(),
         icon: LayoutGrid,
     },
     {
         title: 'Compose SMS',
         href: singleSmsIndex(),
-        icon: Send,
+        icon: brandIcon('send'),
     },
     {
         title: 'Campaigns',
@@ -51,24 +54,19 @@ const mainNavItems = [
         icon: Megaphone,
     },
     {
-        title: 'Subscribers',
+        title: 'Contacts',
         href: subscribersIndex(),
-        icon: Users,
-    },
-    {
-        title: 'Tags',
-        href: tagsIndex(),
-        icon: Tag,
+        icon: brandIcon('contacts'),
     },
     {
         title: 'Sender ID',
         href: SenderIdIndex(),
-        icon: IdCard,
+        icon: brandIcon('sender-id'),
     },
     {
-        title: 'Billing',
+        title: 'Wallet',
         href: billing.index().url,
-        icon: Coins,
+        icon: brandIcon('wallet'),
     },
 ];
 
@@ -79,8 +77,8 @@ const adminNavItems = [
         icon: Settings,
     },
     {
-        title: 'Credit Bands',
-        href: '/admin/credit-bands',
+        title: 'SMS Pricing',
+        href: '/admin/pricing',
         icon: Coins,
     },
     {
@@ -126,7 +124,7 @@ export function AppSidebar() {
                 {isAdmin && (
                     <>
                         <SidebarSeparator className="mx-0" />
-                        <NavMain items={adminNavItems} />
+                        <NavMain items={adminNavItems} label="Admin" />
                     </>
                 )}
             </SidebarContent>

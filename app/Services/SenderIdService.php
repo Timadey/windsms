@@ -4,6 +4,11 @@ namespace App\Services;
 
 use App\Models\SenderId;
 use App\Models\User;
+use App\Notifications\NewSenderIdForReview;
+use App\Notifications\SenderIdApproved;
+use App\Notifications\SenderIdRejected;
+use App\Notifications\SenderIdSubmitted;
+use App\Notifications\TeamEmail;
 
 class SenderIdService
 {
@@ -12,12 +17,17 @@ class SenderIdService
      */
     public function createSenderIdApplication(array $data, User $user): SenderId
     {
-        return SenderId::create([
+        $senderId = SenderId::create([
             'user_id' => $user->id,
             'sender_id' => $data['sender_id'],
             'purpose' => $data['purpose'],
             'status' => 'pending',
         ]);
+
+        $user->notify(new SenderIdSubmitted($senderId));
+        TeamEmail::toTeam(new NewSenderIdForReview($senderId));
+
+        return $senderId;
     }
 
     /**
@@ -39,6 +49,11 @@ class SenderIdService
     {
         $senderId->approve();
 
+        // Not again when the button is pressed twice.
+        if ($senderId->wasChanged('status')) {
+            $senderId->user->notify(new SenderIdApproved($senderId));
+        }
+
         return $senderId;
     }
 
@@ -48,6 +63,10 @@ class SenderIdService
     public function rejectSenderId(SenderId $senderId, string $reason): SenderId
     {
         $senderId->reject($reason);
+
+        if ($senderId->wasChanged(['status', 'rejection_reason'])) {
+            $senderId->user->notify(new SenderIdRejected($senderId));
+        }
 
         return $senderId;
     }

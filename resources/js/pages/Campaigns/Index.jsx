@@ -1,156 +1,77 @@
-import { Badge } from '@/components/ui/badge';
+import Kito from '@/components/kito';
+import CampaignRow from '@/components/phone/campaign-row';
+import FilterChips from '@/components/phone/filter-chips';
+import Pager from '@/components/phone/pager';
+import SearchBox from '@/components/phone/search-box';
 import { Button } from '@/components/ui/button';
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from '@/components/ui/table';
-import { Head, Link } from '@inertiajs/react';
-import { Eye, Plus, Repeat } from 'lucide-react';
-import Pagination from '../../components/pagination.jsx';
-import AppLayout from '../../layouts/app-layout.jsx';
-import {
-    create as campaignCreate,
-    show as campaignShow,
-} from '../../routes/campaigns/index.ts';
-import { dashboard } from '../../routes/index.ts';
+import PhoneLayout from '@/layouts/phone-layout';
+import { Link } from '@inertiajs/react';
+import { Search } from 'lucide-react';
+import { useState } from 'react';
+import routes from '../../routes/campaigns/index.ts';
 
-const statusColors = {
-    draft: 'bg-gray-500',
-    scheduled: 'bg-blue-500',
-    processing: 'bg-yellow-500',
-    completed: 'bg-green-500',
-    failed: 'bg-red-500',
+const empty = {
+    sending: 'Nothing is being sent right now.',
+    scheduled: 'Nothing is waiting to go out.',
+    done: 'No finished campaigns yet.',
 };
 
-const breadcrumbs = [
-    {
-        title: 'Dashboard',
-        href: dashboard().url,
-    },
-];
-
-export default function Index({ campaigns }) {
-    const paginationLinks = campaigns?.links || [];
+export default function Campaigns({ campaigns, filter, search }) {
+    const [searching, setSearching] = useState(search !== '');
+    const url = (show, text = search) =>
+        routes.index({ query: { show: show ?? undefined, search: text || undefined } }).url;
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title="Campaigns" />
-
-            <div className="py-12">
-                <div className="mx-auto max-w-7xl sm:px-6 lg:px-8">
-                    <div className="overflow-hidden bg-white shadow-sm sm:rounded-lg">
-                        <div className="border-b p-6">
-                            <div className="flex items-center justify-between">
-                                <h2 className="text-2xl font-semibold">
-                                    Campaigns
-                                </h2>
-                                <Link href={campaignCreate().url} passive>
-                                    <Button>
-                                        <Plus className="mr-2 h-4 w-4" />
-                                        Create Campaign
-                                    </Button>
-                                </Link>
-                            </div>
-                        </div>
-
-                        <div className="p-6">
-                            <Table>
-                                <TableHeader>
-                                    <TableRow>
-                                        <TableHead>Name</TableHead>
-                                        <TableHead>Type</TableHead>
-                                        <TableHead>Status</TableHead>
-                                        <TableHead>Recipients</TableHead>
-                                        <TableHead>Sent</TableHead>
-                                        <TableHead>Failed</TableHead>
-                                        <TableHead>Dispatch Date</TableHead>
-                                        <TableHead>Actions</TableHead>
-                                    </TableRow>
-                                </TableHeader>
-                                <TableBody>
-                                    {campaigns.data.map((campaign) => (
-                                        <TableRow key={campaign.id}>
-                                            <TableCell className="font-medium">
-                                                {campaign.name}
-                                            </TableCell>
-                                            <TableCell>
-                                                {campaign.is_recurring ? (
-                                                    <Badge
-                                                        variant="outline"
-                                                        className="flex w-fit items-center gap-1"
-                                                    >
-                                                        <Repeat className="h-3 w-3" />
-                                                        Recurring
-                                                    </Badge>
-                                                ) : (
-                                                    <span className="text-gray-500">
-                                                        One-time
-                                                    </span>
-                                                )}
-                                            </TableCell>
-                                            <TableCell>
-                                                <Badge
-                                                    className={
-                                                        statusColors[
-                                                            campaign.status
-                                                        ]
-                                                    }
-                                                >
-                                                    {campaign.status}
-                                                </Badge>
-                                            </TableCell>
-                                            <TableCell>
-                                                {campaign.total_recipients}
-                                            </TableCell>
-                                            <TableCell>
-                                                {campaign.sent_count}
-                                            </TableCell>
-                                            <TableCell>
-                                                {campaign.failed_count}
-                                            </TableCell>
-                                            <TableCell>
-                                                {campaign.dispatch_at
-                                                    ? new Date(
-                                                          campaign.dispatch_at,
-                                                      ).toLocaleString()
-                                                    : '-'}
-                                            </TableCell>
-                                            <TableCell>
-                                                <Link
-                                                    href={campaignShow(
-                                                        campaign.id,
-                                                    )}
-                                                >
-                                                    <Button
-                                                        variant="outline"
-                                                        size="sm"
-                                                    >
-                                                        <Eye className="mr-1 h-4 w-4" />
-                                                        View
-                                                    </Button>
-                                                </Link>
-                                            </TableCell>
-                                        </TableRow>
-                                    ))}
-                                </TableBody>
-                            </Table>
-                            {/* Pagination */}
-                            <Pagination links={paginationLinks} />
-
-                            {campaigns.data.length === 0 && (
-                                <div className="py-12 text-center text-gray-500">
-                                    No campaigns yet. Create your first campaign
-                                    to get started!
-                                </div>
-                            )}
-                        </div>
-                    </div>
+        <PhoneLayout
+            title="Campaigns"
+            tab="campaigns"
+            className="gap-3 pt-3"
+            action={
+                <button
+                    type="button"
+                    aria-label="Search campaigns"
+                    aria-expanded={searching}
+                    onClick={() => setSearching(!searching)}
+                    className="-mr-2.5 flex size-11 items-center justify-center rounded-xl hover:bg-muted"
+                >
+                    <Search className="size-[22px]" strokeWidth={1.8} />
+                </button>
+            }
+        >
+            {searching && <SearchBox label="Search campaigns" value={search} url={(text) => url(filter, text)} only={['campaigns', 'search']} autoFocus={search === ''} />}
+            <FilterChips
+                label="Filter campaigns"
+                current={filter}
+                items={[
+                    { value: null, name: 'All', href: url(null) },
+                    { value: 'sending', name: 'Sending', href: url('sending') },
+                    { value: 'scheduled', name: 'Scheduled', href: url('scheduled') },
+                    { value: 'done', name: 'Done', href: url('done') },
+                ]}
+            />
+            {campaigns.data.length > 0 ? (
+                <ul>
+                    {campaigns.data.map((campaign) => (
+                        <CampaignRow key={campaign.id} campaign={campaign} />
+                    ))}
+                </ul>
+            ) : search || filter ? (
+                <p className="py-8 text-center text-sm text-muted-foreground">
+                    {search ? `No campaign is called “${search}”.` : empty[filter]}
+                </p>
+            ) : (
+                <div className="flex flex-1 flex-col items-center justify-center gap-3 py-8 text-center">
+                    <Kito pose="hello" className="w-28" />
+                    <h2 className="text-xl font-extrabold">No campaigns yet</h2>
+                    <p className="max-w-[280px] text-sm text-muted-foreground">
+                        Your first message is one breeze away. Write it, pick your customers and send.
+                    </p>
+                    <Button asChild size="xl">
+                        <Link href={routes.create().url}>New campaign</Link>
+                    </Button>
                 </div>
-            </div>
-        </AppLayout>
+            )}
+            <Pager page={campaigns} />
+        </PhoneLayout>
     );
 }

@@ -2,6 +2,7 @@
 
 namespace App\Services\Sms\Providers;
 
+use App\Enums\SmsRoute;
 use App\Interfaces\SmsProviderInterface;
 use App\Services\Sms\Dto\SmsDeliveryResult;
 use Exception;
@@ -18,6 +19,27 @@ class MtnSmsProvider implements SmsProviderInterface
     {
         $cachedToken = Cache::get('mtn_session_token');
         $this->sessionCookie = '__Secure-bulksms.mtn.ng.session-token='.($cachedToken ?? config('services.mtn_bulksms.session_cookie'));
+    }
+
+    public function name(): string
+    {
+        return 'mtn';
+    }
+
+    public function routes(): array
+    {
+        return [SmsRoute::Promotional];
+    }
+
+    public function maxBatchSize(SmsRoute $route): int
+    {
+        // This is MTN's web portal, not a documented API; its limit is unknown.
+        return 1;
+    }
+
+    public function pushesReports(): bool
+    {
+        return false;
     }
 
     private function getHeaders(): array
@@ -38,8 +60,8 @@ class MtnSmsProvider implements SmsProviderInterface
             CURLOPT_URL => $url,
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_FOLLOWLOCATION => true,
-            CURLOPT_CONNECTTIMEOUT => 0,
-            CURLOPT_TIMEOUT => 0,
+            CURLOPT_CONNECTTIMEOUT => 10,
+            CURLOPT_TIMEOUT => 30,
             CURLOPT_HEADER => true,
             CURLOPT_HTTPHEADER => $this->getHeaders(),
         ];
@@ -74,16 +96,20 @@ class MtnSmsProvider implements SmsProviderInterface
         $decoded = json_decode($body, true);
 
         if ($statusCode < 200 || $statusCode >= 300) {
-            throw new Exception("HTTP {$statusCode}: ".($response ?: 'No response'));
+            throw new Exception("HTTP {$statusCode}: ".($response ?: 'No response'), $statusCode);
         }
 
         return $decoded ?? [];
     }
 
-    public function send(array|string $phoneNumbers, string $message, string $senderId): SmsDeliveryResult
+    public function send(array|string $phoneNumbers, string $message, string $senderId, SmsRoute $route = SmsRoute::Promotional): SmsDeliveryResult
     {
         try {
-            $msisdnsString = is_array($phoneNumbers) ? implode(',', $phoneNumbers) : $phoneNumbers;
+            // MTN's portal has always been given local numbers (080...).
+            $msisdnsString = implode(',', array_map(
+                fn ($number) => formatPhoneNumber($number),
+                is_array($phoneNumbers) ? $phoneNumbers : explode(',', $phoneNumbers)
+            ));
 
             $payload = [
                 'contactTitle' => '',
@@ -99,11 +125,13 @@ class MtnSmsProvider implements SmsProviderInterface
             $data = $this->makeRequest('POST', '/v1/sms/compose-sms', $payload);
             Log::info('✅ SMS sent successfully (MTN)', ['data' => $data]);
 
-            return SmsDeliveryResult::fromArray($data, true);
+            return SmsDeliveryResult::fromArray($data, true, provider: $this->name());
         } catch (Exception $e) {
             Log::error('❌ Failed to send SMS (MTN)', ['error' => $e->getMessage()]);
 
-            return SmsDeliveryResult::failure($e->getMessage());
+            return $e->getCode() > 0
+                ? SmsDeliveryResult::httpFailure($e->getCode(), $e->getMessage())
+                : SmsDeliveryResult::connectionFailure($e->getMessage());
         }
     }
 

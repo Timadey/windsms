@@ -41,6 +41,20 @@ class SenderIdController extends Controller
             ->with('success', "Sender ID '{$senderId->sender_id}' has been approved.");
     }
 
+    /**
+     * Record whether the corporate route supplier has approved a sender ID.
+     */
+    public function toggleCorporate(SenderId $senderId)
+    {
+        abort_unless($senderId->is_approved, 422, 'Approve the sender ID first.');
+
+        $senderId->update(['corporate_approved_at' => $senderId->corporate_approved_at ? null : now()]);
+
+        return redirect()->back()->with('success', $senderId->corporate_approved_at
+            ? "Sender ID '{$senderId->sender_id}' can now use the corporate route."
+            : "Sender ID '{$senderId->sender_id}' can no longer use the corporate route.");
+    }
+
     public function reject(RejectSenderIdRequest $request, SenderId $senderId)
     {
         $this->senderIdService->rejectSenderId(

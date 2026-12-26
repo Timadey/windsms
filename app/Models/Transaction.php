@@ -23,14 +23,18 @@ class Transaction extends Model
     const STATUS_ABANDONED = 'abandoned';
 
     // Transaction types
+    const TYPE_WALLET_TOP_UP = 'wallet_top_up';
+
+    /** Historical: from before the Naira wallet. */
     const TYPE_CREDIT_PURCHASE = 'credit_purchase';
 
     protected $fillable = [
         'user_id',
         'type',
-        'amount',
-        'units',
-        'price_per_unit',
+        'amount_kobo',
+        'fee_kobo',
+        'paid_with',
+        'return_to',
         'description',
         'status',
         'payment_method',
@@ -38,9 +42,8 @@ class Transaction extends Model
     ];
 
     protected $casts = [
-        'amount' => 'decimal:2',
-        'units' => 'integer',
-        'price_per_unit' => 'decimal:2',
+        'amount_kobo' => 'integer',
+        'fee_kobo' => 'integer',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];
@@ -51,6 +54,12 @@ class Transaction extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /** What the customer pays, fee included. */
+    public function totalKobo(): int
+    {
+        return $this->amount_kobo + $this->fee_kobo;
     }
 
     /**
@@ -130,7 +139,7 @@ class Transaction extends Model
      */
     public function getFormattedAmountAttribute(): string
     {
-        return '₦'.number_format($this->amount, 2);
+        return formatNaira((int) $this->amount_kobo);
     }
 
     /**
@@ -139,6 +148,7 @@ class Transaction extends Model
     public function getTypeLabel(): string
     {
         return match ($this->type) {
+            self::TYPE_WALLET_TOP_UP => 'Wallet Top-up',
             self::TYPE_CREDIT_PURCHASE => 'Credit Purchase',
             default => ucfirst($this->type),
         };

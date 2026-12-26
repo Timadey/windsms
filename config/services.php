@@ -40,6 +40,15 @@ return [
         'secret' => env('PAYSTACK_SECRET_KEY'),
         'base_url' => env('PAYSTACK_BASE_URL', 'https://api.paystack.co'),
         'merchant_email' => env('PAYSTACK_MERCHANT_EMAIL'),
+
+        // Paystack's local rate, passed on to the customer: 1.5% + ₦100, with
+        // no ₦100 on charges under ₦2,500 and never more than ₦2,000.
+        'fee' => [
+            'basis_points' => 150,
+            'flat_kobo' => 100_00,
+            'flat_from_kobo' => 2_500_00,
+            'cap_kobo' => 2_000_00,
+        ],
     ],
 
     'mtn_bulksms' => [

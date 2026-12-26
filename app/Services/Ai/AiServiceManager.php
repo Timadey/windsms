@@ -3,14 +3,13 @@
 namespace App\Services\Ai;
 
 use App\Contracts\AiProviderInterface;
-use App\Services\SpintaxService;
 use Illuminate\Support\Facades\App;
 
 class AiServiceManager
 {
     protected AiProviderInterface $provider;
 
-    public function __construct(protected SpintaxService $spintaxService)
+    public function __construct()
     {
         $driver = config('ai.default', 'openai');
 
@@ -22,18 +21,13 @@ class AiServiceManager
         };
     }
 
-    public function generateSpintax(string $message): string
+    public function complete(string $system, string $user): string
     {
-        return $this->provider->generateSpintax($message);
+        return $this->provider->complete($system, $user);
     }
 
     public function test(): bool
     {
         return $this->provider->test();
-    }
-
-    public function spintaxOverview(string $spintax, int $sampleLimit = 20): array
-    {
-        return $this->spintaxService->spintaxOverview($spintax, $sampleLimit);
     }
 }

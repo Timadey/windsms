@@ -1,36 +1,33 @@
 <?php
 
+use App\Http\Controllers\Admin\PricingController;
 use App\Http\Controllers\Admin\SenderIdController as AdminSenderIdController;
 use App\Http\Controllers\BillingController;
 use App\Http\Controllers\CampaignController;
+use App\Http\Controllers\CampaignDraftController;
+use App\Http\Controllers\ContactImportController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\EmailCodeController;
 use App\Http\Controllers\SenderIdController;
 use App\Http\Controllers\SubscriberController;
 use App\Http\Controllers\TagController;
+use App\Services\Wallet\PricingService;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Laravel\Fortify\Features;
 
-Route::get('/', function () {
-    // return redirect()->route('login');
-    return Inertia::render('welcome', [
-        'canRegister' => Features::enabled(Features::registration()),
-    ]);
-})->name('home');
+Route::get('/', fn (PricingService $pricing) => Inertia::render('welcome', [
+    'canRegister' => Features::enabled(Features::registration()),
+    'prices' => $pricing->all(),
+]))->name('home');
 
 Route::get('/stories', function () {
     return Inertia::render('stories');
 })->name('stories');
 
-Route::get('/pricing', function () {
-    return Inertia::render('pricingpage', [
-        'creditBands' => \App\Models\CreditBand::active()->get()->map(fn ($band) => [
-            'id' => $band->id,
-            'min_units' => $band->min_units,
-            'price_per_unit' => $band->price_per_unit,
-        ]),
-    ]);
-})->name('pricing');
+Route::get('/pricing', fn (PricingService $pricing) => Inertia::render('pricingpage', [
+    'prices' => $pricing->all(),
+]))->name('pricing');
 
 Route::get('/contact', function () {
     return Inertia::render('contactpage');
@@ -44,28 +41,53 @@ Route::get('/terms', function () {
     return Inertia::render('termspage');
 })->name('terms');
 
+Route::middleware('auth')->group(function () {
+    Route::post('email/verify/code', [EmailCodeController::class, 'verify'])->middleware('throttle:10,1')->name('verification.code');
+    Route::put('email/verify/address', [EmailCodeController::class, 'changeAddress'])->middleware('throttle:5,60')->name('verification.address');
+});
+
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     // Subscribers
-    Route::get('subscribers', [SubscriberController::class, 'index'])->name('subscribers.index');
-    Route::post('subscribers', [SubscriberController::class, 'store'])->name('subscribers.store');
-    Route::put('subscribers/{subscriber}', [SubscriberController::class, 'update'])->name('subscribers.update');
-    Route::delete('subscribers/{subscriber}', [SubscriberController::class, 'destroy'])->name('subscribers.destroy');
-    Route::post('subscribers/bulk-import', [SubscriberController::class, 'bulkImport'])->name('subscribers.bulk-import');
-
-    // Tags
-    Route::get('tags', [TagController::class, 'index'])->name('tags.index');
-    Route::post('tags', [TagController::class, 'store'])->name('tags.store');
-    Route::put('tags/{tag}', [TagController::class, 'update'])->name('tags.update');
-    Route::delete('tags/{tag}', [TagController::class, 'destroy'])->name('tags.destroy');
+    Route::get('contacts', [SubscriberController::class, 'index'])->name('subscribers.index');
+    Route::post('contacts', [SubscriberController::class, 'store'])->name('subscribers.store');
+    Route::get('contacts/all', [TagController::class, 'all'])->name('subscribers.all');
+    Route::post('contacts/import', [ContactImportController::class, 'store'])->middleware('throttle:20,1')->name('subscribers.import.store');
+    Route::get('contacts/import', [ContactImportController::class, 'show'])->name('subscribers.import.show');
+    Route::put('contacts/import', [ContactImportController::class, 'save'])->name('subscribers.import.save');
+    Route::post('contacts/groups', [TagController::class, 'store'])->name('tags.store');
+    Route::get('contacts/groups/{tag}', [TagController::class, 'show'])->name('tags.show');
+    Route::put('contacts/groups/{tag}', [TagController::class, 'update'])->name('tags.update');
+    Route::delete('contacts/groups/{tag}', [TagController::class, 'destroy'])->name('tags.destroy');
+    Route::delete('contacts/groups/{tag}/people/{subscriber}', [TagController::class, 'remove'])->name('tags.remove');
+    Route::put('contacts/{subscriber}', [SubscriberController::class, 'update'])->name('subscribers.update');
+    Route::delete('contacts/{subscriber}', [SubscriberController::class, 'destroy'])->name('subscribers.destroy');
+    Route::redirect('subscribers', '/contacts');
+    Route::redirect('tags', '/contacts');
 
     // Campaigns
     Route::get('campaigns', [CampaignController::class, 'index'])->name('campaigns.index');
-    Route::get('campaigns/create', [CampaignController::class, 'create'])->name('campaigns.create');
+    Route::controller(CampaignDraftController::class)->prefix('campaigns/create')->name('campaigns.create')->group(function () {
+        Route::get('/', 'who');
+        Route::put('/', 'saveWho')->name('.who.save');
+        Route::delete('/', 'destroy')->name('.discard');
+        Route::post('audience', 'audience')->middleware('throttle:120,1')->name('.audience');
+        Route::get('message', 'message')->name('.message');
+        Route::put('message', 'saveMessage')->name('.message.save');
+        Route::get('mixer', 'mixer')->name('.mixer');
+        Route::post('mixer', 'mix')->middleware('throttle:10,1')->name('.mix');
+        Route::put('mixer', 'keepVersions')->name('.mixer.save');
+        Route::get('review', 'review')->name('.review');
+        Route::put('review', 'saveReview')->name('.review.save');
+        Route::post('test', 'test')->middleware('throttle:5,1')->name('.test');
+    });
     Route::post('campaigns', [CampaignController::class, 'store'])->name('campaigns.store');
     Route::get('campaigns/{campaign}', [CampaignController::class, 'show'])->name('campaigns.show');
-    Route::post('campaigns/generate-spintax', [CampaignController::class, 'generateSpintax'])->middleware('throttle:10,1')->name('campaigns.generate-spintax');
+    Route::get('campaigns/{campaign}/sent', [CampaignController::class, 'sent'])->name('campaigns.sent');
+    Route::get('campaigns/{campaign}/report', [CampaignController::class, 'report'])->name('campaigns.report');
+    Route::post('campaigns/{campaign}/resend', [CampaignController::class, 'resend'])->middleware('throttle:10,1')->name('campaigns.resend');
+    Route::post('campaigns/{campaign}/restart', [CampaignController::class, 'restart'])->name('campaigns.restart');
 
     // Single SMS
     Route::get('single-sms', [\App\Http\Controllers\SingleSmsController::class, 'index'])->name('single-sms.index');
@@ -75,8 +97,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // Billing dashboard
     Route::get('/billing', [BillingController::class, 'index'])->name('billing.index');
-    // Purchase SMS credits
-    Route::post('/billing/purchase', [BillingController::class, 'purchase'])->name('billing.purchase');
+    Route::put('/billing/reminder', [BillingController::class, 'reminder'])->name('billing.reminder');
+    Route::get('/billing/top-up', [BillingController::class, 'create'])->name('billing.top-up.create');
+    Route::post('/billing/top-up', [BillingController::class, 'store'])->middleware('throttle:10,1')->name('billing.top-up.store');
+    Route::get('/billing/top-up/{reference}', [BillingController::class, 'show'])->name('billing.top-up.show');
     // Payment callback (after Paystack redirect)
     Route::get('/subscription/payment/callback', [BillingController::class, 'paymentCallback'])
         ->name('subscription.payment.callback');
@@ -90,15 +114,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware(['admin', 'admin.two-factor'])->prefix('admin')->group(function () {
         Route::get('sender-ids', [AdminSenderIdController::class, 'index'])->name('admin.sender-ids.index');
         Route::post('sender-ids/{senderId}/approve', [AdminSenderIdController::class, 'approve'])->name('admin.sender-ids.approve');
+        Route::post('sender-ids/{senderId}/corporate', [AdminSenderIdController::class, 'toggleCorporate'])->name('admin.sender-ids.corporate');
         Route::post('sender-ids/{senderId}/reject', [AdminSenderIdController::class, 'reject'])->name('admin.sender-ids.reject');
         Route::delete('sender-ids/{senderId}', [AdminSenderIdController::class, 'destroy'])->name('admin.sender-ids.destroy');
 
-        // Credit pricing
-        Route::get('credit-bands', [\App\Http\Controllers\Admin\CreditBandController::class, 'index'])->name('admin.credit-bands.index');
-        Route::post('credit-bands', [\App\Http\Controllers\Admin\CreditBandController::class, 'store'])->name('admin.credit-bands.store');
-        Route::post('credit-bands/settings', [\App\Http\Controllers\Admin\CreditBandController::class, 'updateSettings'])->name('admin.credit-bands.settings');
-        Route::put('credit-bands/{creditBand}', [\App\Http\Controllers\Admin\CreditBandController::class, 'update'])->name('admin.credit-bands.update');
-        Route::delete('credit-bands/{creditBand}', [\App\Http\Controllers\Admin\CreditBandController::class, 'destroy'])->name('admin.credit-bands.destroy');
+        // Prices per SMS page
+        Route::get('pricing', [PricingController::class, 'index'])->name('admin.pricing.index');
+        Route::post('pricing', [PricingController::class, 'update'])->name('admin.pricing.update');
+        Route::post('pricing/alerts/{alert}/confirm', [PricingController::class, 'confirmCost'])->name('admin.pricing.confirm-cost');
+        Route::post('pricing/alerts/{alert}/dismiss', [PricingController::class, 'dismissCost'])->name('admin.pricing.dismiss-cost');
 
         // Settings
         Route::get('settings', [\App\Http\Controllers\Admin\SettingController::class, 'index'])->name('admin.settings.index');

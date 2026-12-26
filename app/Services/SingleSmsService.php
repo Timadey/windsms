@@ -2,10 +2,17 @@
 
 namespace App\Services;
 
-use App\Models\CampaignLog;
+use App\Enums\SmsBatchStatus;
+use App\Enums\SmsRoute;
+use App\Jobs\SubmitSmsBatch;
+use App\Models\SenderId;
+use App\Models\SmsBatch;
 use App\Models\Subscriber;
 use App\Models\User;
 use App\Services\Sms\SmsService;
+use App\Services\Wallet\PricingService;
+use App\Services\Wallet\SmsBillingService;
+use App\Services\Wallet\WalletService;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -13,84 +20,76 @@ class SingleSmsService
 {
     public function __construct(
         private SmsService $smsService,
-        private CreditChargeService $chargeService
+        private PricingService $pricing,
+        private WalletService $wallet,
+        private SmsBillingService $billing,
     ) {}
 
     /**
-     * Send a single SMS.
+     * Send a single SMS straight away.
      *
-     * The wallet is validated against an estimate before sending; the actual
-     * charge (provider charge + markup) is deducted only after a successful
-     * send.
+     * It goes out as a batch of one, so it is held, sent once, tracked and
+     * charged or refunded exactly like a campaign message.
      */
     public function sendSingleSms(array $data, User $user): array
     {
-        $senderId = $data['sender_id'] ?? 'Windnotes';
+        $route = SmsRoute::from($data['route'] ?? SmsRoute::Promotional->value);
         $message = $data['message'];
+        $pages = (int) determineNumberOfSms(1, $message);
+        $pricePerPage = $this->pricing->requirePricePerPage($route);
+        [$phoneNumber, $subscriberId] = $this->recipient($data, $user);
+        $provider = $this->smsService->resolveProvider($route)->name();
 
-        $this->chargeService->withPrices();
+        $batch = DB::transaction(function () use ($user, $route, $provider, $data, $message, $pages, $pricePerPage, $phoneNumber, $subscriberId) {
+            $this->wallet->hold($user->id, $pages * $pricePerPage, $this->billing->describe("SMS to {$phoneNumber}", 1, $pages, $pricePerPage), messages: 1);
 
-        // Estimate parts from message length and validate the wallet
-        $messageParts = determineNumberOfSms(1, $message);
+            $batch = SmsBatch::create([
+                'user_id' => $user->id,
+                'route' => $route,
+                'provider' => $provider,
+                'sender_id' => $data['sender_id'] ?? SenderId::SHARED,
+                'message' => $message,
+                'message_parts' => $pages,
+                'recipient_count' => 1,
+                'status' => SmsBatchStatus::Queued,
+            ]);
 
-        if (! $this->chargeService->canSend($user, $messageParts)) {
-            throw new \Exception('Insufficient credits. Please top up your credit balance.');
+            $batch->logs()->create([
+                'user_id' => $user->id,
+                'subscriber_id' => $subscriberId,
+                'phone_number' => $phoneNumber,
+                'message_sent' => $message,
+                'message_parts' => $pages,
+                'price_kobo' => $pages * $pricePerPage,
+                'billing_status' => SmsBillingService::HELD,
+                'status' => 'pending',
+            ]);
+
+            return $batch;
+        });
+
+        SubmitSmsBatch::dispatchSync($batch);
+
+        return match ($batch->refresh()->status) {
+            SmsBatchStatus::Submitted, SmsBatchStatus::Completed => ['success' => true, 'message' => 'SMS sent successfully.'],
+            SmsBatchStatus::Failed => throw new \Exception('The SMS could not be sent and you were refunded. Please try again later.'),
+            default => throw new \Exception('The supplier has not confirmed this SMS yet, so it may still arrive. We are checking, and will refund you if it was not sent. Please do not send it again yet.'),
+        };
+    }
+
+    /**
+     * @return array{0: string, 1: int|null}
+     */
+    private function recipient(array $data, User $user): array
+    {
+        if ($data['recipient_type'] !== 'subscriber') {
+            return [formatPhoneNumber($data['phone_number']), null];
         }
 
-        // Resolve phone number and subscriber
-        $phoneNumber = null;
-        $subscriberId = null;
+        $subscriber = Subscriber::where('user_id', $user->id)->find($data['subscriber_id'])
+            ?? throw new \Exception('Subscriber not found.');
 
-        if ($data['recipient_type'] === 'subscriber') {
-            $subscriber = Subscriber::where('user_id', $user->id)->find($data['subscriber_id']);
-
-            if (! $subscriber) {
-                throw new \Exception('Subscriber not found.');
-            }
-
-            $phoneNumber = $subscriber->phone_number;
-            $subscriberId = $subscriber->id;
-        } else {
-            $phoneNumber = formatPhoneNumber($data['phone_number']);
-        }
-
-        // Send SMS
-        $result = $this->smsService->composeSms($phoneNumber, $message, $senderId);
-
-        if ($result->success) {
-            $charge = $this->chargeService->computeCharge($result->creditsCharged, $messageParts);
-
-            // Lock the user row so the recorded before/after balances are
-            // consistent with the debit, all in a single transaction.
-            DB::transaction(function () use ($user, $subscriberId, $phoneNumber, $message, $charge, $messageParts) {
-                $lockedUser = User::query()->lockForUpdate()->find($user->id);
-                $balanceBefore = (float) $lockedUser->credit_balance;
-                $balanceAfter = round($balanceBefore - $charge['credits_charged'], 2);
-
-                CampaignLog::create([
-                    'user_id' => $user->id,
-                    'campaign_id' => null,
-                    'subscriber_id' => $subscriberId,
-                    'phone_number' => $phoneNumber,
-                    'message_sent' => $message,
-                    'provider_charge' => $charge['provider_charge'],
-                    'credits_charged' => $charge['credits_charged'],
-                    'message_parts' => $messageParts,
-                    'credit_balance_before' => $balanceBefore,
-                    'credit_balance_after' => $balanceAfter,
-                    'status' => 'sent',
-                    'sent_at' => now(),
-                ]);
-
-                $lockedUser->decrement('credit_balance', $charge['credits_charged']);
-            });
-
-            return ['success' => true, 'message' => 'SMS sent successfully.'];
-        }
-
-        logger()->error('Failed to send SMS', ['error' => $result->error]);
-
-        throw new \Exception('Failed to send SMS, please try again later');
+        return [$subscriber->phone_number, $subscriber->id];
     }
 
     /**

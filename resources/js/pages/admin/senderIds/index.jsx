@@ -1,4 +1,4 @@
-import { Badge } from '@/components/ui/badge';
+import StatusBadge from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -21,12 +21,6 @@ import { CheckCircle, Filter, Trash2, XCircle } from 'lucide-react';
 import { useState } from 'react';
 import Pagination from '../../../components/pagination.jsx';
 import AppLayout from '../../../layouts/app-layout.jsx';
-
-const statusColors = {
-    approved: 'bg-green-500',
-    pending: 'bg-yellow-500',
-    rejected: 'bg-red-500',
-};
 
 export default function Index({ senderIds, currentStatus }) {
     const [rejectModalOpen, setRejectModalOpen] = useState(false);
@@ -84,26 +78,26 @@ export default function Index({ senderIds, currentStatus }) {
         <AppLayout>
             <Head title="Admin - Sender IDs" />
 
-            <div className="py-12">
-                <div className="mx-auto max-w-7xl sm:px-6 lg:px-8">
-                    <div className="overflow-hidden bg-white shadow-sm sm:rounded-lg">
-                        <div className="border-b p-6">
+            <div className="py-4 sm:py-8">
+                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                    <div className="overflow-hidden rounded-2xl border bg-card">
+                        <div className="border-b p-4 sm:p-6">
                             <h2 className="text-2xl font-semibold">
                                 Sender ID Applications
                             </h2>
-                            <p className="mt-1 text-sm text-gray-600">
+                            <p className="mt-1 text-sm text-muted-foreground">
                                 Review and manage sender ID applications
                             </p>
                         </div>
 
                         {/* Status Filter */}
-                        <div className="border-b bg-gray-50 p-4">
-                            <div className="flex items-center gap-2">
-                                <Filter className="h-4 w-4 text-gray-500" />
-                                <span className="text-sm font-medium text-gray-700">
+                        <div className="border-b bg-background p-4">
+                            <div className="flex flex-wrap items-center gap-2">
+                                <Filter className="h-4 w-4 text-muted-foreground" />
+                                <span className="text-sm font-medium text-foreground">
                                     Filter:
                                 </span>
-                                <div className="flex gap-2">
+                                <div className="flex flex-wrap gap-2">
                                     {[
                                         'all',
                                         'pending',
@@ -130,10 +124,10 @@ export default function Index({ senderIds, currentStatus }) {
                             </div>
                         </div>
 
-                        <div className="p-6">
+                        <div className="p-4 sm:p-6">
                             {senderIds.data.length > 0 ? (
                                 <>
-                                    <Table>
+                                    <Table className="stack-on-phone">
                                         <TableHeader>
                                             <TableRow>
                                                 <TableHead>Sender ID</TableHead>
@@ -161,7 +155,7 @@ export default function Index({ senderIds, currentStatus }) {
                                                             {senderIdRecord.user
                                                                 ?.name || 'N/A'}
                                                             <br />
-                                                            <span className="text-xs text-gray-500">
+                                                            <span className="text-xs text-muted-foreground">
                                                                 {
                                                                     senderIdRecord
                                                                         .user
@@ -177,18 +171,7 @@ export default function Index({ senderIds, currentStatus }) {
                                                             </p>
                                                         </TableCell>
                                                         <TableCell>
-                                                            <Badge
-                                                                className={
-                                                                    statusColors[
-                                                                        senderIdRecord
-                                                                            .status
-                                                                    ]
-                                                                }
-                                                            >
-                                                                {
-                                                                    senderIdRecord.status
-                                                                }
-                                                            </Badge>
+                                                            <StatusBadge status={senderIdRecord.status} />
                                                         </TableCell>
                                                         <TableCell>
                                                             {new Date(
@@ -208,7 +191,7 @@ export default function Index({ senderIds, currentStatus }) {
                                                                                     senderIdRecord,
                                                                                 )
                                                                             }
-                                                                            className="border-green-600 text-green-600"
+                                                                            className="border-success text-success"
                                                                         >
                                                                             <CheckCircle className="h-4 w-4" />
                                                                         </Button>
@@ -220,11 +203,32 @@ export default function Index({ senderIds, currentStatus }) {
                                                                                     senderIdRecord,
                                                                                 )
                                                                             }
-                                                                            className="border-red-600 text-red-600"
+                                                                            className="border-danger text-danger"
                                                                         >
                                                                             <XCircle className="h-4 w-4" />
                                                                         </Button>
                                                                     </>
+                                                                )}
+                                                                {senderIdRecord.status ===
+                                                                    'approved' && (
+                                                                    <Button
+                                                                        size="sm"
+                                                                        variant={
+                                                                            senderIdRecord.corporate_approved_at
+                                                                                ? 'default'
+                                                                                : 'outline'
+                                                                        }
+                                                                        onClick={() =>
+                                                                            router.post(
+                                                                                `/admin/sender-ids/${senderIdRecord.id}/corporate`,
+                                                                            )
+                                                                        }
+                                                                        title="Turn on only once KudiSMS has approved this sender ID for corporate SMS"
+                                                                    >
+                                                                        {senderIdRecord.corporate_approved_at
+                                                                            ? 'Corporate: on'
+                                                                            : 'Corporate: off'}
+                                                                    </Button>
                                                                 )}
                                                                 <Button
                                                                     size="sm"
@@ -235,7 +239,7 @@ export default function Index({ senderIds, currentStatus }) {
                                                                         )
                                                                     }
                                                                 >
-                                                                    <Trash2 className="h-4 w-4 text-red-500" />
+                                                                    <Trash2 className="h-4 w-4 text-danger" />
                                                                 </Button>
                                                             </div>
                                                         </TableCell>
@@ -247,7 +251,7 @@ export default function Index({ senderIds, currentStatus }) {
                                     <Pagination links={paginationLinks} />
                                 </>
                             ) : (
-                                <div className="py-12 text-center text-gray-500">
+                                <div className="py-12 text-center text-muted-foreground">
                                     No sender ID applications found.
                                 </div>
                             )}

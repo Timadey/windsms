@@ -1,180 +1,81 @@
+import Field from '@/components/phone/field';
+import TextArea from '@/components/phone/text-area';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import { Head, useForm } from '@inertiajs/react';
-import { ArrowLeft, Info } from 'lucide-react';
-import AppLayout from '../../layouts/app-layout.jsx';
-import { store as senderIdStore } from '../../routes/sender-ids';
+import { Spinner } from '@/components/ui/spinner';
+import PhoneLayout from '@/layouts/phone-layout';
+import { useForm, usePage } from '@inertiajs/react';
+import senderIds from '../../routes/sender-ids/index.ts';
 
-export default function Create() {
-    const { data, setData, post, processing, errors } = useForm({
-        sender_id: '',
-        purpose: '',
-    });
+const suggestion = (business) => (business ?? '').replace(/[^a-zA-Z0-9]/g, '').slice(0, 11);
 
-    const handleSubmit = (e) => {
+export default function RequestSenderId() {
+    const { user } = usePage().props.auth;
+    const form = useForm({ sender_id: '', purpose: '' });
+    const { sender_id: name, purpose } = form.data;
+    const idea = suggestion(user.business_name);
+
+    const submit = (e) => {
         e.preventDefault();
-        post(senderIdStore().url);
+        form.post(senderIds.store().url);
     };
 
-    const breadcrumbs = [
-        { title: 'Dashboard', href: '/dashboard' },
-        { title: 'Sender IDs', href: '/sender-ids' },
-    ];
-
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title="Apply for Sender ID" />
+        <PhoneLayout
+            title="Request a sender ID"
+            back={senderIds.index().url}
+            className="gap-4"
+            footer={
+                <Button size="xl" form="request" disabled={form.processing || !name.trim() || !purpose.trim()}>
+                    {form.processing && <Spinner />}
+                    Send request
+                </Button>
+            }
+        >
+            <form id="request" onSubmit={submit} className="flex flex-col gap-4">
+                <Field
+                    label="Name your customers will see"
+                    autoFocus
+                    autoComplete="off"
+                    maxLength={11}
+                    placeholder={idea || 'BisiBakes'}
+                    value={name}
+                    onChange={(e) => form.setData('sender_id', e.target.value.replace(/[^a-zA-Z0-9 ]/g, ''))}
+                    hint="Up to 11 letters and numbers. Names that match your business are approved faster."
+                    error={form.errors.sender_id}
+                    suffix={<span className="pr-3 text-xs text-muted-foreground tabular-nums">{name.length}/11</span>}
+                />
+                {!name && idea && (
+                    <button
+                        type="button"
+                        onClick={() => form.setData('sender_id', idea)}
+                        className="-mt-2 flex min-h-11 items-center self-start text-sm font-bold text-primary"
+                    >
+                        Use {idea}
+                    </button>
+                )}
 
-            <div className="py-12">
-                <div className="mx-auto max-w-3xl sm:px-6 lg:px-8">
-                    <div className="overflow-hidden bg-white shadow-sm sm:rounded-lg">
-                        <div className="border-b p-6">
-                            <h2 className="text-2xl font-semibold">
-                                Apply for Sender ID
-                            </h2>
-                            <p className="mt-1 text-sm text-gray-600">
-                                Submit an application to use a custom sender ID
-                                for your campaigns
-                            </p>
-                        </div>
-
-                        <div className="p-6">
-                            {/* Information Box */}
-                            <div className="mb-6 rounded-lg border border-blue-200 bg-blue-50 p-4">
-                                <div className="flex gap-3">
-                                    <Info className="mt-0.5 h-5 w-5 flex-shrink-0 text-blue-500" />
-                                    <div className="text-sm text-blue-800">
-                                        <p className="mb-2 font-semibold">
-                                            Important Information:
-                                        </p>
-                                        <ul className="list-inside list-disc space-y-1">
-                                            <li>
-                                                Sender IDs must be alphanumeric
-                                                (no special
-                                                characters)
-                                            </li>
-                                            <li>Maximum 11 characters</li>
-                                            <li>
-                                                Your application will be
-                                                reviewed by our team
-                                            </li>
-                                            <li>
-                                                Approval typically takes 1-3
-                                                business days
-                                            </li>
-                                            <li>
-                                                Provide a clear purpose for
-                                                better approval chances
-                                            </li>
-                                        </ul>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div className="space-y-6">
-                                {/* Sender ID Input */}
-                                <div>
-                                    <Label htmlFor="sender_id">
-                                        Sender ID{' '}
-                                        <span className="text-red-500">*</span>
-                                    </Label>
-                                    <Input
-                                        id="sender_id"
-                                        value={data.sender_id}
-                                        onChange={(e) => {
-                                            // Auto convert to uppercase and remove invalid characters
-                                            const value = e.target.value
-                                                .replace(/[^a-zA-Z0-9 ]/g, '');
-                                            setData('sender_id', value);
-                                        }}
-                                        placeholder="e.g., MYCOMPANY"
-                                        maxLength={11}
-                                        className="font-mono"
-                                    />
-                                    <p className="mt-1 text-xs text-gray-500">
-                                        {data.sender_id.length}/11 characters
-                                    </p>
-                                    {errors.sender_id && (
-                                        <p className="mt-1 text-sm text-red-500">
-                                            {errors.sender_id}
-                                        </p>
-                                    )}
-                                </div>
-
-                                {/* Purpose Textarea */}
-                                <div>
-                                    <Label htmlFor="purpose">
-                                        Purpose{' '}
-                                        <span className="text-red-500">*</span>
-                                    </Label>
-                                    <Textarea
-                                        id="purpose"
-                                        value={data.purpose}
-                                        onChange={(e) =>
-                                            setData('purpose', e.target.value)
-                                        }
-                                        placeholder="Explain why you need this sender ID and how you plan to use it..."
-                                        rows={5}
-                                        maxLength={500}
-                                    />
-                                    <p className="mt-1 text-xs text-gray-500">
-                                        {data.purpose.length}/500 characters
-                                    </p>
-                                    {errors.purpose && (
-                                        <p className="mt-1 text-sm text-red-500">
-                                            {errors.purpose}
-                                        </p>
-                                    )}
-                                </div>
-
-                                {/* Examples */}
-                                <div className="rounded-lg bg-gray-50 p-4">
-                                    <p className="mb-2 text-sm font-medium">
-                                        Examples of good purposes:
-                                    </p>
-                                    <ul className="list-inside list-disc space-y-1 text-sm text-gray-600">
-                                        <li>
-                                            "For sending order notifications and
-                                            delivery updates to our e-commerce
-                                            customers"
-                                        </li>
-                                        <li>
-                                            "Marketing campaigns for our retail
-                                            clothing brand targeting existing
-                                            customers"
-                                        </li>
-                                        <li>
-                                            "Appointment reminders and
-                                            confirmations for our medical clinic
-                                            patients"
-                                        </li>
-                                    </ul>
-                                </div>
-
-                                {/* Submit Buttons */}
-                                <div className="flex justify-end gap-3 pt-4">
-                                    <Button
-                                        type="button"
-                                        variant="outline"
-                                        onClick={() => window.history.back()}
-                                    >
-                                        <ArrowLeft className="mr-2 h-4 w-4" />
-                                        Cancel
-                                    </Button>
-                                    <Button
-                                        onClick={handleSubmit}
-                                        disabled={processing}
-                                    >
-                                        Submit Application
-                                    </Button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                <div className="rounded-2xl bg-muted p-4" aria-hidden="true">
+                    <p className="text-xs text-muted-foreground">How it shows on their phone</p>
+                    <p className="mt-1 text-[15px] font-bold">{name || idea || 'BisiBakes'}</p>
+                    <p className="mt-1.5 max-w-[260px] rounded-2xl rounded-tl bg-card px-3 py-2.5 text-[13px]">
+                        Hi Ada, your order is ready. Thank you!
+                    </p>
                 </div>
-            </div>
-        </AppLayout>
+
+                <TextArea
+                    label="What will you use it for?"
+                    rows={4}
+                    maxLength={500}
+                    placeholder="Offers and order updates for customers of our bakery in Bodija"
+                    value={purpose}
+                    onChange={(e) => form.setData('purpose', e.target.value)}
+                    hint="Say what your business does and who you'll message."
+                    error={form.errors.purpose}
+                />
+                <p className="text-sm text-muted-foreground">
+                    We check every name with the networks, which takes 24 to 72 hours. We'll email you either way.
+                </p>
+            </form>
+        </PhoneLayout>
     );
 }

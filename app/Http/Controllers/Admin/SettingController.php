@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\AppSettings;
+use App\Services\Sms\SmsService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -22,6 +23,8 @@ class SettingController extends Controller
 
         return Inertia::render('admin/Settings/Index', [
             'settings' => $all,
+            'fakeSms' => (bool) config('sms.fake'),
+            'providers' => SmsService::PROVIDERS,
         ]);
     }
 

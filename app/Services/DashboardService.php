@@ -2,54 +2,53 @@
 
 namespace App\Services;
 
+use App\Enums\DeliveryStatus;
+use App\Models\Campaign;
 use App\Models\CampaignLog;
 use App\Models\User;
+use App\Models\WalletEntry;
 use Illuminate\Support\Collection;
 
 class DashboardService
 {
     /**
-     * Get dashboard statistics
+     * @return array{sent: int, delivered_percent: int|null}
      */
-    public function getStats(User $user): array
+    public function thisMonth(User $user): array
     {
-        $campaigns = $user->campaigns();
+        $counts = CampaignLog::where('user_id', $user->id)
+            ->where('status', 'sent')
+            ->where('sent_at', '>=', now()->startOfMonth())
+            ->toBase()
+            ->selectRaw('COUNT(*) as sent, SUM(CASE WHEN delivery_status = ? THEN 1 ELSE 0 END) as delivered', [DeliveryStatus::Delivered->value])
+            ->first();
 
         return [
-            'total_campaigns' => $campaigns->count(),
-            'total_subscribers' => $user->subscribers()->count(),
-            'total_sent' => $campaigns->sum('sent_count'),
-            'total_failed' => $campaigns->sum('failed_count'),
+            'sent' => (int) $counts->sent,
+            'delivered_percent' => $counts->sent > 0 ? (int) round($counts->delivered / $counts->sent * 100) : null,
         ];
     }
 
     /**
-     * Get recent campaigns
+     * The steps a new user takes before their first campaign.
+     *
+     * @return array{wallet: bool, contacts: bool, sender_id: string|null}
      */
-    public function getRecentCampaigns(User $user, int $limit = 5): Collection
+    public function setup(User $user): array
     {
-        return $user->campaigns()
-            ->latest()
-            ->take($limit)
-            ->get(['id', 'name', 'status', 'sent_count', 'failed_count', 'created_at']);
+        $senderIds = $user->senderIds()->whereIn('status', ['approved', 'pending'])->pluck('status');
+
+        return [
+            'wallet' => $user->wallet_balance_kobo > 0
+                || $user->walletEntries()->whereIn('type', [WalletEntry::TOP_UP, WalletEntry::ADJUSTMENT])->exists(),
+            'contacts' => $user->subscribers()->exists(),
+            'sender_id' => $senderIds->contains('approved') ? 'approved' : $senderIds->first(),
+        ];
     }
 
-    /**
-     * Get message trends for charts
-     */
-    public function getMessageTrends(User $user): Collection
+    public function recentCampaigns(User $user, int $limit = 3): Collection
     {
-        return cache()->remember('message_trend_'.$user->id, 600, function () use ($user) {
-            return CampaignLog::where('user_id', $user->id)
-                ->selectRaw("
-                    DATE(sent_at) as date,
-                    COUNT(*) as sent,
-                    SUM(CASE WHEN status = 'failed' THEN 1 ELSE 0 END) as failed
-                ")
-                ->whereNotNull('sent_at')
-                ->groupBy('date')
-                ->orderBy('date', 'asc')
-                ->get();
-        });
+        return $user->campaigns()->withTracking()->latest('id')->take($limit)->get()
+            ->map(fn (Campaign $campaign) => $campaign->toRow());
     }
 }

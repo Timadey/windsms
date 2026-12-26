@@ -2,134 +2,145 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\CreditBand;
 use App\Models\Transaction;
-use App\Services\CreditPaymentService;
+use App\Models\User;
+use App\Models\WalletEntry;
+use App\Services\Wallet\PaystackFee;
+use App\Services\Wallet\PricingService;
+use App\Services\Wallet\TopUpService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
 
 class BillingController extends Controller
 {
+    /** What each history filter shows. */
+    private const FILTERS = [
+        'top-ups' => [WalletEntry::TOP_UP, WalletEntry::ADJUSTMENT],
+        'spending' => [WalletEntry::CHARGE, WalletEntry::REFUND],
+    ];
+
     public function __construct(
-        protected CreditPaymentService $paymentService
+        protected TopUpService $topUps
     ) {}
 
-    public function index()
+    public function index(Request $request, PricingService $pricing)
     {
-        $user = auth()->user();
-
-        // Get available price bands
-        $creditBands = CreditBand::active()->get()->map(function ($band) {
-            return [
-                'id' => $band->id,
-                'min_units' => $band->min_units,
-                'price_per_unit' => $band->price_per_unit,
-            ];
-        });
-
-        // Get recent transactions
-        $transactions = Transaction::where('user_id', $user->id)
-            ->latest()
-            ->take(10)
-            ->get()
-            ->map(function ($transaction) {
-                return [
-                    'id' => $transaction->id,
-                    'type' => $transaction->type,
-                    'amount' => $transaction->amount,
-                    'units' => $transaction->units,
-                    'price_per_unit' => $transaction->price_per_unit,
-                    'description' => $transaction->description,
-                    'status' => $transaction->status,
-                    'payment_method' => $transaction->payment_method,
-                    'reference' => $transaction->reference,
-                    'created_at' => $transaction->created_at,
-                ];
-            });
+        $user = $request->user();
+        $filter = array_key_exists($request->query('show', ''), self::FILTERS) ? $request->query('show') : null;
 
         return Inertia::render('billing/index', [
-            'creditBalance' => $user->credit_balance,
-            'creditBands' => $creditBands,
-            'minimumPurchase' => CreditBand::minimumPurchase(),
-            'transactions' => $transactions,
+            'balanceKobo' => $user->wallet_balance_kobo,
+            'heldKobo' => $user->wallet_held_kobo,
+            'prices' => $pricing->all(),
+            'reminderKobo' => $user->low_balance_kobo,
+            'filter' => $filter,
+            'entries' => $this->history($user, $filter),
+            'unfinished' => $this->topUpsOf($user)
+                ->where('status', Transaction::STATUS_PENDING)
+                ->latest('id')
+                ->first(['reference', 'amount_kobo']),
         ]);
     }
 
-    public function purchase(Request $request)
+    public function reminder(Request $request)
+    {
+        $data = $request->validate([
+            'low_balance_kobo' => ['present', 'nullable', 'integer', 'min:10000', 'max:'.TopUpService::MAX_KOBO],
+        ], ['low_balance_kobo.min' => 'Choose at least ₦100.']);
+
+        $request->user()->update($data);
+
+        return back()->with('success', $data['low_balance_kobo']
+            ? 'We will email you when your balance goes under '.formatNaira($data['low_balance_kobo']).'.'
+            : 'Reminder turned off.');
+    }
+
+    public function create(Request $request, PricingService $pricing)
+    {
+        $amount = (int) $request->query('amount');
+
+        return Inertia::render('billing/top-up', [
+            'balanceKobo' => $request->user()->wallet_balance_kobo,
+            'pricePerPage' => $pricing->all()['promotional'],
+            'fee' => PaystackFee::rate(),
+            'minimumKobo' => TopUpService::MIN_KOBO,
+            'maximumKobo' => TopUpService::MAX_KOBO,
+            'amountKobo' => $amount > 0 ? min(max($amount, TopUpService::MIN_KOBO), TopUpService::MAX_KOBO) : null,
+            'returnTo' => $this->destination($request->user(), $request->query('return')) ? $request->query('return') : null,
+        ]);
+    }
+
+    public function store(Request $request)
     {
         $validated = $request->validate([
-            'units' => 'required|integer|min:1',
+            'amount_kobo' => ['required', 'integer', 'min:'.TopUpService::MIN_KOBO, 'max:'.TopUpService::MAX_KOBO],
+            'return_to' => ['nullable', 'string'],
+        ], [
+            'amount_kobo.min' => 'The smallest top up is '.formatNaira(TopUpService::MIN_KOBO).'.',
+            'amount_kobo.max' => 'The largest top up is '.formatNaira(TopUpService::MAX_KOBO).'.',
         ]);
 
+        $returnTo = $validated['return_to'] ?? null;
+
         try {
-            $user = auth()->user();
-            $units = $validated['units'];
-
-            $result = $this->paymentService->initializeCreditPurchase($user, $units);
-
-            if (! $result['success']) {
-                return back()->with('error', $result['message']);
-            }
+            $result = $this->topUps->start(
+                $request->user(),
+                (int) $validated['amount_kobo'],
+                $this->destination($request->user(), $returnTo) ? $returnTo : null,
+            );
 
             // Redirect to Paystack checkout
             return Inertia::location($result['authorization_url']);
         } catch (\Exception $e) {
-            logger()->error('Credit purchase initialization failed', [
-                'error' => $e->getMessage(),
-                'user_id' => auth()->id(),
-            ]);
+            logger()->error('Wallet top-up failed to start', ['error' => $e->getMessage(), 'user_id' => $request->user()->id]);
 
-            return back()->with('error', 'Unable to process purchase. Please try again.');
+            return back()->with('error', 'We could not open the payment page. Please try again.');
         }
     }
 
     /**
-     * Payment callback handler (for redirect after payment)
+     * One payment: waiting, received or failed. The page reloads this while
+     * waiting, so the answer does not depend on Paystack's webhook.
      */
+    public function show(Request $request, string $reference, PricingService $pricing)
+    {
+        $user = $request->user();
+        $payment = $this->topUpsOf($user)->where('reference', $reference)->firstOrFail();
+        $open = in_array($payment->status, [Transaction::STATUS_PENDING, Transaction::STATUS_ABANDONED], true);
+
+        if ($open && Cache::add("top-up-check:{$payment->id}", true, 4)) {
+            $payment = $this->topUps->refresh($payment);
+        }
+
+        $entry = WalletEntry::where('transaction_id', $payment->id)->first();
+        $price = $pricing->all()['promotional'];
+
+        return Inertia::render('billing/payment', [
+            'payment' => [
+                ...$payment->only(['reference', 'amount_kobo', 'fee_kobo', 'paid_with']),
+                'total_kobo' => $payment->totalKobo(),
+                'state' => match ($payment->status) {
+                    Transaction::STATUS_COMPLETED => 'done',
+                    Transaction::STATUS_FAILED => 'failed',
+                    default => 'waiting',
+                },
+                'return_to' => $payment->return_to,
+            ],
+            'newBalanceKobo' => $entry?->balance_after_kobo,
+            'messages' => $price ? intdiv($payment->amount_kobo, $price) : null,
+            'next' => $this->destination($user, $payment->return_to),
+        ]);
+    }
+
+    /** Paystack sends the customer back here. */
     public function paymentCallback(Request $request)
     {
-        $reference = $request->query('reference');
+        $payment = $this->topUpsOf($request->user())->where('reference', (string) $request->query('reference'))->first();
 
-        if (! $reference) {
-            return redirect()->route('billing.index')
-                ->with('error', 'Invalid payment reference.');
-        }
-
-        logger()->info('Payment callback received', [
-            'user_id' => auth()->id(),
-            'reference' => $reference,
-        ]);
-
-        // Verify the payment
-        $verification = $this->paymentService->verifyPaymentStatus($reference);
-        logger()->info('Payment verification result', [
-            'user_id' => auth()->id(),
-            'reference' => $reference,
-            'verification' => $verification,
-        ]);
-
-        if (! $verification['success']) {
-            return redirect()->route('billing.index')
-                ->with('error', 'Unable to verify payment. Please contact support if you were charged.');
-        }
-
-        $status = $verification['data']['status'] ?? 'failed';
-
-        if ($status === 'success') {
-            $result = $this->paymentService->processCreditWebhook($verification);
-
-            logger()->info('Payment processed', [
-                'user_id' => auth()->id(),
-                'reference' => $reference,
-                'result' => $result,
-            ]);
-
-            return redirect()->route('billing.index')
-                ->with('success', 'Payment is being processed. Your credit balance will be updated shortly.');
-        }
-
-        return redirect()->route('billing.index')
-            ->with('error', 'Payment was not successful. Please try again.');
+        return $payment
+            ? redirect()->route('billing.top-up.show', $payment->reference)
+            : redirect()->route('billing.index')->with('error', 'We could not find that payment. Please contact support if you were charged.');
     }
 
     /**
@@ -140,16 +151,12 @@ class BillingController extends Controller
         $payload = $request->all();
         $event = $payload['event'] ?? null;
 
-        logger()->info('Paystack webhook Event: '.$event, ['payload' => $payload]);
+        logger()->info('Paystack webhook', ['event' => $event, 'reference' => $payload['data']['reference'] ?? null]);
 
         // We only process successful charge events
         if ($event === 'charge.success') {
             try {
-                $result = $this->paymentService->processCreditWebhook($payload);
-
-                logger()->info('Payment processed', [
-                    'result' => $result,
-                ]);
+                $result = $this->topUps->confirm($payload);
 
                 return response()->json([
                     'success' => $result['success'],
@@ -158,7 +165,7 @@ class BillingController extends Controller
             } catch (\Exception $e) {
                 logger()->error('Webhook processing error', [
                     'error' => $e->getMessage(),
-                    'payload' => $payload,
+                    'reference' => $payload['data']['reference'] ?? null,
                 ]);
 
                 return response()->json([
@@ -169,5 +176,59 @@ class BillingController extends Controller
         }
 
         return response()->json(['message' => 'Event received']);
+    }
+
+    private function topUpsOf(User $user)
+    {
+        return Transaction::where('user_id', $user->id)->where('type', Transaction::TYPE_WALLET_TOP_UP);
+    }
+
+    /**
+     * The page a payment was made for, if it is one of the user's own.
+     *
+     * @return array{label: string, url: string}|null
+     */
+    private function destination(User $user, mixed $returnTo): ?array
+    {
+        if ($returnTo === 'draft') {
+            return ['label' => 'Back to my campaign', 'url' => route('campaigns.create.review')];
+        }
+
+        if (is_string($returnTo) && preg_match('/^campaign:(\d+)$/', $returnTo, $match) && $user->campaigns()->whereKey($match[1])->exists()) {
+            return ['label' => 'Back to my campaign', 'url' => route('campaigns.show', $match[1])];
+        }
+
+        return null;
+    }
+
+    private function history(User $user, ?string $filter)
+    {
+        // A campaign's refunds arrive in many small pieces; show one a day.
+        $page = $user->walletEntries()
+            ->when($filter, fn ($q) => $q->whereIn('type', self::FILTERS[$filter]))
+            ->selectRaw('MAX(id) as id, SUM(amount_kobo) as amount_kobo, SUM(message_count) as message_count')
+            ->groupByRaw('CASE WHEN type = ? AND campaign_id IS NOT NULL THEN 0 ELSE id END, campaign_id, DATE(created_at), message_count IS NULL', [WalletEntry::REFUND])
+            ->orderByRaw('MAX(id) DESC')
+            ->paginate(20)
+            ->withQueryString();
+
+        $entries = WalletEntry::with(['campaign:id,name,route', 'transaction:id,reference,fee_kobo'])
+            ->findMany($page->pluck('id'))
+            ->keyBy('id');
+
+        return $page->through(function ($group) use ($entries) {
+            $entry = $entries[$group->id];
+
+            return [
+                'id' => $entry->id,
+                'type' => $entry->type,
+                'amount_kobo' => (int) $group->amount_kobo,
+                'messages' => $group->message_count,
+                'description' => $entry->description,
+                'at' => $entry->created_at->toIso8601String(),
+                'campaign' => $entry->campaign?->only(['id', 'name', 'route']),
+                'payment' => $entry->transaction?->only(['reference', 'fee_kobo']),
+            ];
+        });
     }
 }

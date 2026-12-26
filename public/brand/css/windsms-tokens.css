@@ -1,0 +1,46 @@
+/* windsms brand tokens. Load the fonts in your layout <head>:
+   <link rel="preconnect" href="https://fonts.googleapis.com">
+   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+*/
+:root {
+  /* Brand */
+  --ws-breeze: #1B66C9;   /* main colour: buttons, links, wallet card. White text on it. */
+  --ws-sky: #7CC4FF;      /* wind lines, charts, highlights on dark. Not for text on white. */
+  --ws-ink: #0B1E3A;      /* main text, dark panels */
+  --ws-sun: #FFB020;      /* logo dot, "sent" moments. Ink text on it. */
+  --ws-mist: #E7F1FD;     /* tinted panels, selected items, chips */
+  --ws-cloud: #F5F9FF;    /* app background */
+  --ws-slate: #4A5D78;    /* secondary text, labels */
+  --ws-line: #DCE7F5;     /* borders and dividers */
+  --ws-field: #CFE0F5;    /* input borders */
+
+  /* Status */
+  --ws-success: #18794E;  --ws-success-bg: #E4F4EC;
+  --ws-warning: #8A5A00;  --ws-warning-bg: #FFF4DB;
+  --ws-danger:  #B4372A;
+
+  /* Type */
+  --ws-font-display: 'Bricolage Grotesque', system-ui, sans-serif;
+  --ws-font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+
+  /* Shape */
+  --ws-radius-sm: 10px;   /* inputs, chips */
+  --ws-radius: 12px;      /* buttons */
+  --ws-radius-lg: 16px;   /* cards */
+  --ws-radius-xl: 20px;   /* wallet card */
+  --ws-tap: 44px;         /* minimum touch target */
+}
+
+body { background: var(--ws-cloud); color: var(--ws-ink); font-family: var(--ws-font-body); line-height: 1.55; }
+h1, h2, h3, .ws-display { font-family: var(--ws-font-display); letter-spacing: -0.02em; }
+.ws-num { font-variant-numeric: tabular-nums; }
+
+.ws-btn { min-height: var(--ws-tap); padding: 0 18px; border: 0; border-radius: var(--ws-radius); font: 700 15px var(--ws-font-body); cursor: pointer; }
+.ws-btn-primary { background: var(--ws-breeze); color: #fff; }
+.ws-btn-outline { background: #fff; color: var(--ws-breeze); border: 1.5px solid var(--ws-breeze); }
+.ws-card { background: #fff; border: 1px solid var(--ws-line); border-radius: var(--ws-radius-lg); padding: 16px; }
+.ws-input { min-height: var(--ws-tap); border: 1.5px solid var(--ws-field); border-radius: var(--ws-radius-sm); padding: 0 12px; font: 500 15px var(--ws-font-body); color: var(--ws-ink); background: #fff; }
+.ws-input:focus { outline: 2px solid var(--ws-breeze); outline-offset: 1px; border-color: var(--ws-breeze); }
+.ws-chip { display: inline-block; font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 6px; background: var(--ws-mist); color: var(--ws-breeze); }
+.ws-chip-success { background: var(--ws-success-bg); color: var(--ws-success); }
+.ws-chip-warning { background: var(--ws-warning-bg); color: var(--ws-warning); }

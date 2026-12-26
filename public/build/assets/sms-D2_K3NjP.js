@@ -1,0 +1,1 @@
+const c=/^[@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !"#¤%&'()*+,\-./0-9:;<=>?¡A-ZÄÖÑÜ§¿a-zäöñüà^{}\\[~\]|€]*$/,e=t=>c.test(t);function i(t){const n=c.test(t),[o,s]=n?[160,153]:[70,67],r=n?t.length+(t.match(/[\^{}\\[~\]|€]/g)||[]).length:t.length;return r<=o?1:Math.ceil(r/s)}function a(t,n){return n==="corporate"?t.filter(o=>o.corporate_approved_at):t}export{i as c,e as i,a as s};

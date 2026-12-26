@@ -3,12 +3,12 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Services\EmailCodeService;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Illuminate\Support\Facades\DB;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 
 class User extends Authenticatable implements MustVerifyEmail
@@ -23,10 +23,12 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     protected $fillable = [
         'name',
+        'business_name',
+        'phone',
         'email',
         'password',
-        'credit_balance',
         'is_admin',
+        'low_balance_kobo',
     ];
 
     /**
@@ -36,6 +38,7 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     protected $hidden = [
         'password',
+        'credit_balance',
         'two_factor_secret',
         'two_factor_recovery_codes',
         'remember_token',
@@ -52,9 +55,16 @@ class User extends Authenticatable implements MustVerifyEmail
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
-            'credit_balance' => 'decimal:2',
+            'wallet_balance_kobo' => 'integer',
+            'wallet_held_kobo' => 'integer',
             'is_admin' => 'boolean',
         ];
+    }
+
+    /** Fortify and Laravel both call this; we send a code instead of a link. */
+    public function sendEmailVerificationNotification(): void
+    {
+        app(EmailCodeService::class)->send($this);
     }
 
     /**
@@ -75,45 +85,13 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasMany(Tag::class);
     }
 
-    /**
-     * Add credits to the user's balance.
-     */
-    public function creditCredits(float $units): void
+    public function senderIds(): HasMany
     {
-        DB::table('users')
-            ->where('id', $this->id)
-            ->increment('credit_balance', $units);
-
-        $this->refresh();
+        return $this->hasMany(SenderId::class);
     }
 
-    /**
-     * Atomically deduct credits from the balance when sufficient.
-     *
-     * Returns true when the debit succeeded, false when the balance was
-     * too low (nothing changed).
-     */
-    public function tryDebitCredits(float $units): bool
+    public function walletEntries(): HasMany
     {
-        $affected = DB::table('users')
-            ->where('id', $this->id)
-            ->where('credit_balance', '>=', $units)
-            ->decrement('credit_balance', $units);
-
-        if ($affected > 0) {
-            $this->refresh();
-
-            return true;
-        }
-
-        return false;
-    }
-
-    /**
-     * Check whether the user has at least the given number of credits.
-     */
-    public function hasEnoughCredits(float $units): bool
-    {
-        return (float) $this->credit_balance >= $units;
+        return $this->hasMany(WalletEntry::class);
     }
 }

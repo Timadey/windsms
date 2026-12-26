@@ -5,9 +5,11 @@ namespace App\Contracts;
 interface AiProviderInterface
 {
     /**
-     * Generate spintax text from a message.
+     * Answer one question.
+     *
+     * @throws \Exception when there is no answer
      */
-    public function generateSpintax(string $message): string;
+    public function complete(string $system, string $user): string;
 
     /**
      * Test API connectivity.

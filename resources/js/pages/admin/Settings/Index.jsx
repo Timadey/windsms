@@ -9,25 +9,46 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import InputError from '@/components/input-error';
 import admin from '../../../routes/admin/index.ts';
 
-export default function SettingsIndex({ settings }) {
+const providerLabels = {
+    smslive247: 'SMSLive247',
+    kudisms: 'KudiSMS',
+    mtn: 'MTN Nigeria',
+};
+
+const providerOptions = (names) =>
+    names.map((value) => ({ value, label: providerLabels[value] ?? value }));
+
+export default function SettingsIndex({ settings, providers, fakeSms }) {
     const { data, setData, post, processing, errors } = useForm({
         settings: [
             {
                 key: 'sms_provider',
-                value: settings.sms_provider || 'mtn',
+                value: settings.sms_provider,
                 group: 'sms',
-                label: 'Active SMS Provider',
+                label: 'Promotional route supplier',
                 type: 'select',
-                options: [
-                    { value: 'mtn', label: 'MTN Nigeria' },
-                    { value: 'smslive247', label: 'SMSLive247' },
-                ]
+                options: providerOptions(providers.promotional),
+            },
+            {
+                key: 'sms_provider_corporate',
+                value: settings.sms_provider_corporate,
+                group: 'sms',
+                label: 'Corporate route supplier (OTP, transactional, DND)',
+                type: 'select',
+                options: providerOptions(providers.corporate),
             },
             {
                 key: 'smslive247_api_key',
                 value: '',
                 group: 'sms',
                 label: 'SMSLive247 API Key',
+                type: 'password',
+            },
+            {
+                key: 'kudisms_api_key',
+                value: '',
+                group: 'sms',
+                label: 'KudiSMS API Key',
                 type: 'password',
             },
             // Add more settings here as needed
@@ -54,8 +75,8 @@ export default function SettingsIndex({ settings }) {
         ]}>
             <Head title="System Settings" />
 
-            <div className="py-12">
-                <div className="max-w-7xl mx-auto sm:px-6 lg:px-8">
+            <div className="py-4 sm:py-8">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <Card>
                         <CardHeader>
                             <CardTitle>SMS Configuration</CardTitle>
@@ -64,6 +85,14 @@ export default function SettingsIndex({ settings }) {
                             </CardDescription>
                         </CardHeader>
                         <CardContent>
+                            {fakeSms && (
+                                <p className="mb-6 rounded-md border border-warning/25 bg-warning-bg p-3 text-sm text-warning">
+                                    Test mode is on: all SMS go to a fake
+                                    supplier and nothing reaches real phones. Set
+                                    SMS_FAKE=false in the environment to use the
+                                    suppliers below.
+                                </p>
+                            )}
                             <form onSubmit={submit} className="space-y-6">
                                 {data.settings.map((setting, index) => (
                                     <div key={setting.key} className="space-y-2">
