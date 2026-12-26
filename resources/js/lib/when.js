@@ -41,3 +41,20 @@ export function formatWhen(value) {
 
     return days > 0 ? `${formatDay(value)}, ${formatTime(value)}` : formatDay(value);
 }
+
+/** The heading a day belongs under in a history list. */
+export function dayGroup(value) {
+    const days = -daysFromToday(value);
+    const weekday = (d) =>
+        (['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(
+            d.toLocaleDateString('en-GB', { weekday: 'short', ...zone }),
+        ) + 7) % 7;
+    const today = weekday(new Date());
+
+    if (days <= 0) return 'Today';
+    if (days === 1) return 'Yesterday';
+    if (days <= today) return 'This week';
+    if (days <= today + 7) return 'Last week';
+
+    return new Date(value).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', ...zone });
+}

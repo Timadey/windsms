@@ -7,6 +7,7 @@ use App\Models\Campaign;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Models\WalletEntry;
+use App\Notifications\LowBalance;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -34,11 +35,11 @@ class WalletService
      *
      * @throws InsufficientBalanceException when the balance does not cover it
      */
-    public function hold(int $userId, int $kobo, string $description, ?Campaign $campaign = null): void
+    public function hold(int $userId, int $kobo, string $description, ?Campaign $campaign = null, ?int $messages = null): void
     {
         $this->assertPositive($kobo);
 
-        DB::transaction(function () use ($userId, $kobo, $description, $campaign) {
+        DB::transaction(function () use ($userId, $kobo, $description, $campaign, $messages) {
             // Checked and taken in one statement, so two sends at the same
             // moment cannot both spend the last of the balance.
             $held = DB::table('users')->where('id', $userId)->where('wallet_balance_kobo', '>=', $kobo)->update([
@@ -50,7 +51,8 @@ class WalletService
                 throw new InsufficientBalanceException($kobo, $this->balance($userId));
             }
 
-            $this->record($userId, WalletEntry::CHARGE, -$kobo, $description, $campaign);
+            $this->record($userId, WalletEntry::CHARGE, -$kobo, $description, $campaign, messages: $messages);
+            $this->remindIfLow($userId, $kobo);
         });
     }
 
@@ -61,13 +63,13 @@ class WalletService
         $this->takeFromHeld($userId, $kobo, []);
     }
 
-    public function release(int $userId, int $kobo, string $description, ?Campaign $campaign = null): void
+    public function release(int $userId, int $kobo, string $description, ?Campaign $campaign = null, ?int $messages = null): void
     {
         $this->assertPositive($kobo);
 
-        DB::transaction(function () use ($userId, $kobo, $description, $campaign) {
+        DB::transaction(function () use ($userId, $kobo, $description, $campaign, $messages) {
             $this->takeFromHeld($userId, $kobo, ['wallet_balance_kobo' => DB::raw("wallet_balance_kobo + {$kobo}")]);
-            $this->record($userId, WalletEntry::REFUND, $kobo, $description, $campaign);
+            $this->record($userId, WalletEntry::REFUND, $kobo, $description, $campaign, messages: $messages);
         });
     }
 
@@ -91,7 +93,7 @@ class WalletService
         }
     }
 
-    private function record(int $userId, string $type, int $signedKobo, string $description, ?Campaign $campaign = null, ?Transaction $transaction = null): void
+    private function record(int $userId, string $type, int $signedKobo, string $description, ?Campaign $campaign = null, ?Transaction $transaction = null, ?int $messages = null): void
     {
         WalletEntry::create([
             'user_id' => $userId,
@@ -101,7 +103,20 @@ class WalletService
             'description' => $description,
             'campaign_id' => $campaign?->id,
             'transaction_id' => $transaction?->id,
+            'message_count' => $messages,
         ]);
+    }
+
+    /** Only when this spend is the one that crossed the user's own limit. */
+    private function remindIfLow(int $userId, int $spentKobo): void
+    {
+        $user = User::find($userId);
+        $limit = $user->low_balance_kobo;
+        $balance = $user->wallet_balance_kobo;
+
+        if ($limit !== null && $balance < $limit && $balance + $spentKobo >= $limit) {
+            DB::afterCommit(fn () => $user->notify(new LowBalance($balance, $limit)));
+        }
     }
 
     private function balance(int $userId): int

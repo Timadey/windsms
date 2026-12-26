@@ -32,6 +32,9 @@ class Transaction extends Model
         'user_id',
         'type',
         'amount_kobo',
+        'fee_kobo',
+        'paid_with',
+        'return_to',
         'description',
         'status',
         'payment_method',
@@ -40,6 +43,7 @@ class Transaction extends Model
 
     protected $casts = [
         'amount_kobo' => 'integer',
+        'fee_kobo' => 'integer',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];
@@ -50,6 +54,12 @@ class Transaction extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /** What the customer pays, fee included. */
+    public function totalKobo(): int
+    {
+        return $this->amount_kobo + $this->fee_kobo;
     }
 
     /**

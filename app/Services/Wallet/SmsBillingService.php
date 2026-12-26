@@ -45,6 +45,7 @@ class SmsBillingService
                     $quote['total_kobo'],
                     $this->describe($campaign->name, $quote['recipients'], $quote['pages'], $quote['price_per_page_kobo']),
                     $campaign,
+                    $quote['recipients'],
                 );
             }
 
@@ -110,6 +111,7 @@ class SmsBillingService
                         $refunded['count'] === 1 ? '1 message' : number_format($refunded['count']).' messages',
                         $batch->campaign ? ' ('.mb_strimwidth($batch->campaign->name, 0, 120, '…').')' : ''),
                     $batch->campaign,
+                    $refunded['count'],
                 );
             }
         }, 3);

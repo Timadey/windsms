@@ -20,16 +20,18 @@ class TopUpService
     /**
      * Start a Paystack checkout for a wallet top-up.
      */
-    public function start(User $user, int $kobo): array
+    public function start(User $user, int $kobo, ?string $returnTo = null): array
     {
         $transaction = Transaction::create([
             'user_id' => $user->id,
             'type' => Transaction::TYPE_WALLET_TOP_UP,
             'amount_kobo' => $kobo,
+            'fee_kobo' => PaystackFee::on($kobo),
+            'return_to' => $returnTo,
             'description' => 'Wallet top-up of '.formatNaira($kobo),
             'status' => Transaction::STATUS_PENDING,
             'payment_method' => 'paystack',
-            'reference' => $this->generatePaymentReference($user->id),
+            'reference' => $this->generatePaymentReference(),
         ]);
 
         $response = $this->initializePaystackPayment($user, $transaction);
@@ -73,19 +75,19 @@ class TopUpService
             return ['success' => false, 'error' => 'Payment was not successful'];
         }
 
-        if (($data['currency'] ?? 'NGN') !== 'NGN' || (int) ($data['amount'] ?? 0) < $transaction->amount_kobo) {
-            $transaction->markAsFailed();
-            Log::warning('Payment amount mismatch', ['transaction_id' => $transaction->id, 'expected' => $transaction->amount_kobo, 'paid' => $data['amount'] ?? null]);
+        if (($data['currency'] ?? 'NGN') !== 'NGN' || (int) ($data['amount'] ?? 0) < $transaction->totalKobo()) {
+            $this->markFailed($transaction);
+            Log::warning('Payment amount mismatch', ['transaction_id' => $transaction->id, 'expected' => $transaction->totalKobo(), 'paid' => $data['amount'] ?? null]);
 
             return ['success' => false, 'error' => 'Payment amount does not match expected amount'];
         }
 
-        DB::transaction(function () use ($transaction) {
+        DB::transaction(function () use ($transaction, $data) {
             // Paystack is the authority, so a checkout we had already given up
             // on as abandoned still counts once it is paid.
             $first = Transaction::whereKey($transaction->id)
                 ->where('status', '!=', Transaction::STATUS_COMPLETED)
-                ->update(['status' => Transaction::STATUS_COMPLETED]) === 1;
+                ->update(['status' => Transaction::STATUS_COMPLETED, 'paid_with' => $this->paidWith($data)]) === 1;
 
             if ($first) {
                 $this->wallet->topUp($transaction);
@@ -97,6 +99,44 @@ class TopUpService
     }
 
     /**
+     * Ask Paystack about a payment we have not heard about yet. "Abandoned"
+     * there only means the customer has not finished, so it is still open.
+     */
+    public function refresh(Transaction $transaction): Transaction
+    {
+        $result = $this->verifyPaymentStatus($transaction->reference);
+
+        match ($result['success'] ? $result['data']['status'] ?? null : null) {
+            'success' => $this->confirm($result),
+            'failed', 'reversed' => $this->markFailed($transaction),
+            default => null,
+        };
+
+        return $transaction->refresh();
+    }
+
+    /** Never undoes a payment that was confirmed in the meantime. */
+    private function markFailed(Transaction $transaction): void
+    {
+        Transaction::whereKey($transaction->id)
+            ->where('status', '!=', Transaction::STATUS_COMPLETED)
+            ->update(['status' => Transaction::STATUS_FAILED]);
+    }
+
+    private function paidWith(array $data): ?string
+    {
+        $lastDigits = $data['authorization']['last4'] ?? null;
+
+        return match ($channel = $data['channel'] ?? null) {
+            null => null,
+            'card' => $lastDigits ? "Card ending {$lastDigits}" : 'Card',
+            'ussd' => 'USSD',
+            'qr' => 'QR code',
+            default => Str::of($channel)->replace('_', ' ')->ucfirst()->limit(50)->value(),
+        };
+    }
+
+    /**
      * Initialize payment with Paystack
      */
     protected function initializePaystackPayment(User $user, Transaction $transaction): array
@@ -104,9 +144,10 @@ class TopUpService
         $payload = [
             'email' => $user->email,
             'currency' => 'NGN',
-            'amount' => $transaction->amount_kobo,
+            'amount' => $transaction->totalKobo(),
             'reference' => $transaction->reference,
             'callback_url' => route('subscription.payment.callback'),
+            'metadata' => ['cancel_action' => route('billing.top-up.show', $transaction->reference)],
         ];
 
         try {
@@ -189,13 +230,8 @@ class TopUpService
     /**
      * Generate unique payment reference
      */
-    protected function generatePaymentReference(int $userId): string
+    protected function generatePaymentReference(): string
     {
-        return strtoupper(sprintf(
-            'TOP-%s-%s-%s',
-            $userId,
-            now()->format('YmdHis'),
-            Str::random(6)
-        ));
+        return 'WS-'.strtoupper(Str::random(10));
     }
 }

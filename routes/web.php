@@ -79,7 +79,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // Billing dashboard
     Route::get('/billing', [BillingController::class, 'index'])->name('billing.index');
-    Route::post('/billing/top-up', [BillingController::class, 'topUp'])->middleware('throttle:10,1')->name('billing.top-up');
+    Route::put('/billing/reminder', [BillingController::class, 'reminder'])->name('billing.reminder');
+    Route::get('/billing/top-up', [BillingController::class, 'create'])->name('billing.top-up.create');
+    Route::post('/billing/top-up', [BillingController::class, 'store'])->middleware('throttle:10,1')->name('billing.top-up.store');
+    Route::get('/billing/top-up/{reference}', [BillingController::class, 'show'])->name('billing.top-up.show');
     // Payment callback (after Paystack redirect)
     Route::get('/subscription/payment/callback', [BillingController::class, 'paymentCallback'])
         ->name('subscription.payment.callback');

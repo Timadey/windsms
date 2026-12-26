@@ -40,7 +40,7 @@ class SingleSmsService
         $provider = $this->smsService->resolveProvider($route)->name();
 
         $batch = DB::transaction(function () use ($user, $route, $provider, $data, $message, $pages, $pricePerPage, $phoneNumber, $subscriberId) {
-            $this->wallet->hold($user->id, $pages * $pricePerPage, $this->billing->describe("SMS to {$phoneNumber}", 1, $pages, $pricePerPage));
+            $this->wallet->hold($user->id, $pages * $pricePerPage, $this->billing->describe("SMS to {$phoneNumber}", 1, $pages, $pricePerPage), messages: 1);
 
             $batch = SmsBatch::create([
                 'user_id' => $user->id,

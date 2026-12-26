@@ -14,6 +14,7 @@ use App\Models\Tag;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Services\Wallet\CampaignQuoteService;
+use App\Services\Wallet\PaystackFee;
 use App\Services\Wallet\TopUpService;
 use App\Services\Wallet\WalletService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -51,14 +52,14 @@ class WalletTest extends TestCase
         ])]);
 
         app(TopUpService::class)->start($user, $kobo);
-        Http::assertSent(fn ($r) => $r['amount'] === $kobo && $r['currency'] === 'NGN');
+        Http::assertSent(fn ($r) => $r['amount'] === PaystackFee::totalFor($kobo) && $r['currency'] === 'NGN');
 
         return Transaction::latest('id')->first();
     }
 
     private function paid(Transaction $transaction, array $data = []): array
     {
-        return ['data' => $data + ['reference' => $transaction->reference, 'status' => 'success', 'amount' => $transaction->amount_kobo, 'currency' => 'NGN']];
+        return ['data' => $data + ['reference' => $transaction->reference, 'status' => 'success', 'amount' => $transaction->totalKobo(), 'currency' => 'NGN']];
     }
 
     private function webhook(array $payload, ?string $signature = null)
@@ -95,7 +96,7 @@ class WalletTest extends TestCase
 
     public function test_underpaid_or_foreign_currency_top_up_is_not_credited(): void
     {
-        foreach ([['amount' => 499_999], ['currency' => 'USD'], ['status' => 'failed']] as $data) {
+        foreach ([['amount' => 517_766], ['amount' => 500_000], ['currency' => 'USD'], ['status' => 'failed']] as $data) {
             $transaction = $this->startTopUp($user = $this->user());
             $this->assertFalse(app(TopUpService::class)->confirm($this->paid($transaction, $data))['success']);
             $this->assertSame(0, $user->fresh()->wallet_balance_kobo);
@@ -119,15 +120,15 @@ class WalletTest extends TestCase
         Http::fake(['api.paystack.co/*' => Http::response(['status' => true, 'data' => ['authorization_url' => 'https://checkout.paystack.com/x']])]);
         $user = $this->user(12_345);
 
-        $this->post(route('billing.top-up'), ['amount_kobo' => 500_000])->assertRedirect(route('login'));
-        $this->actingAs($user)->post(route('billing.top-up'), ['amount_kobo' => 9_999])->assertSessionHasErrors('amount_kobo');
-        $this->post(route('billing.top-up'), ['amount_kobo' => 500_000])->assertRedirect('https://checkout.paystack.com/x');
+        $this->post(route('billing.top-up.store'), ['amount_kobo' => 500_000])->assertRedirect(route('login'));
+        $this->actingAs($user)->post(route('billing.top-up.store'), ['amount_kobo' => 9_999])->assertSessionHasErrors('amount_kobo');
+        $this->post(route('billing.top-up.store'), ['amount_kobo' => 500_000])->assertRedirect('https://checkout.paystack.com/x');
 
         $this->user(999);
         $this->get(route('billing.index'))->assertInertia(fn ($page) => $page
             ->where('balanceKobo', 12_345)->where('prices.promotional', 699)
             ->has('entries.data', 1)->where('entries.data.0.amount_kobo', 12_345)
-            ->has('openPayments', 1));
+            ->where('unfinished.amount_kobo', 500_000));
     }
 
     public function test_the_same_money_cannot_be_held_twice(): void

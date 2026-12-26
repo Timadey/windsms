@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import PhoneLayout from '@/layouts/phone-layout';
 import { Link, usePage } from '@inertiajs/react';
 import { formatNaira } from '../lib/money.js';
-import billing from '../routes/billing/index.ts';
+import topUp from '../routes/billing/top-up/index.ts';
 import campaignRoutes from '../routes/campaigns/index.ts';
 import senderIds from '../routes/sender-ids/index.ts';
 import subscribers from '../routes/subscribers/index.ts';
@@ -41,7 +41,7 @@ function Checklist({ setup }) {
                 icon={<BrandIcon name="top-up" className="size-[22px]" />}
                 title="Top up your wallet"
                 hint="Card, transfer or USSD"
-                href={billing.index().url}
+                href={topUp.create().url}
                 done={setup.wallet}
             />
             <ActionRow
@@ -98,7 +98,7 @@ export default function Dashboard({ balanceKobo, pricePerPage, month, setup, cam
                             size="xl"
                             className="border-[1.5px] border-white bg-transparent text-white hover:bg-white/10"
                         >
-                            <Link href={billing.index().url}>Top up</Link>
+                            <Link href={topUp.create().url}>Top up</Link>
                         </Button>
                         <Button asChild size="xl" variant="onBlue">
                             <Link href={campaignRoutes.create().url}>New campaign</Link>
@@ -106,7 +106,7 @@ export default function Dashboard({ balanceKobo, pricePerPage, month, setup, cam
                     </div>
                 ) : (
                     <Button asChild size="xl" variant="onBlue" className="mt-4 w-full">
-                        <Link href={billing.index().url}>
+                        <Link href={topUp.create().url}>
                             <BrandIcon name="top-up" />
                             Top up wallet
                         </Link>

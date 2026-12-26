@@ -21,6 +21,7 @@ class WalletEntry extends Model
     protected $guarded = ['id'];
 
     protected $casts = [
+        'message_count' => 'integer',
         'amount_kobo' => 'integer',
         'balance_after_kobo' => 'integer',
     ];
@@ -28,6 +29,11 @@ class WalletEntry extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function transaction(): BelongsTo
+    {
+        return $this->belongsTo(Transaction::class);
     }
 
     public function campaign(): BelongsTo
