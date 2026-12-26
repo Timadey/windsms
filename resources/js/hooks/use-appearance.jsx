@@ -1,82 +1,32 @@
-import { useCallback, useEffect, useState } from 'react';
+import { update } from '@/routes/appearance';
+import { router } from '@inertiajs/react';
+import { useState } from 'react';
 
-const prefersDark = () => {
-    return false;
-    if (typeof window === 'undefined') {
-        return false;
-    }
+// app.blade.php puts the saved choice on <html> and sets the first colours, before
+// anything is drawn. From there on this file keeps them right.
+const root = document.documentElement;
+const phoneIsDark = window.matchMedia('(prefers-color-scheme: dark)');
 
-    return window.matchMedia('(prefers-color-scheme: dark)').matches;
+const paint = () => {
+    const { appearance } = root.dataset;
+    root.classList.toggle('dark', appearance === 'dark' || (appearance === 'system' && phoneIsDark.matches));
 };
 
-const setCookie = (name, value, days = 365) => {
-    if (typeof document === 'undefined') {
-        return;
-    }
-
-    const maxAge = days * 24 * 60 * 60;
-    document.cookie = `${name}=${value};path=/;max-age=${maxAge};SameSite=Lax`;
-};
-
-const applyTheme = (appearance) => {
-    const isDark =
-        appearance === 'dark' || (appearance === 'system' && prefersDark());
-
-    document.documentElement.classList.toggle('dark', isDark);
-    document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
-};
-
-const mediaQuery = () => {
-    if (typeof window === 'undefined') {
-        return null;
-    }
-
-    return window.matchMedia('(prefers-color-scheme: dark)');
-};
-
-const handleSystemThemeChange = () => {
-    const currentAppearance = localStorage.getItem('appearance');
-    applyTheme(currentAppearance || 'system');
-};
-
+/** Follows the phone when it changes over, at sunset for example. */
 export function initializeTheme() {
-    const savedAppearance = 'light';
-    // const savedAppearance = localStorage.getItem('appearance') || 'system';
-
-    applyTheme(savedAppearance);
-
-    // Add the event listener for system theme changes...
-    mediaQuery()?.addEventListener('change', handleSystemThemeChange);
+    phoneIsDark.addEventListener('change', paint);
 }
 
 export function useAppearance() {
-    const [appearance, setAppearance] = useState('system');
+    const [appearance, setAppearance] = useState(root.dataset.appearance);
 
-    const updateAppearance = useCallback((mode) => {
-        setAppearance(mode);
+    const choose = (value) => {
+        root.dataset.appearance = value;
+        paint();
+        setAppearance(value);
+        // Saved by the server, because iPhones forget cookies set by a script after a week.
+        router.put(update().url, { appearance: value }, { preserveScroll: true, preserveState: true, showProgress: false });
+    };
 
-        // Store in localStorage for client-side persistence...
-        localStorage.setItem('appearance', mode);
-
-        // Store in cookie for SSR...
-        setCookie('appearance', mode);
-
-        applyTheme(mode);
-    }, []);
-
-    useEffect(() => {
-        // const savedAppearance = localStorage.getItem('appearance');
-        const savedAppearance = 'light'; // use light regardless
-
-        // eslint-disable-next-line react-hooks/set-state-in-effect
-        updateAppearance(savedAppearance || 'system');
-
-        return () =>
-            mediaQuery()?.removeEventListener(
-                'change',
-                handleSystemThemeChange,
-            );
-    }, [updateAppearance]);
-
-    return { appearance, updateAppearance };
+    return [appearance, choose];
 }

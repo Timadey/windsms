@@ -40,7 +40,7 @@ export default function AccountMenu({ name }) {
         >
             <ActionRow icon={<BrandIcon name="sender-id" className="size-[22px]" />} title="Sender IDs" hint="The names your customers see" href={senderIds.index().url} />
             <ActionRow icon={<MessageSquare />} title="Single SMS" hint="Send one message to one person" href={singleSms.index().url} />
-            <ActionRow icon={<Settings />} title="Settings" hint="Your details and password" href={profile().url} />
+            <ActionRow icon={<Settings />} title="Settings" hint="Your details, password and theme" href={profile().url} />
             {auth.isAdmin && (
                 <>
                     <ActionRow icon={<ShieldCheck />} title="Approve sender IDs" hint="Admin" href={admin.senderIds.index().url} />

@@ -64,9 +64,4 @@ class SingleSmsTest extends TestCase
             ->has('messages.data.0', fn ($m) => $m->where('text', 'Just you')->where('state', 'delivered')->where('refunded', false)
                 ->hasAll(['id', 'name', 'phone', 'reason', 'price_kobo', 'at'])));
     }
-
-    public function test_old_settings_links_still_lead_somewhere(): void
-    {
-        $this->get('/settings/appearance')->assertRedirect('/settings/profile');
-    }
 }

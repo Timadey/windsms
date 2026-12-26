@@ -98,7 +98,7 @@ export default function Message({ message, senderId, senderIds, sharedSender, ve
                 )}
             </div>
 
-            <section className="flex flex-col gap-3 rounded-2xl bg-ink p-4 text-white">
+            <section className="flex flex-col gap-3 rounded-2xl bg-panel p-4 text-white">
                 <div className="flex items-start gap-3">
                     <Kito pose="mixing" onBlue className="w-10" />
                     <div>

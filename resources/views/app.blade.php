@@ -1,19 +1,28 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" @class(['dark' => ($appearance ?? 'system') == 'dark'])>
+@php($chosen = request()->cookie('appearance'))
+@php($appearance = in_array($chosen, ['light', 'dark'], true) ? $chosen : 'system')
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-appearance="{{ $appearance }}" @class(['dark' => $appearance === 'dark'])>
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
-        {{-- The app always runs light for now (use-appearance.jsx), so a phone in dark mode must not
-             start dark here: the page would flash from dark to light. --}}
+        {{-- Before anything is drawn, so a dark phone never flashes light. use-appearance.jsx takes over from here. --}}
+        @if ($appearance === 'system')
+            <script>
+                document.documentElement.classList.toggle('dark', matchMedia('(prefers-color-scheme: dark)').matches);
+            </script>
+        @endif
+
         {{-- Inline style to set the HTML background color based on our theme in app.css --}}
         <style>
             html {
                 background-color: #f5f9ff;
+                color-scheme: light;
             }
 
             html.dark {
                 background-color: #0b1e3a;
+                color-scheme: dark;
             }
         </style>
 

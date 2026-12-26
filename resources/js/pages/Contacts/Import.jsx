@@ -75,7 +75,7 @@ export default function Import({ source, ready, existing, repeats, problems, pro
             <ul className="flex flex-col gap-2">
                 <Line icon={CheckCheck} tone="bg-success-bg text-success">{number(ready)} ready to save</Line>
                 {existing > 0 && (
-                    <Line icon={RefreshCw} tone="bg-[#eef2f7] text-muted-foreground">
+                    <Line icon={RefreshCw} tone="bg-quiet text-muted-foreground">
                         {number(existing)} already in your contacts, {form.data.group ? 'added to the group only' : 'skipped'}
                     </Line>
                 )}
@@ -120,7 +120,7 @@ export default function Import({ source, ready, existing, repeats, problems, pro
                 <label htmlFor="group" className="text-[13px] font-semibold text-muted-foreground">Add them to</label>
                 <div className={cn(fieldBox, 'relative')}>
                     {!isNew && form.data.group && (
-                        <span className="ml-3 size-2.5 shrink-0 rounded-full" style={{ background: chosen?.color || 'var(--color-breeze)' }} />
+                        <span className="ml-3 size-2.5 shrink-0 rounded-full dark:ring-1 dark:ring-white/40" style={{ background: chosen?.color || 'var(--color-breeze)' }} />
                     )}
                     <select
                         id="group"

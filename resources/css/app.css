@@ -30,6 +30,8 @@
     --color-warning-bg: var(--warning-bg);
     --color-danger: var(--destructive);
     --color-danger-bg: var(--danger-bg);
+    --color-quiet: var(--quiet);
+    --color-panel: var(--panel); /* navy blocks with white text */
 
     --font-display:
         'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
@@ -113,6 +115,8 @@
     --destructive: #b4372a;
     --destructive-foreground: #ffffff;
     --danger-bg: #fbeae8;
+    --quiet: #eef2f7;
+    --panel: #0b1e3a;
 
     --radius: 0.75rem;
 
@@ -160,6 +164,8 @@
     --destructive: #ff9c90;
     --destructive-foreground: #0b1e3a;
     --danger-bg: #47262f;
+    --quiet: #22395c;
+    --panel: #1a3760;
 
     --chart-1: #7cc4ff;
     --chart-2: #1b66c9;

@@ -202,7 +202,7 @@ export default function Show({ campaign, summary, unpaid, live }) {
                     </div>
                     <dl className="flex gap-2 [&>div]:flex [&>div]:flex-col">
                         <Tile value={summary.delivered} label="Delivered" className="bg-success-bg text-success" />
-                        <Tile value={summary.awaiting} label="Awaiting" className="bg-muted text-[#0f4c99]" />
+                        <Tile value={summary.awaiting} label="Awaiting" className="bg-muted text-[#0f4c99] dark:text-secondary-foreground" />
                         <Tile value={summary.failed} label="Failed" className="bg-danger-bg text-danger" />
                     </dl>
                     {summary.awaiting > 0 && (

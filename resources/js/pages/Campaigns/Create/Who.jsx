@@ -185,7 +185,7 @@ export default function Who({ groups, contacts, draft, started }) {
 function Group({ color, name, count }) {
     return (
         <>
-            <span className="size-2.5 shrink-0 rounded-full" style={{ background: color || 'var(--color-breeze)' }} />
+            <span className="size-2.5 shrink-0 rounded-full dark:ring-1 dark:ring-white/40" style={{ background: color || 'var(--color-breeze)' }} />
             <span className="min-w-0 flex-1 truncate text-[15px] font-bold">{name}</span>
             <span className="text-sm font-semibold text-muted-foreground tabular-nums">{number(count)}</span>
         </>

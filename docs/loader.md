@@ -36,8 +36,7 @@ still logo fading gently in and out instead.
    time sends no `start`; the phone tabs do this on a slow network.
 3. **Buttons.** `Spinner` wraps Breeze, so every button that had a spinner has it.
 
-The app always runs light for now, so `app.blade.php` no longer follows the phone's dark setting: the splash would
-have been dark and then snapped to a light page. The dark styles are ready for when dark mode is turned on.
+Light or dark is settled in `app.blade.php` before the splash is drawn: the choice from Settings, or the device's own.
 
 ## Notes
 

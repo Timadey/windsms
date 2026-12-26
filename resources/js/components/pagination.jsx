@@ -22,7 +22,7 @@ export default function Pagination({ links = [] }) {
                             'inline-flex min-h-11 items-center px-3 rounded-lg md:min-h-9 border transition-all duration-200',
                             'focus:outline-none focus:ring-2 focus:ring-primary',
                             link.active
-                                ? 'bg-primary border-primary text-white '
+                                ? 'bg-primary border-primary text-primary-foreground '
                                 : 'border-border bg-card text-foreground hover:bg-muted hover:border-primary hover:text-primary     ',
                             !link.url && 'cursor-not-allowed opacity-50'
                         )}

@@ -76,7 +76,7 @@ export default function Welcome({ canRegister = true, prices }) {
             </header>
 
             <main>
-                <section className="bg-ink text-white">
+                <section className="bg-panel text-white">
                     <div className={cn(wrap, 'grid gap-4 py-9 md:grid-cols-2 md:items-center md:gap-16 md:py-20')}>
                         <div className="flex flex-col gap-4">
                             <p className="text-xs font-bold tracking-[0.1em] text-sky">AI MIXER</p>
