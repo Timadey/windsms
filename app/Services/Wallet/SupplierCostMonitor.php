@@ -5,6 +5,8 @@ namespace App\Services\Wallet;
 use App\Enums\SmsRoute;
 use App\Models\SmsBatch;
 use App\Models\SupplierCostAlert;
+use App\Notifications\SupplierCostChanged;
+use App\Notifications\TeamEmail;
 use App\Services\Sms\SmsService;
 
 /**
@@ -41,10 +43,17 @@ class SupplierCostMonitor
         if ($open) {
             $open->update($values);
 
+            if ($open->wasChanged('observed_kobo')) {
+                TeamEmail::toTeam(new SupplierCostChanged($open));
+            }
+
             return $open;
         }
 
-        return SupplierCostAlert::create($values + ['route' => $route, 'provider' => $provider]);
+        $alert = SupplierCostAlert::create($values + ['route' => $route, 'provider' => $provider]);
+        TeamEmail::toTeam(new SupplierCostChanged($alert));
+
+        return $alert;
     }
 
     /**
