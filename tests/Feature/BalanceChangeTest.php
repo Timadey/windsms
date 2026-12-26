@@ -116,6 +116,9 @@ class BalanceChangeTest extends TestCase
 
     public function test_the_limits_hold(): void
     {
+        $this->change(['amount_kobo' => 500_001])->assertSessionHasErrors(['amount_kobo' => 'One change can be up to ₦5,000.00.']);
+        $this->assertUntouched();
+
         config(['wallet.admin_change' => ['max_kobo' => 60_000, 'daily_kobo' => 100_000]]);
         $this->change(['amount_kobo' => 60_001])->assertSessionHasErrors('amount_kobo');
         $this->change(['amount_kobo' => -500])->assertSessionHasErrors('amount_kobo');
