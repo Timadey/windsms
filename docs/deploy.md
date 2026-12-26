@@ -97,6 +97,6 @@ docker compose --env-file <file> -f docker-compose.yml -f <override> up --build
 - API keys are stored as hashes made with `APP_KEY`, and webhook secrets are encrypted with it. Changing `APP_KEY` stops every customer's key.
 - Check that `api-worker` is running after a deploy. It is a second queue worker, so a customer's slow server never holds up sending.
 - To stop one customer: Admin, Customers, open them, then **Switch the API off** or revoke a key. Their messages waiting to go out are refunded.
-- New API customers can send 1,000 live messages a day for 7 days. The same place has **Lift the new account limit**.
+- New API customers can send 10,000 live messages in the 24 hours after their first live key, then there is no limit (`new_account` in `config/api.php`). The same place has **Lift the new account limit**.
 - Names of banks, networks and agencies cannot be requested as sender IDs. The list is in Admin Settings, under **Protected sender names**.
 - After changing an endpoint, run `php artisan docs:build` and commit `resources/docs`. A test fails if they are out of step.

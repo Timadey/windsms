@@ -7,7 +7,7 @@ Where the build differs from the text below:
 - **Address:** the docs and error links use whatever `APP_URL` is, not `windsms.com`.
 - **Docs:** Scribe writes the OpenAPI file, the Postman collection and the reference data from the code (`php artisan docs:build`), and they are committed in `resources/docs`. The pages themselves are ours, because Scribe's need scripts from other sites, which our security rules block. A test fails if the reference and the routes differ, so nothing is generated in the Docker build.
 - **Idempotency:** only successful answers are kept. A refused request changed nothing, so its key can be used again once the request is fixed.
-- **Extra error codes:** `daily_account_limit` for the new account limit, and `sender_id_protected` for names that look like a brand.
+- **Extra error codes:** `new_account_limit` for the new account limit, and `sender_id_protected` for names that look like a brand.
 - **Sender ID blocklist:** built now, not left for later. Admins edit the list in Admin Settings.
 - **Test mode:** promotional messages are not held at night, and `from` can be left out before there is any sender ID.
 - **Queues:** Redis is already in use. Webhooks have a worker of their own (`api-worker`) instead of Horizon.
@@ -471,7 +471,7 @@ Timothy agreed to every suggestion below on 26 December 2026, so these are the r
 | 2 | The cap of 10 single messages to one number a day | Keep it for API sends on both routes |
 | 3 | Promotional API sends outside 8am to 8pm Lagos time (campaigns already keep to those hours) | Hold them and send at 8am, status `queued` with `scheduled_for`. Corporate always goes at once |
 | 4 | Retry an API message the supplier refused | Retry promotional for up to 15 minutes. Never retry corporate, since a late OTP is useless |
-| 5 | Who gets live keys | Any verified account at once, as first campaigns don’t wait for approval, with 1,000 API messages a day for the first 7 days that an admin can lift |
+| 5 | Who gets live keys | Any verified account at once, as first campaigns don’t wait for approval, with up to 10,000 API messages in the 24 hours after the first live key, then no limit. An admin can lift it sooner (was 1,000 a day for 7 days; loosened so people can start without friction) |
 | 6 | Rate limits | 10 sends a second and 20 other requests a second per account |
 | 7 | Pending sender IDs in test mode | Allow them |
 | 8 | `Idempotency-Key` on sends | Optional, but in every example and SDK |

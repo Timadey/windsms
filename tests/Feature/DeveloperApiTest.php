@@ -207,15 +207,15 @@ class DeveloperApiTest extends TestCase
         $this->assertRefused($this->api('POST', 'messages', $this->body(['to' => ['08021234567', '08031234567']])), 'daily_number_limit', 'to');
         $this->assertSame(10, CampaignLog::count());
 
-        config(['api.new_account.messages_daily' => 11]);
+        config(['api.new_account.messages' => 11]);
         $two = $this->body(['to' => ['08021234567', '08021234568']]);
-        $this->assertRefused($this->api('POST', 'messages', $two), 'daily_account_limit');
+        $this->assertRefused($this->api('POST', 'messages', $two), 'new_account_limit');
 
         $this->user->forceFill(['api_limit_lifted_at' => now()])->save();
         $this->api('POST', 'messages', $two)->assertStatus(202);
 
         $this->user->forceFill(['api_limit_lifted_at' => null])->save();
-        $this->live->forceFill(['created_at' => now()->subDays(8)])->save();
+        $this->live->forceFill(['created_at' => now()->subHours(25)])->save();
         $this->travel(2)->seconds();
         $this->api('POST', 'messages', $two)->assertStatus(202);
     }

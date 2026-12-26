@@ -169,20 +169,19 @@ class SingleSmsService
             return;
         }
 
-        ['messages_daily' => $limit, 'days' => $days] = config('api.new_account');
+        ['messages' => $limit, 'hours' => $hours] = config('api.new_account');
         $since = $sms->user->apiKeys()->where('mode', ApiKey::LIVE)->min('created_at');
 
-        if ($since && now()->parse($since)->lt(now()->subDays($days))) {
+        if ($since && now()->parse($since)->lt(now()->subHours($hours))) {
             return;
         }
 
-        $today = CampaignLog::where('user_id', $sms->user->id)->whereNotNull('public_id')
-            ->where('created_at', '>=', today())->where('status', '!=', 'failed')->count();
+        $sent = CampaignLog::where('user_id', $sms->user->id)->whereNotNull('public_id')->where('status', '!=', 'failed')->count();
 
-        if ($today + count($sms->numbers) > $limit) {
-            throw new RefusedException('daily_account_limit', sprintf(
-                'New accounts can send %s API messages a day in the first %d days, and you have sent %s today. Contact support to have this lifted.',
-                number_format($limit), $days, number_format($today),
+        if ($sent + count($sms->numbers) > $limit) {
+            throw new RefusedException('new_account_limit', sprintf(
+                'New accounts can send %s live API messages in the first %d hours, and you have sent %s. Try again after that, or contact support to have this lifted now.',
+                number_format($limit), $hours, number_format($sent),
             ));
         }
     }

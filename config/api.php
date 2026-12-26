@@ -14,8 +14,8 @@ return [
     ],
     'bad_keys_per_minute' => 20, // From one address.
 
-    // Live messages in a day for accounts that only just got a live key.
-    'new_account' => ['messages_daily' => 1000, 'days' => 7],
+    // Live messages an account can send in the first hours after its first live key.
+    'new_account' => ['messages' => 10_000, 'hours' => 24],
 
     // Minutes the supplier's refusal of a promo message is worth trying again.
     'retry_promotional_minutes' => 15,

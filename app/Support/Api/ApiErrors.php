@@ -34,7 +34,7 @@ class ApiErrors
         'message_empty' => [422, 'invalid_request_error', 'text is missing or empty.'],
         'too_many_recipients' => [422, 'invalid_request_error', 'One request can hold up to 1,000 numbers. Split longer lists.'],
         'daily_number_limit' => [422, 'invalid_request_error', 'One of the numbers already got the most messages you can send it in a day.'],
-        'daily_account_limit' => [422, 'invalid_request_error', 'New accounts can send 1,000 live API messages a day in their first 7 days. Contact support to have this lifted.'],
+        'new_account_limit' => [422, 'invalid_request_error', 'New accounts can send 10,000 live API messages in the 24 hours after making their first live key. After that there is no such limit. Contact support to have it lifted sooner.'],
         'route_not_priced' => [422, 'invalid_request_error', 'This route is not open yet.'],
         'sender_id_protected' => [422, 'invalid_request_error', 'The name looks like a well-known brand. If it is yours, contact support.'],
         'idempotency_key_reused' => [422, 'invalid_request_error', 'This Idempotency-Key was already used with a different request. Use a new key for each new request.'],

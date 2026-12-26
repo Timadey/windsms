@@ -76,7 +76,7 @@ const pages = {
                 'Give each server its own key, so you can revoke one without stopping the others. You can have 10.',
                 'If a key may have leaked, revoke it on the Developers page. It stops working at once.',
             ]} />
-            <P>New accounts can send 1,000 live messages a day through the API for the first 7 days. If you need more sooner, contact support.</P>
+            <P>You can go live straight away. In the 24 hours after you make your first live key you can send up to 10,000 live messages through the API; after that there is no such limit. If you need more sooner, contact support.</P>
         </>
     )],
     'test-mode': ['Test mode', () => (
@@ -210,7 +210,7 @@ webhook-signature: v1,K5oZfzN95Z9UVu1EsfQmfVNQhnkZ2pj9o9NDN/H/pI4=
             <H2>Daily limits</H2>
             <List items={[
                 'One number can get 10 messages a day from you, counting ones sent from your dashboard, but not campaigns.',
-                'New accounts can send 1,000 live API messages a day for the first 7 days.',
+                'New accounts can send 10,000 live API messages in the 24 hours after making their first live key. After that there is no such limit.',
             ]} />
         </>
     )],
