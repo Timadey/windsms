@@ -74,7 +74,7 @@ class StoreCampaignRequest extends FormRequest
         return [
             'message.required' => 'Write your message first.',
             'sender_id.required' => $this->input('route') === SmsRoute::Corporate->value
-                ? 'The corporate route needs a sender ID approved for corporate use.'
+                ? 'Important updates need a sender ID approved for them.'
                 : 'You need your own approved sender ID to send this.',
             'sender_id.exists' => 'This sender ID is not approved for the selected route.',
             'recipient_type.required' => 'Choose who should get it.',

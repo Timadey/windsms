@@ -117,8 +117,8 @@ const pages = {
         <>
             <P>You pay for each page, to each person. These are the prices now, and <C>GET /v1/pricing</C> always has the latest.</P>
             <Terms rows={[
-                ['promotional', prices.promotional ? `${formatNaira(prices.promotional)} a page` : 'Not open yet', 'offers and news'],
-                ['corporate', prices.corporate ? `${formatNaira(prices.corporate)} a page` : 'Not open yet', 'login codes and alerts, also reaches Do Not Disturb'],
+                ['promotional', prices.promotional ? `${formatNaira(prices.promotional)} a page` : 'Not open yet', 'offers and news. The dashboard calls it Offers and news'],
+                ['corporate', prices.corporate ? `${formatNaira(prices.corporate)} a page` : 'Not open yet', 'login codes, receipts and alerts, not adverts. Also reaches Do Not Disturb. The dashboard calls it Important updates'],
             ]} />
             <H2>Pages</H2>
             <P>A plain message fits 160 characters on one page, or 153 on each of several. With any character outside the basic set, such as ₦, emoji or ẹ, it is 70, or 67 on each of several. A message can have up to 3 pages.</P>

@@ -54,7 +54,7 @@ class CustomerController extends Controller
         return Inertia::render('admin/customers/index', compact('customers', 'search', 'filter'));
     }
 
-    public function show(User $user)
+    public function show(Request $request, User $user)
     {
         $messages = CampaignLog::where('user_id', $user->id)->toBase()
             ->selectRaw('COUNT(*) as total')
@@ -82,6 +82,8 @@ class CustomerController extends Controller
                 'delivered' => (int) $messages->delivered,
                 'failed' => (int) $messages->failed,
             ],
+            // What this admin may do to the balance, or null for their own.
+            'balanceChange' => $user->is($request->user()) ? null : ['max_kobo' => config('wallet.admin_change.max_kobo')],
             'api' => [
                 'enabled' => $user->api_disabled_at === null,
                 'limit_lifted' => $user->api_limit_lifted_at !== null,

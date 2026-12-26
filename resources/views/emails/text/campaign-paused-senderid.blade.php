@@ -1,7 +1,7 @@
 {!! $campaignName !!} is paused
 ==============================
 
-Hi {!! $firstName !!}, it was time to send this campaign, but the sender ID {!! $senderId !!} isn't approved for the {!! $route !!} route any more. Nothing has gone out and you haven't been charged.
+Hi {!! $firstName !!}, it was time to send this campaign, but the sender ID {!! $senderId !!} isn't approved for {!! $route !!} any more. Nothing has gone out and you haven't been charged.
 
 To send it, make the campaign again with a sender ID that is approved. If this one is approved again, just open the campaign and tap Send now.
 

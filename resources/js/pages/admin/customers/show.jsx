@@ -1,3 +1,4 @@
+import ChangeBalance from '@/components/admin/change-balance.jsx';
 import { Stat, StatGrid, count, share } from '@/components/admin/stats.jsx';
 import Chip from '@/components/phone/chip.jsx';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -102,7 +103,7 @@ function ApiAccess({ customer, api }) {
     );
 }
 
-export default function Customer({ customer, totals, senderIds, campaigns, payments: paid, wallet, api }) {
+export default function Customer({ customer, totals, senderIds, campaigns, payments: paid, wallet, api, balanceChange }) {
     const details = [
         ['Email', `${customer.email}${customer.verified ? '' : ' (not confirmed)'}`],
         ['Phone', customer.phone ?? 'Not given'],
@@ -137,6 +138,15 @@ export default function Customer({ customer, totals, senderIds, campaigns, payme
                     <Stat label="Spent" value={formatNaira(totals.spent_kobo)} note={`${formatNaira(totals.refunded_kobo)} refunded`} />
                     <Stat label="Messages" value={count(totals.messages)} note={`${share(totals.delivered, totals.messages)} delivered, ${count(totals.failed)} failed`} />
                 </StatGrid>
+
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                    {balanceChange ? (
+                        <ChangeBalance customer={customer} maxKobo={balanceChange.max_kobo} />
+                    ) : (
+                        <p className="text-sm text-muted-foreground">This is you. Another admin has to change your balance.</p>
+                    )}
+                    <Link href={`/admin/balance-changes?customer=${customer.id}`} className="text-sm font-semibold text-primary underline">Past balance changes</Link>
+                </div>
 
                 <div className="grid items-start gap-6 lg:grid-cols-2">
                     <Card>
@@ -197,7 +207,10 @@ export default function Customer({ customer, totals, senderIds, campaigns, payme
                     <Section title="Wallet history" description="The latest 15." items={wallet} empty="Nothing yet.">
                         {(entry) => (
                             <>
-                                <Main title={entry.description}>{formatWhen(entry.at)}</Main>
+                                <Main title={entry.type === 'adjustment' ? (entry.amount_kobo > 0 ? 'Credited by admin' : 'Debited by admin') : entry.description}>
+                                    {entry.type === 'adjustment' && <span className="block">{entry.description}</span>}
+                                    {formatWhen(entry.at)}
+                                </Main>
                                 <span className="shrink-0 text-right tabular-nums">
                                     <span className="block font-bold">{entry.amount_kobo > 0 ? '+' : '−'}{formatNaira(Math.abs(entry.amount_kobo))}</span>
                                     <span className="block text-muted-foreground">{formatNaira(entry.balance_after_kobo)}</span>

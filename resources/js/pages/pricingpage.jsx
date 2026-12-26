@@ -3,6 +3,7 @@ import Price from '@/components/site/price';
 import { StartPanel } from '@/components/site/start';
 import SiteLayout from '@/layouts/site-layout';
 import { Check } from 'lucide-react';
+import { routeHints, routeNames } from '../lib/routes.js';
 
 const amounts = [2_000, 5_000, 10_000, 50_000];
 
@@ -18,13 +19,13 @@ const included = [
 const rules = [
     ['What is a page?', 'Up to 160 characters. Longer messages, or ones with emoji, use more pages, and we show you the count as you type.'],
     ['What if a message fails?', 'Once the network confirms it failed, its cost goes back into your wallet.'],
-    ['What happens to numbers on DND?', 'Promo messages can’t reach them. The Corporate route can, for alerts and important updates.'],
+    ['What if someone has blocked marketing SMS?', 'Offers and news can’t reach them. Important updates can, such as login codes and receipts. You may know this block as Do Not Disturb, or DND.'],
     ['Are there other fees?', 'A provider fee is added when you top up. You see it before you pay, and the full amount you chose goes into your wallet. There is no monthly fee.'],
     ['What is a sender ID?', 'The name your customers see instead of a number, like BisiBakes. We get it approved for you in 24 to 72 hours.'],
 ];
 
 export default function Pricing({ prices }) {
-    const columns = [['Promo', prices.promotional], ['Corporate', prices.corporate]].filter(([, kobo]) => kobo);
+    const columns = [[routeNames.promotional, prices.promotional], [routeNames.corporate, prices.corporate]].filter(([, kobo]) => kobo);
 
     return (
         <SiteLayout
@@ -34,8 +35,8 @@ export default function Pricing({ prices }) {
             lead="Top up in naira and pay per page. No monthly fee, and your money back for messages that fail."
         >
             <section aria-label="Prices" className="flex gap-2.5 md:gap-5">
-                <Price name="Promo" kobo={prices.promotional} use="Offers and news. Won’t reach numbers on Do Not Disturb." />
-                <Price name="Corporate" kobo={prices.corporate} use="Alerts and OTPs. Reaches Do Not Disturb numbers too." dark />
+                <Price name={routeNames.promotional} kobo={prices.promotional} use={routeHints.promotional} also="promo" />
+                <Price name={routeNames.corporate} kobo={prices.corporate} use={routeHints.corporate} also="corporate" dark />
             </section>
 
             {columns.length > 0 && (

@@ -77,7 +77,7 @@ function Received({ payment, newBalanceKobo, messages, next }) {
                     {whole(payment.amount_kobo)} added
                 </h1>
                 <p className="text-[15px] text-muted-foreground">
-                    {messages > 0 && `That's about ${number(messages)} promo messages. `}You're good to go.
+                    {messages > 0 && `That's about ${number(messages)} offer messages. `}You're good to go.
                 </p>
                 <Summary>
                     <SummaryRow label="New balance">{formatNaira(newBalanceKobo)}</SummaryRow>

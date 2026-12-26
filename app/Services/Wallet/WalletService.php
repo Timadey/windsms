@@ -26,10 +26,33 @@ class WalletService
         $this->credit($transaction->user_id, $transaction->amount_kobo, WalletEntry::TOP_UP, 'Wallet top-up', transaction: $transaction);
     }
 
-    /** Manual correction or bonus. */
+    /** Money from outside the admin pages, such as in tests. Admins go through change(). */
     public function adjust(User $user, int $kobo, string $description): void
     {
         $this->credit($user->id, $kobo, WalletEntry::ADJUSTMENT, $description);
+    }
+
+    /**
+     * An admin's change: above zero adds, below zero deducts. Only
+     * BalanceChangeService calls this, as it checks who may and keeps the record.
+     *
+     * @throws InsufficientBalanceException when there is less than that to deduct
+     */
+    public function change(int $userId, int $signedKobo, string $reason): WalletEntry
+    {
+        $this->assertPositive(abs($signedKobo));
+
+        return DB::transaction(function () use ($userId, $signedKobo, $reason) {
+            $changed = DB::table('users')->where('id', $userId)
+                ->when($signedKobo < 0, fn ($query) => $query->where('wallet_balance_kobo', '>=', -$signedKobo))
+                ->update(['wallet_balance_kobo' => DB::raw("wallet_balance_kobo + ({$signedKobo})")]);
+
+            if ($changed !== 1) {
+                throw new InsufficientBalanceException(abs($signedKobo), $this->balance($userId));
+            }
+
+            return $this->record($userId, WalletEntry::ADJUSTMENT, $signedKobo, $reason);
+        });
     }
 
     /**
@@ -120,9 +143,9 @@ class WalletService
         }
     }
 
-    private function record(int $userId, string $type, int $signedKobo, string $description, ?Campaign $campaign = null, ?Transaction $transaction = null, ?int $messages = null): void
+    private function record(int $userId, string $type, int $signedKobo, string $description, ?Campaign $campaign = null, ?Transaction $transaction = null, ?int $messages = null): WalletEntry
     {
-        WalletEntry::create([
+        return WalletEntry::create([
             'user_id' => $userId,
             'type' => $type,
             'amount_kobo' => $signedKobo,

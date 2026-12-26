@@ -16,6 +16,7 @@ class WalletEntry extends Model
 
     public const REFUND = 'refund';
 
+    /** Credited or debited by an admin; see BalanceChange. */
     public const ADJUSTMENT = 'adjustment';
 
     /** A top up the bank took back. */

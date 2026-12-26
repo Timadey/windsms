@@ -7,6 +7,7 @@ import { Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 import { senderStates } from '../../lib/sender-states.js';
 import { formatWhen } from '../../lib/when.js';
+import { routeNames } from '../../lib/routes.js';
 import campaigns from '../../routes/campaigns/index.ts';
 import senderIds from '../../routes/sender-ids/index.ts';
 
@@ -57,7 +58,7 @@ export default function SenderId({ senderId }) {
             )}
             <Summary>
                 {status === 'approved' && (
-                    <SummaryRow label="Works on">{senderId.corporate_approved_at ? 'Promo and Corporate' : 'Promo'}</SummaryRow>
+                    <SummaryRow label="Works on">{senderId.corporate_approved_at ? `${routeNames.promotional}, ${routeNames.corporate}` : routeNames.promotional}</SummaryRow>
                 )}
                 <SummaryRow label="Requested">{formatWhen(senderId.created_at)}</SummaryRow>
                 {senderId.approved_at && <SummaryRow label="Approved">{formatWhen(senderId.approved_at)}</SummaryRow>}

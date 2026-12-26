@@ -9,6 +9,7 @@ import { RefreshCw } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { formatNaira } from '../../lib/money.js';
 import { formatWhen } from '../../lib/when.js';
+import { routeNames } from '../../lib/routes.js';
 import topUp from '../../routes/billing/top-up/index.ts';
 import campaigns from '../../routes/campaigns/index.ts';
 
@@ -130,7 +131,7 @@ function Details({ campaign, summary }) {
     const waiting = ['scheduled', 'repeats', 'paused'].includes(campaign.stage);
     const items = [
         ['From', campaign.sender_id],
-        ['Route', campaign.route === 'corporate' ? 'Corporate' : 'Promo'],
+        ['Kind', routeNames[campaign.route]],
         [waiting ? 'Goes out' : 'Started', campaign.stage === 'paused' ? 'When you send it' : formatWhen(campaign.at)],
         waiting ? ['People', number(campaign.total_recipients)] : ['Charged', formatNaira(summary.cost_kobo)],
         campaign.recurrence_type && ['Repeats', repeats[campaign.recurrence_type]],

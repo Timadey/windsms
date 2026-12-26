@@ -2,7 +2,6 @@
 
 namespace App\Notifications;
 
-use App\Enums\SmsRoute;
 use App\Models\Campaign;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -30,7 +29,7 @@ class CampaignDeliveryReport extends BrandedEmail implements ShouldQueue
             'awaitingPct' => (string) $share[1],
             'failedPct' => (string) $share[2],
             'sentAt' => self::when(Carbon::parse($this->campaign->logs()->min('sent_at') ?? $this->campaign->completed_at)),
-            'route' => $this->campaign->route === SmsRoute::Corporate ? 'Corporate' : 'Promo',
+            'route' => $this->campaign->route->label(),
             'cost' => formatNaira($s['cost_kobo']),
             'refundedAmount' => $s['refunded_kobo'] ? formatNaira($s['refunded_kobo']) : null,
             'checkingCount' => $s['checking'] ? number_format($s['checking']) : null,

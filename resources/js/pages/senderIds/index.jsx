@@ -8,6 +8,7 @@ import { Link } from '@inertiajs/react';
 import { ChevronRight, Plus } from 'lucide-react';
 import { senderStates } from '../../lib/sender-states.js';
 import { formatDay } from '../../lib/when.js';
+import { routeNames } from '../../lib/routes.js';
 import senderIdRoutes from '../../routes/sender-ids/index.ts';
 
 export default function SenderIds({ senderIds }) {
@@ -52,7 +53,7 @@ export default function SenderIds({ senderIds }) {
                                         <span className="min-w-0 flex-1">
                                             <span className="block truncate text-base font-bold">{sender.sender_id}</span>
                                             <span className="block text-[13px] text-muted-foreground">
-                                                {sender.corporate_approved_at ? 'Promo and Corporate' : `Requested ${formatDay(sender.created_at)}`}
+                                                {sender.corporate_approved_at ? `${routeNames.promotional}, ${routeNames.corporate}` : `Requested ${formatDay(sender.created_at)}`}
                                             </span>
                                         </span>
                                         <Chip tone={state.tone}>{state.label}</Chip>

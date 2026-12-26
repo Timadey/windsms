@@ -55,7 +55,7 @@ class NoticeEmailsTest extends TestCase
         $wallet->hold($this->user->id, 115_000, 'Sale');
 
         $email = $this->email('Your windsms wallet is running light', $this->user->email);
-        $this->assertSays($email, '₦850.00 left, about 121 promo messages.', 'Boxing Day is scheduled for 27 Dec 2026, 11:00 AM and needs about ₦14.00');
+        $this->assertSays($email, '₦850.00 left, about 121 offer messages.', 'Boxing Day is scheduled for 27 Dec 2026, 11:00 AM and needs about ₦14.00');
         $this->assertLinksTo($email, route('billing.top-up.create'));
         $this->assertLinksTo($email, route('billing.index'));
     }

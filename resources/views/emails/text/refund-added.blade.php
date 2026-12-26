@@ -8,7 +8,7 @@ Failed messages: {!! $failedCount !!}
 Refunded: {!! $refundAmount !!}
 New balance: {!! $newBalance !!}
 
-Most failures are numbers that are switched off, no longer in use, or on Do Not Disturb for promo messages. The report shows the reason for each one.
+Most failures are numbers that are switched off, no longer in use, or have blocked marketing SMS. The report shows the reason for each one.
 
 See which numbers failed: {!! $reportUrl !!}
 

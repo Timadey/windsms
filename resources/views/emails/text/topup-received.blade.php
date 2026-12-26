@@ -1,7 +1,7 @@
 {!! $amountCredited !!} added
 ==============================
 
-Hi {!! $firstName !!}, your top-up is in. @if($approxMessages)That's about {!! $approxMessages !!} promo messages. @endif
+Hi {!! $firstName !!}, your top-up is in. @if($approxMessages)That's about {!! $approxMessages !!} offer messages. @endif
 You're good to go.
 
 Goes into your wallet: {!! $amountCredited !!}

@@ -1,0 +1,1 @@
+const e={promotional:"Offers and news",corporate:"Important updates"},o={promotional:"Sales, greetings, events and announcements. People who have blocked marketing SMS won’t get it.",corporate:"Login codes, receipts, delivery updates and reminders. Reaches people who have blocked marketing SMS too. Not for adverts."};export{o as a,e as r};

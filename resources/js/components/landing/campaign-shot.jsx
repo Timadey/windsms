@@ -3,6 +3,7 @@ import { number } from '@/components/phone/campaign-row';
 import Chip from '@/components/phone/chip';
 import { ChevronLeft, RefreshCw } from 'lucide-react';
 import { formatNaira } from '../../lib/money.js';
+import { routeNames } from '../../lib/routes.js';
 
 const delivered = 744;
 const awaiting = 470;
@@ -21,7 +22,7 @@ const tiles = [
 export default function CampaignShot({ pageKobo }) {
     const details = [
         ['From', 'BisiBakes'],
-        ['Route', 'Promo'],
+        ['Kind', routeNames.promotional],
         ['Started', 'Today, 9:02 AM'],
         ['Charged', formatNaira(total * pageKobo)],
     ];

@@ -13,6 +13,7 @@ import { Bell } from 'lucide-react';
 import { useState } from 'react';
 import { formatNaira } from '../../lib/money.js';
 import { dayGroup, formatTime } from '../../lib/when.js';
+import { routeNames } from '../../lib/routes.js';
 import billing from '../../routes/billing/index.ts';
 import topUp from '../../routes/billing/top-up/index.ts';
 import campaigns from '../../routes/campaigns/index.ts';
@@ -22,11 +23,11 @@ const whole = (kobo) => `₦${number(kobo / 100)}`;
 function estimate(balanceKobo, prices) {
     const count = (price) => (price ? number(Math.floor(balanceKobo / price)) : null);
     const parts = [
-        count(prices.promotional) && `${count(prices.promotional)} promo`,
-        count(prices.corporate) && `${count(prices.corporate)} corporate`,
+        count(prices.promotional) && `${count(prices.promotional)} offers`,
+        count(prices.corporate) && `${count(prices.corporate)} important updates`,
     ].filter(Boolean);
 
-    return parts.length ? `About ${parts.join(' or ')} messages` : null;
+    return parts.length ? `About ${parts.join(' or ')}` : null;
 }
 
 function Reminder({ reminderKobo }) {
@@ -85,15 +86,15 @@ function Reminder({ reminderKobo }) {
     );
 }
 
-const routeNames = { promotional: 'Promo', corporate: 'Corporate' };
 const messages = (count) => `${number(count)} ${Number(count) === 1 ? 'message' : 'messages'}`;
 
 /** The two lines of text for each kind of entry. */
-function describe({ type, campaign, messages: count, description, payment, at }) {
+function describe({ type, amount_kobo: amount, campaign, messages: count, description, payment, at }) {
     if (type === 'top_up') {
         const fee = payment?.fee_kobo ? `${formatNaira(payment.fee_kobo)} provider fee · ` : '';
         return ['Top up', `${fee}${formatTime(at)}`];
     }
+    if (type === 'adjustment') return [amount > 0 ? 'Credited by admin' : 'Debited by admin', description];
     if (campaign && type === 'refund') {
         return count
             ? [`Refund: ${campaign.name}`, `${messages(count).replace(' ', ' failed ')}, confirmed`]
@@ -127,7 +128,7 @@ function Entry({ entry }) {
                         incoming ? 'bg-success-bg text-success' : 'bg-muted text-primary',
                     )}
                 >
-                    <BrandIcon name={incoming || entry.type === 'dispute' ? 'top-up' : 'send'} className="size-[22px]" />
+                    <BrandIcon name={incoming || entry.type === 'dispute' ? 'top-up' : entry.type === 'adjustment' ? 'wallet' : 'send'} className="size-[22px]" />
                 </span>
                 <span className="min-w-0 flex-1">
                     <span className="block truncate text-[15px] font-bold">{title}</span>

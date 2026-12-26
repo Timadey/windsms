@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\BalanceChangeController;
 use App\Http\Controllers\Admin\CustomerApiController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DisputeController;
@@ -27,6 +28,7 @@ use Laravel\Fortify\Features;
 Route::get('/', fn (PricingService $pricing) => Inertia::render('welcome', [
     'canRegister' => Features::enabled(Features::registration()),
     'prices' => $pricing->all(),
+    'apiUrl' => url('/api/v1'),
 ]))->name('home');
 
 Route::get('/stories', function () {
@@ -146,6 +148,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('overview', OverviewController::class)->name('admin.overview');
         Route::get('customers', [CustomerController::class, 'index'])->name('admin.customers.index');
         Route::get('customers/{user}', [CustomerController::class, 'show'])->name('admin.customers.show');
+
+        Route::post('customers/{user}/balance', [BalanceChangeController::class, 'store'])->middleware('throttle:6,1,admin.customers.balance:')->name('admin.customers.balance');
+        Route::get('balance-changes', [BalanceChangeController::class, 'index'])->name('admin.balance-changes.index');
 
         Route::patch('customers/{user}/api', [CustomerApiController::class, 'update'])->name('admin.customers.api.update');
         Route::delete('customers/{user}/api-keys/{key}', [CustomerApiController::class, 'revoke'])->whereNumber('key')->name('admin.customers.api-keys.destroy');

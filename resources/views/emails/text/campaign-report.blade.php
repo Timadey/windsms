@@ -8,7 +8,7 @@ Delivered: {!! $deliveredCount !!}
 Awaiting: {!! $awaitingCount !!}
 Failed: {!! $failedCount !!}
 
-Sent {!! $sentAt !!} on the {!! $route !!} route. Cost {!! $cost !!}.
+Sent {!! $sentAt !!} as {!! $route !!}. Cost {!! $cost !!}.
 
 @if(!empty($refundedAmount))
 {!! $refundedAmount !!} for failed messages is already back in your wallet.

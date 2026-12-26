@@ -1,4 +1,5 @@
 import CampaignShot from '@/components/landing/campaign-shot';
+import Developers from '@/components/landing/developers';
 import HeroScene from '@/components/landing/hero-scene';
 import KitoWave from '@/components/landing/kito-wave';
 import '@/components/landing/landing.css';
@@ -38,7 +39,7 @@ function useRestOffScreen() {
     return page;
 }
 
-export default function Welcome({ canRegister = true, prices }) {
+export default function Welcome({ canRegister = true, prices, apiUrl }) {
     const page = useRestOffScreen();
     const known = [prices.promotional, prices.corporate].filter((kobo) => kobo !== null);
 
@@ -114,6 +115,8 @@ export default function Welcome({ canRegister = true, prices }) {
                         </div>
                     </div>
                 </section>
+
+                <Developers apiUrl={apiUrl} />
 
                 <div className={cn(wrap, 'pt-9 pb-10 md:pt-16 md:pb-[72px]')}>
                     <section
