@@ -16,12 +16,10 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Laravel\Fortify\Features;
 
-Route::get('/', function () {
-    // return redirect()->route('login');
-    return Inertia::render('welcome', [
-        'canRegister' => Features::enabled(Features::registration()),
-    ]);
-})->name('home');
+Route::get('/', fn (PricingService $pricing) => Inertia::render('welcome', [
+    'canRegister' => Features::enabled(Features::registration()),
+    'prices' => $pricing->all(),
+]))->name('home');
 
 Route::get('/stories', function () {
     return Inertia::render('stories');
