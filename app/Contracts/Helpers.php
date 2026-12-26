@@ -91,10 +91,13 @@ if (! function_exists('formatPhoneNumber')) {
 if (! function_exists('determineNumberOfSms')) {
     function determineNumberOfSms(int $recipientCount, string $message): float|int
     {
-        // get the count of sms unit required
-        $messageCount = mb_strlen($message) / 160;
-        $smsUnitRequired = max(ceil($messageCount), 1);
+        return \App\Services\Sms\SmsText::pages($message) * $recipientCount;
+    }
+}
 
-        return $smsUnitRequired * $recipientCount;
+if (! function_exists('formatNaira')) {
+    function formatNaira(int $kobo): string
+    {
+        return '₦'.number_format(intdiv($kobo, 100)).'.'.str_pad((string) ($kobo % 100), 2, '0', STR_PAD_LEFT);
     }
 }

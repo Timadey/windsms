@@ -15,8 +15,9 @@ import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip } from 'rec
 import BillingStat from '../components/billing/billing-stats.jsx';
 import { index as billingIndex } from '../routes/billing/index.ts';
 import BillingAlert from '../components/billing/billing-alert.jsx';
+import { formatNaira } from '../lib/money.js';
 
-export default function Dashboard({ stats, recentCampaigns, messageTrends, creditBalance }) {
+export default function Dashboard({ stats, recentCampaigns, messageTrends, balanceKobo }) {
     const breadcrumbs = [{ title: 'Dashboard', href: campaignIndex().url }];
 
     return (
@@ -63,21 +64,19 @@ export default function Dashboard({ stats, recentCampaigns, messageTrends, credi
                     </div>
                 </div>
 
-                {Number(creditBalance) <= 0 && (
+                {balanceKobo < 1000_00 && (
                     <BillingAlert
-                        variant="attention"
-                        title="No SMS credits"
-                        message="You need credits to send SMS. Buy credits to start sending messages."
-                        actionText="Buy Credits"
-                        actionUrl={billingIndex().url}
-                    />
-                )}
-
-                {Number(creditBalance) > 0 && Number(creditBalance) < 100 && (
-                    <BillingAlert
-                        variant="warning"
-                        title="Low credit balance"
-                        message={`You have ${Number(creditBalance).toLocaleString()} credits left. Top up to avoid interruptions.`}
+                        variant={balanceKobo > 0 ? 'warning' : 'attention'}
+                        title={
+                            balanceKobo > 0
+                                ? 'Low wallet balance'
+                                : 'Your wallet is empty'
+                        }
+                        message={
+                            balanceKobo > 0
+                                ? `You have ${formatNaira(balanceKobo)} left.`
+                                : 'Top up in Naira to start sending messages.'
+                        }
                         actionText="Top Up"
                         actionUrl={billingIndex().url}
                     />
@@ -125,7 +124,10 @@ export default function Dashboard({ stats, recentCampaigns, messageTrends, credi
                                 {stats.total_sent}
                             </p>
                             <p className="text-sm text-gray-500">
-                                Successfully delivered
+                                {Number(
+                                    stats.total_delivered,
+                                ).toLocaleString()}{' '}
+                                confirmed delivered
                             </p>
                         </CardContent>
                     </Card>
@@ -140,7 +142,7 @@ export default function Dashboard({ stats, recentCampaigns, messageTrends, credi
                                 {stats.total_failed}
                             </p>
                             <p className="text-sm text-gray-500">
-                                Messages not delivered
+                                Messages that could not be sent
                             </p>
                         </CardContent>
                     </Card>

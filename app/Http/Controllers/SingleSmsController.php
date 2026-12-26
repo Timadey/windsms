@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\InsufficientBalanceException;
 use App\Http\Requests\StoreSingleSmsRequest;
 use App\Models\CampaignLog;
 use App\Models\SenderId;
 use App\Services\SingleSmsService;
+use App\Services\Wallet\PricingService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -27,9 +29,11 @@ class SingleSmsController extends Controller
         ]);
     }
 
-    public function create()
+    public function create(PricingService $pricing)
     {
         return Inertia::render('SingleSms/Create', [
+            'prices' => $pricing->all(),
+            'balanceKobo' => auth()->user()->wallet_balance_kobo,
             'senderIds' => SenderId::where('user_id', auth()->id())->where('status', 'approved')->get(),
         ]);
     }
@@ -43,6 +47,8 @@ class SingleSmsController extends Controller
             );
 
             return redirect()->route('single-sms.index')->with('success', $result['message']);
+        } catch (InsufficientBalanceException $e) {
+            return back()->withErrors(['balance' => $e->getMessage()]);
         } catch (\Exception $e) {
             logger()->error($e->getMessage());
 

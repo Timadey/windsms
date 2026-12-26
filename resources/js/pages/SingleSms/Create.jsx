@@ -11,6 +11,10 @@ import { dashboard } from '../../routes/index.ts';
 import singleSms from '../../routes/single-sms/index.ts';
 import InputError from '@/components/input-error.jsx';
 import { create as senderIdCreate } from '../../routes/sender-ids/index.ts';
+import { countSmsParts, senderIdsForRoute } from '../../lib/sms.js';
+import { formatNaira } from '../../lib/money.js';
+import { index as billingIndex } from '../../routes/billing/index.ts';
+import SmsRouteSelect from '../../components/sms-route-select.jsx';
 
 const breadcrumbs = [
     {
@@ -23,14 +27,17 @@ const breadcrumbs = [
     },
 ];
 
-export default function Create({ senderIds }) {
+export default function Create({ senderIds, prices, balanceKobo }) {
     const { data, setData, post, processing, errors } = useForm({
+        route: 'promotional',
         sender_id: '',
         recipient_type: 'manual',
         phone_number: '',
         subscriber_id: '',
         message: '',
     });
+
+    const routeSenderIds = senderIdsForRoute(senderIds, data.route);
 
     const [recipientType, setRecipientType] = useState('manual');
     const [subscribers, setSubscribers] = useState([]);
@@ -79,6 +86,18 @@ export default function Create({ senderIds }) {
 
                         <div className="p-6">
                             <form onSubmit={submit} className="space-y-6">
+                                <SmsRouteSelect
+                                    value={data.route}
+                                    onChange={(route) =>
+                                        setData({
+                                            ...data,
+                                            route,
+                                            sender_id: '',
+                                        })
+                                    }
+                                    error={errors.route}
+                                />
+
                                 {/* Sender ID */}
                                 <div>
                                     <Label htmlFor="sender_id">Sender ID</Label>
@@ -93,8 +112,8 @@ export default function Create({ senderIds }) {
                                         <option value="">
                                             Select a sender ID
                                         </option>
-                                        {senderIds.length > 0 ? (
-                                            senderIds.map((sender) => (
+                                        {routeSenderIds.length > 0 ? (
+                                            routeSenderIds.map((sender) => (
                                                 <option
                                                     key={sender.id}
                                                     value={sender.sender_id}
@@ -114,7 +133,15 @@ export default function Create({ senderIds }) {
                                         className="mt-1"
                                     />
                                 </div>
-                                {senderIds.length === 0 && (
+                                {data.route === 'corporate' &&
+                                    routeSenderIds.length === 0 && (
+                                        <p className="mt-2 text-sm text-amber-600">
+                                            None of your sender IDs are approved
+                                            for the corporate route yet. Please
+                                            contact support to have one approved.
+                                        </p>
+                                    )}
+                                {data.route === 'promotional' && senderIds.length === 0 && (
                                     <p className="mt-2 flex items-center gap-2 text-sm text-amber-600">
                                         <span>⚠️</span>
                                         <span>
@@ -299,6 +326,33 @@ export default function Create({ senderIds }) {
                                         className="mt-1"
                                     />
                                 </div>
+
+                                {data.message && prices[data.route] && (
+                                    <p className="text-sm text-gray-600">
+                                        Cost:{' '}
+                                        <strong>
+                                            {formatNaira(
+                                                countSmsParts(data.message) *
+                                                    prices[data.route],
+                                            )}
+                                        </strong>{' '}
+                                        ({countSmsParts(data.message)} page(s)).
+                                        Wallet: {formatNaira(balanceKobo)}
+                                    </p>
+                                )}
+                                {errors.balance && (
+                                    <p className="text-sm text-red-600">
+                                        {errors.balance}{' '}
+                                        <a
+                                            href={billingIndex().url}
+                                            target="_blank"
+                                            rel="noreferrer"
+                                            className="font-medium underline"
+                                        >
+                                            Top up wallet
+                                        </a>
+                                    </p>
+                                )}
 
                                 <Button
                                     type="submit"

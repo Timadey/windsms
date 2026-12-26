@@ -3,7 +3,7 @@ import PricingSection from '../components/landing/pricing.jsx';
 import Header from '../components/landing/header.jsx';
 import Footer from '../components/landing/footer.jsx';
 
-export default function PricingPage({ creditBands }) {
+export default function PricingPage({ prices }) {
     return (
         <>
             <Head title="Windsms| Fast & Reliable Bulk SMS Service">
@@ -16,7 +16,7 @@ export default function PricingPage({ creditBands }) {
 
             <div className="flex min-h-screen flex-col bg-[#F9FAFB] text-[#0A1A2F] dark:bg-[#0a0a0a] dark:text-[#EDEDEC]">
                 <Header />
-                <PricingSection creditBands={creditBands} />
+                <PricingSection prices={prices} />
                 <Footer />
             </div>
         </>

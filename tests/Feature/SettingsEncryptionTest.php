@@ -34,9 +34,9 @@ class SettingsEncryptionTest extends TestCase
 
     public function test_unset_keys_return_declared_defaults(): void
     {
-        $this->assertSame('mtn', AppSettings::get(AppSettingsEnum::SMS_PROVIDER));
-        $this->assertSame(5.0, AppSettings::get(AppSettingsEnum::SMS_PRICE_PER_PART));
-        $this->assertSame(0.0, AppSettings::get(AppSettingsEnum::CREDIT_MARKUP_PERCENT));
+        $this->assertSame('smslive247', AppSettings::get(AppSettingsEnum::SMS_PROVIDER));
+        $this->assertSame(0, AppSettings::get(AppSettingsEnum::SUPPLIER_COST_PROMOTIONAL));
+        $this->assertSame(0, AppSettings::get(AppSettingsEnum::SUPPLIER_COST_CORPORATE));
 
         $this->assertDatabaseMissing('settings', ['key' => 'sms_provider']);
     }
@@ -56,6 +56,6 @@ class SettingsEncryptionTest extends TestCase
     {
         $this->expectException(\InvalidArgumentException::class);
 
-        AppSettings::set(AppSettingsEnum::SMS_PRICE_PER_PART, 'not-a-number');
+        AppSettings::set(AppSettingsEnum::SUPPLIER_COST_PROMOTIONAL, 'not-a-number');
     }
 }

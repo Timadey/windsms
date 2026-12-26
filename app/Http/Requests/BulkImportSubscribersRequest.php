@@ -17,7 +17,7 @@ class BulkImportSubscribersRequest extends FormRequest
         return [
             'file' => 'required|file|mimes:csv,txt|max:10240', // 10MB max
             'tag_ids' => 'nullable|array',
-            'tag_ids.*' => [Rule::exists('tags')->where(function ($query) {
+            'tag_ids.*' => [Rule::exists('tags', 'id')->where(function ($query) {
                 $query->where('user_id', $this->user()->id);
             })],
         ];

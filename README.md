@@ -21,7 +21,7 @@ A modern, full-featured SMS campaign management system built with Laravel 12 and
 ### Subscription & Billing
 - **Flexible Plans**: Multiple subscription tiers with different SMS allowances
 - **Paystack Integration**: Secure payment processing with automatic webhooks
-- **Extra SMS Units**: Purchase additional SMS credits as needed
+- **Naira Wallet**: Top up in Naira and pay per SMS page; undelivered messages are refunded
 - **Usage Tracking**: Real-time balance monitoring and transaction history
 - **Auto-renewal**: Automatic subscription renewal support
 

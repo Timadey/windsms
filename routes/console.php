@@ -8,7 +8,8 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-Schedule::command('sms:retry-pending')->everyMinute()->withoutOverlapping()->name('sms:retry-pending');
+Schedule::command('sms:sync-batches')->everyMinute()->withoutOverlapping()->name('sms:sync-batches');
 Schedule::command('sms:ping')->everyThirtySeconds()->withoutOverlapping()->name('sms:ping');
 Schedule::command('campaigns:process-recurring')->everyMinute()->withoutOverlapping()->name('campaigns:process-recurring');
 Schedule::command('transactions:mark-abandoned')->hourly()->name('transactions:mark-abandoned');
+Schedule::command('sms:check-supplier-costs')->hourly()->withoutOverlapping()->name('sms:check-supplier-costs');

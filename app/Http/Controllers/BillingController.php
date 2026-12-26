@@ -2,84 +2,59 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\CreditBand;
 use App\Models\Transaction;
-use App\Services\CreditPaymentService;
+use App\Services\Wallet\PricingService;
+use App\Services\Wallet\TopUpService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 class BillingController extends Controller
 {
     public function __construct(
-        protected CreditPaymentService $paymentService
+        protected TopUpService $topUps
     ) {}
 
-    public function index()
+    public function index(Request $request, PricingService $pricing)
     {
-        $user = auth()->user();
-
-        // Get available price bands
-        $creditBands = CreditBand::active()->get()->map(function ($band) {
-            return [
-                'id' => $band->id,
-                'min_units' => $band->min_units,
-                'price_per_unit' => $band->price_per_unit,
-            ];
-        });
-
-        // Get recent transactions
-        $transactions = Transaction::where('user_id', $user->id)
-            ->latest()
-            ->take(10)
-            ->get()
-            ->map(function ($transaction) {
-                return [
-                    'id' => $transaction->id,
-                    'type' => $transaction->type,
-                    'amount' => $transaction->amount,
-                    'units' => $transaction->units,
-                    'price_per_unit' => $transaction->price_per_unit,
-                    'description' => $transaction->description,
-                    'status' => $transaction->status,
-                    'payment_method' => $transaction->payment_method,
-                    'reference' => $transaction->reference,
-                    'created_at' => $transaction->created_at,
-                ];
-            });
+        $user = $request->user();
 
         return Inertia::render('billing/index', [
-            'creditBalance' => $user->credit_balance,
-            'creditBands' => $creditBands,
-            'minimumPurchase' => CreditBand::minimumPurchase(),
-            'transactions' => $transactions,
+            'balanceKobo' => $user->wallet_balance_kobo,
+            'heldKobo' => $user->wallet_held_kobo,
+            'prices' => $pricing->all(),
+            'minimumKobo' => TopUpService::MIN_KOBO,
+            'entries' => $user->walletEntries()
+                ->latest('id')
+                ->select(['id', 'type', 'amount_kobo', 'balance_after_kobo', 'description', 'campaign_id', 'created_at'])
+                ->paginate(20),
+            // Completed top-ups appear in the history above.
+            'openPayments' => Transaction::where('user_id', $user->id)
+                ->where('type', Transaction::TYPE_WALLET_TOP_UP)
+                ->where('status', '!=', Transaction::STATUS_COMPLETED)
+                ->latest('id')
+                ->take(5)
+                ->get(['id', 'amount_kobo', 'status', 'reference', 'created_at']),
         ]);
     }
 
-    public function purchase(Request $request)
+    public function topUp(Request $request)
     {
         $validated = $request->validate([
-            'units' => 'required|integer|min:1',
+            'amount_kobo' => ['required', 'integer', 'min:'.TopUpService::MIN_KOBO, 'max:'.TopUpService::MAX_KOBO],
+        ], [
+            'amount_kobo.min' => 'The minimum top-up is '.formatNaira(TopUpService::MIN_KOBO).'.',
+            'amount_kobo.max' => 'The maximum top-up is '.formatNaira(TopUpService::MAX_KOBO).'.',
         ]);
 
         try {
-            $user = auth()->user();
-            $units = $validated['units'];
-
-            $result = $this->paymentService->initializeCreditPurchase($user, $units);
-
-            if (! $result['success']) {
-                return back()->with('error', $result['message']);
-            }
+            $result = $this->topUps->start($request->user(), (int) $validated['amount_kobo']);
 
             // Redirect to Paystack checkout
             return Inertia::location($result['authorization_url']);
         } catch (\Exception $e) {
-            logger()->error('Credit purchase initialization failed', [
-                'error' => $e->getMessage(),
-                'user_id' => auth()->id(),
-            ]);
+            logger()->error('Wallet top-up failed to start', ['error' => $e->getMessage(), 'user_id' => $request->user()->id]);
 
-            return back()->with('error', 'Unable to process purchase. Please try again.');
+            return back()->with('error', 'Unable to start the payment. Please try again.');
         }
     }
 
@@ -101,7 +76,7 @@ class BillingController extends Controller
         ]);
 
         // Verify the payment
-        $verification = $this->paymentService->verifyPaymentStatus($reference);
+        $verification = $this->topUps->verifyPaymentStatus($reference);
         logger()->info('Payment verification result', [
             'user_id' => auth()->id(),
             'reference' => $reference,
@@ -116,7 +91,7 @@ class BillingController extends Controller
         $status = $verification['data']['status'] ?? 'failed';
 
         if ($status === 'success') {
-            $result = $this->paymentService->processCreditWebhook($verification);
+            $result = $this->topUps->confirm($verification);
 
             logger()->info('Payment processed', [
                 'user_id' => auth()->id(),
@@ -124,8 +99,9 @@ class BillingController extends Controller
                 'result' => $result,
             ]);
 
-            return redirect()->route('billing.index')
-                ->with('success', 'Payment is being processed. Your credit balance will be updated shortly.');
+            return $result['success']
+                ? redirect()->route('billing.index')->with('success', 'Payment received. Your wallet has been topped up.')
+                : redirect()->route('billing.index')->with('error', 'We could not match this payment. Please contact support if you were charged.');
         }
 
         return redirect()->route('billing.index')
@@ -145,7 +121,7 @@ class BillingController extends Controller
         // We only process successful charge events
         if ($event === 'charge.success') {
             try {
-                $result = $this->paymentService->processCreditWebhook($payload);
+                $result = $this->topUps->confirm($payload);
 
                 logger()->info('Payment processed', [
                     'result' => $result,

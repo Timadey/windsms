@@ -1,3 +1,4 @@
+import MessageCost from '../../components/billing/message-cost.jsx';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -53,9 +54,7 @@ export default function Index({ logs }) {
                                         <TableHead>Recipient</TableHead>
                                         <TableHead>Message</TableHead>
                                         <TableHead>Status</TableHead>
-                                        <TableHead>Credits Charged</TableHead>
-                                        <TableHead>Balance Before</TableHead>
-                                        <TableHead>Balance After</TableHead>
+                                        <TableHead>Cost</TableHead>
                                         <TableHead>Sent At</TableHead>
                                         <TableHead>Type</TableHead>
                                     </TableRow>
@@ -85,21 +84,17 @@ export default function Index({ logs }) {
                                                 >
                                                     {log.status}
                                                 </Badge>
+                                                {log.delivery_status && (
+                                                    <div
+                                                        className="mt-1 text-xs text-gray-500"
+                                                        title={log.provider_status || ''}
+                                                    >
+                                                        {log.delivery_status}
+                                                    </div>
+                                                )}
                                             </TableCell>
                                             <TableCell>
-                                                {Number(log.credits_charged) > 0
-                                                    ? `${Number(log.credits_charged).toLocaleString()}`
-                                                    : '—'}
-                                            </TableCell>
-                                            <TableCell>
-                                                {log.credit_balance_before != null
-                                                    ? `${Number(log.credit_balance_before).toLocaleString()}`
-                                                    : '—'}
-                                            </TableCell>
-                                            <TableCell>
-                                                {log.credit_balance_after != null
-                                                    ? `${Number(log.credit_balance_after).toLocaleString()}`
-                                                    : '—'}
+                                                <MessageCost log={log} />
                                             </TableCell>
                                             <TableCell>
                                                 {log.sent_at

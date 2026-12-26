@@ -20,7 +20,7 @@ class DashboardController extends Controller
             'stats' => $this->dashboardService->getStats($user),
             'recentCampaigns' => $this->dashboardService->getRecentCampaigns($user),
             'messageTrends' => $this->dashboardService->getMessageTrends($user),
-            'creditBalance' => $user->credit_balance,
+            'balanceKobo' => $user->wallet_balance_kobo,
         ]);
     }
 }

@@ -16,6 +16,9 @@ import { create as senderIdCreate } from '../../routes/sender-ids/index.ts';
 // import { countVariations, generateSamples } from '../../lib/spintax.js';
 import AppLayout from '../../layouts/app-layout.jsx';
 import { countVariations, generateSamples } from '../../lib/spintax.js';
+import { countSmsParts, senderIdsForRoute } from '../../lib/sms.js';
+import SmsRouteSelect from '../../components/sms-route-select.jsx';
+import CampaignCost from '../../components/campaign-cost.jsx';
 
 export default function Create({ tags, senderIds }) {
     const [generatingSpintax, setGeneratingSpintax] = useState(false);
@@ -38,8 +41,7 @@ export default function Create({ tags, senderIds }) {
     const computeSmsStats = (msg) => {
         const length = msg.length;
 
-        // Each SMS = 160 chars
-        const smsUnits = Math.max(Math.ceil(length / 160), 1);
+        const smsUnits = countSmsParts(msg);
 
         // Determine recipient count
         let recipientCount = 0;
@@ -97,6 +99,7 @@ export default function Create({ tags, senderIds }) {
 
     const { data, setData, post, processing, errors } = useForm({
         name: '',
+        route: 'promotional',
         message: '',
         sender_id: '',
         spintax_message: '',
@@ -110,6 +113,8 @@ export default function Create({ tags, senderIds }) {
         recurrence_interval: 7,
         recurrence_end_date: null,
     });
+
+    const routeSenderIds = senderIdsForRoute(senderIds, data.route);
 
     const handleGenerateSpintax = async () => {
         if (!data.message) {
@@ -258,6 +263,14 @@ export default function Create({ tags, senderIds }) {
                                 )}
                             </div>
 
+                            <SmsRouteSelect
+                                value={data.route}
+                                onChange={(route) =>
+                                    setData({ ...data, route, sender_id: '' })
+                                }
+                                error={errors.route}
+                            />
+
                             {/* Sender ID */}
                             <div>
                                 <Label htmlFor="sender_id">
@@ -273,8 +286,8 @@ export default function Create({ tags, senderIds }) {
                                     className="mt-1 w-full rounded-md border px-3 py-2"
                                 >
                                     <option value="">Select a sender ID</option>
-                                    {senderIds.length > 0 ? (
-                                        senderIds.map((sender) => (
+                                    {routeSenderIds.length > 0 ? (
+                                        routeSenderIds.map((sender) => (
                                             <option
                                                 key={sender.id}
                                                 value={sender.sender_id}
@@ -284,7 +297,9 @@ export default function Create({ tags, senderIds }) {
                                         ))
                                     ) : (
                                         <option disabled>
-                                            Default sender ID will be used if empty
+                                            {data.route === 'corporate'
+                                                ? 'No corporate sender ID yet'
+                                                : 'Default sender ID will be used if empty'}
                                         </option>
                                     )}
                                 </select>
@@ -293,7 +308,15 @@ export default function Create({ tags, senderIds }) {
                                         {errors.sender_id}
                                     </p>
                                 )}
-                                {senderIds.length === 0 && (
+                                {data.route === 'corporate' &&
+                                    routeSenderIds.length === 0 && (
+                                        <p className="mt-2 text-sm text-amber-600">
+                                            None of your sender IDs are approved
+                                            for the corporate route yet. Please
+                                            contact support to have one approved.
+                                        </p>
+                                    )}
+                                {data.route === 'promotional' && senderIds.length === 0 && (
                                     <p className="mt-2 flex items-center gap-2 text-sm text-amber-600">
                                         <span>⚠️</span>
                                         <span>
@@ -840,6 +863,8 @@ export default function Create({ tags, senderIds }) {
                                     </div>
                                 )}
                             </div>
+
+                            <CampaignCost data={data} error={errors.balance} />
 
                             {/* Submit Button */}
                             <div className="flex justify-end gap-3 pt-6">

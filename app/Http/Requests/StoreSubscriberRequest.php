@@ -19,7 +19,7 @@ class StoreSubscriberRequest extends FormRequest
             'phone_number.*' => 'required|min:11|max:11|string|distinct',
             'name' => 'nullable|string|max:255',
             'tag_ids' => 'nullable|array',
-            'tag_ids.*' => [Rule::exists('tags')->where(function ($query) {
+            'tag_ids.*' => [Rule::exists('tags', 'id')->where(function ($query) {
                 $query->where('user_id', $this->user()->id);
             })],
         ];

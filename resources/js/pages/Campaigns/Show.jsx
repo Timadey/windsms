@@ -1,4 +1,5 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
+import { useEffect } from 'react';
 import {
     ArrowLeft,
     CheckCircle,
@@ -23,8 +24,11 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import AppLayout from '../../layouts/app-layout.jsx';
-import { index as campaignIndex } from '../../routes/campaigns/index.ts';
+import { index as campaignIndex, restart as campaignRestart } from '../../routes/campaigns/index.ts';
 import Pagination from '../../components/pagination.jsx';
+import MessageCost from '../../components/billing/message-cost.jsx';
+import { formatNaira } from '../../lib/money.js';
+import { index as billingIndex } from '../../routes/billing/index.ts';
 
 const statusColors = {
     draft: 'bg-gray-500',
@@ -32,6 +36,7 @@ const statusColors = {
     processing: 'bg-yellow-500',
     completed: 'bg-green-500',
     failed: 'bg-red-500',
+    paused: 'bg-orange-500',
 };
 
 const statusTextColors = {
@@ -48,12 +53,25 @@ const logStatusIcons = {
     pending: Clock,
 };
 
-export default function Show({ campaign }) {
+export default function Show({ campaign, progress, unpaid }) {
+    // Batches are sent and tracked in the background, so keep the figures fresh.
+    useEffect(() => {
+        if (!progress.live) return;
+
+        const timer = setInterval(() => {
+            if (!document.hidden) {
+                router.reload({ only: ['campaign', 'progress', 'unpaid'] });
+            }
+        }, 5000);
+
+        return () => clearInterval(timer);
+    }, [progress.live]);
+
     const logs = campaign.logs?.data || campaign.logs || [];
     const paginationLinks = campaign.logs?.links || [];
 
     const successRate = campaign.total_recipients > 0
-        ? Math.round((campaign.sent_count / campaign.total_recipients) * 100)
+        ? Math.round((campaign.delivered_count / campaign.total_recipients) * 100)
         : 0;
 
     // Calculate spintax variations count
@@ -166,7 +184,7 @@ export default function Show({ campaign }) {
                                 <div className="flex items-center justify-between">
                                     <div>
                                         <p className="text-sm font-medium text-gray-600">
-                                            Successfully Sent
+                                            Sent to Provider
                                         </p>
                                         <p className="mt-2 text-3xl font-bold text-green-600">
                                             {campaign.sent_count.toLocaleString()}
@@ -198,7 +216,7 @@ export default function Show({ campaign }) {
                                 <div className="flex items-center justify-between">
                                     <div>
                                         <p className="text-sm font-medium text-gray-600">
-                                            Success Rate
+                                            Delivery Rate
                                         </p>
                                         <p className="mt-2 text-3xl font-bold text-primary">
                                             {successRate}%
@@ -218,6 +236,83 @@ export default function Show({ campaign }) {
                                 </div>
                             </div>
                         </div>
+                    </div>
+
+                    {campaign.status === 'paused' && (
+                        <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border border-orange-200 bg-orange-50 p-4 sm:rounded-lg">
+                            <p className="max-w-2xl text-sm text-orange-900">
+                                {unpaid?.shortfall_kobo > 0
+                                    ? `This campaign was not sent. It costs ${formatNaira(unpaid.total_kobo)} and your wallet has ${formatNaira(unpaid.balance_kobo)}, so you need ${formatNaira(unpaid.shortfall_kobo)} more.`
+                                    : unpaid
+                                      ? `This campaign was not sent. Your wallet now covers its cost of ${formatNaira(unpaid.total_kobo)}.`
+                                      : 'This campaign stopped before it finished. Sending again only messages people who have not been sent to yet.'}
+                            </p>
+                            <div className="flex gap-2">
+                                {unpaid?.shortfall_kobo > 0 && (
+                                    <Button asChild size="sm" variant="outline">
+                                        <Link href={billingIndex().url}>
+                                            Top up wallet
+                                        </Link>
+                                    </Button>
+                                )}
+                                <Button
+                                    size="sm"
+                                    disabled={unpaid?.shortfall_kobo > 0}
+                                    onClick={() =>
+                                        router.post(campaignRestart(campaign.id).url)
+                                    }
+                                >
+                                    Send now
+                                </Button>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Delivery progress */}
+                    <div className="mb-6 bg-white p-6 shadow-sm sm:rounded-lg">
+                        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                            <h3 className="font-semibold text-gray-900">
+                                Delivery progress
+                            </h3>
+                            <p className="text-sm text-gray-500">
+                                <span className="capitalize">{campaign.route}</span> route ·{' '}
+                                {progress.batches_accepted} of {progress.batches} batches
+                                accepted
+                                {progress.live && ' · updating live'}
+                            </p>
+                        </div>
+                        <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+                            {[
+                                ['Delivered', campaign.delivered_count, 'text-green-600'],
+                                ['Not delivered', campaign.undelivered_count, 'text-red-600'],
+                                [
+                                    'Awaiting report',
+                                    Math.max(
+                                        campaign.sent_count -
+                                            campaign.delivered_count -
+                                            campaign.undelivered_count,
+                                        0,
+                                    ),
+                                    'text-yellow-600',
+                                ],
+                                ['Waiting to send', campaign.pending_count ?? 0, 'text-gray-700'],
+                            ].map(([label, value, color]) => (
+                                <div key={label}>
+                                    <dt className="text-sm text-gray-500">{label}</dt>
+                                    <dd className={`text-2xl font-semibold ${color}`}>
+                                        {value.toLocaleString()}
+                                    </dd>
+                                </div>
+                            ))}
+                        </dl>
+                        {campaign.held_kobo !== null && (
+                            <p className="mt-4 border-t pt-4 text-sm text-gray-600">
+                                Cost {formatNaira(campaign.cost_kobo)} at{' '}
+                                {formatNaira(campaign.price_per_page_kobo)} per page
+                                {campaign.refunded_kobo > 0 &&
+                                    `, after refunds of ${formatNaira(campaign.refunded_kobo)}`}
+                            </p>
+                        )}
                     </div>
 
                     {/* Campaign Details Grid */}
@@ -446,13 +541,7 @@ export default function Show({ campaign }) {
                                                         Message Sent
                                                     </TableHead>
                                                     <TableHead className="font-semibold">
-                                                        Credits Charged
-                                                    </TableHead>
-                                                    <TableHead className="font-semibold">
-                                                        Balance Before
-                                                    </TableHead>
-                                                    <TableHead className="font-semibold">
-                                                        Balance After
+                                                        Cost
                                                     </TableHead>
                                                     <TableHead className="font-semibold">
                                                         Sent At
@@ -499,6 +588,14 @@ export default function Show({ campaign }) {
                                                                             log.status
                                                                         }
                                                                     </Badge>
+                                                                    {log.delivery_status && (
+                                                                        <span
+                                                                            className="text-xs text-gray-500"
+                                                                            title={log.provider_status || ''}
+                                                                        >
+                                                                            {log.delivery_status}
+                                                                        </span>
+                                                                    )}
                                                                 </div>
                                                             </TableCell>
                                                             <TableCell className="font-medium">
@@ -524,29 +621,7 @@ export default function Show({ campaign }) {
                                                                 </div>
                                                             </TableCell>
                                                             <TableCell className="text-sm">
-                                                                {Number(
-                                                                    log.credits_charged,
-                                                                ) > 0
-                                                                    ? `${Number(
-                                                                          log.credits_charged,
-                                                                      ).toLocaleString()}`
-                                                                    : '—'}
-                                                            </TableCell>
-                                                            <TableCell className="text-sm text-gray-600">
-                                                                {log.credit_balance_before !=
-                                                                null
-                                                                    ? `${Number(
-                                                                          log.credit_balance_before,
-                                                                      ).toLocaleString()}`
-                                                                    : '—'}
-                                                            </TableCell>
-                                                            <TableCell className="text-sm text-gray-600">
-                                                                {log.credit_balance_after !=
-                                                                null
-                                                                    ? `${Number(
-                                                                          log.credit_balance_after,
-                                                                      ).toLocaleString()}`
-                                                                    : '—'}
+                                                                <MessageCost log={log} />
                                                             </TableCell>
                                                             <TableCell className="text-sm text-gray-600">
                                                                 {log.sent_at

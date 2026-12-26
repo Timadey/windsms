@@ -226,6 +226,27 @@ export default function Index({ senderIds, currentStatus }) {
                                                                         </Button>
                                                                     </>
                                                                 )}
+                                                                {senderIdRecord.status ===
+                                                                    'approved' && (
+                                                                    <Button
+                                                                        size="sm"
+                                                                        variant={
+                                                                            senderIdRecord.corporate_approved_at
+                                                                                ? 'default'
+                                                                                : 'outline'
+                                                                        }
+                                                                        onClick={() =>
+                                                                            router.post(
+                                                                                `/admin/sender-ids/${senderIdRecord.id}/corporate`,
+                                                                            )
+                                                                        }
+                                                                        title="Turn on only once KudiSMS has approved this sender ID for corporate SMS"
+                                                                    >
+                                                                        {senderIdRecord.corporate_approved_at
+                                                                            ? 'Corporate: on'
+                                                                            : 'Corporate: off'}
+                                                                    </Button>
+                                                                )}
                                                                 <Button
                                                                     size="sm"
                                                                     variant="outline"

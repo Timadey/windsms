@@ -9,13 +9,13 @@ class MarkAbandonedTransactions extends Command
 {
     protected $signature = 'transactions:mark-abandoned {--older-than=60 : Minutes after which pending transactions are abandoned}';
 
-    protected $description = 'Mark pending credit purchase transactions older than the threshold as abandoned';
+    protected $description = 'Mark pending top-ups older than the threshold as abandoned';
 
     public function handle(): int
     {
         $minutes = (int) $this->option('older-than');
 
-        $affected = Transaction::where('type', Transaction::TYPE_CREDIT_PURCHASE)
+        $affected = Transaction::whereIn('type', [Transaction::TYPE_WALLET_TOP_UP, Transaction::TYPE_CREDIT_PURCHASE])
             ->where('status', Transaction::STATUS_PENDING)
             ->where('created_at', '<=', now()->subMinutes($minutes))
             ->get();

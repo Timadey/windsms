@@ -66,7 +66,7 @@ const mainNavItems = [
         icon: IdCard,
     },
     {
-        title: 'Billing',
+        title: 'Wallet',
         href: billing.index().url,
         icon: Coins,
     },
@@ -79,8 +79,8 @@ const adminNavItems = [
         icon: Settings,
     },
     {
-        title: 'Credit Bands',
-        href: '/admin/credit-bands',
+        title: 'SMS Pricing',
+        href: '/admin/pricing',
         icon: Coins,
     },
     {

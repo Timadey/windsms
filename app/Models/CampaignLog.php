@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\DeliveryStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -13,14 +14,17 @@ class CampaignLog extends Model
     protected $fillable = [
         'user_id',
         'campaign_id',
+        'sms_batch_id',
+        'provider_message_id',
+        'delivery_status',
+        'provider_status',
+        'delivered_at',
         'subscriber_id',
         'phone_number', // New field
         'message_sent',
-        'provider_charge',
-        'credits_charged',
         'message_parts',
-        'credit_balance_before',
-        'credit_balance_after',
+        'price_kobo',
+        'billing_status',
         'status',
         'error_message',
         'sent_at',
@@ -30,32 +34,15 @@ class CampaignLog extends Model
 
     protected $casts = [
         'sent_at' => 'datetime',
+        'delivered_at' => 'datetime',
+        'delivery_status' => DeliveryStatus::class,
         'next_retry_at' => 'datetime',
-        'provider_charge' => 'decimal:2',
-        'credits_charged' => 'decimal:2',
         'message_parts' => 'integer',
-        'credit_balance_before' => 'decimal:2',
-        'credit_balance_after' => 'decimal:2',
     ];
 
     public function scopePending($query)
     {
         return $query->where('status', 'pending');
-    }
-
-    public function scopeDueForRetry($query)
-    {
-        return $query->where('status', 'pending')
-            ->where(function ($q) {
-                $q->whereNull('next_retry_at')
-                    ->orWhere('next_retry_at', '<=', now());
-            });
-    }
-
-    public function scopeCanRetry($query, int $maxRetries = 5)
-    {
-        return $query->where('status', 'pending')
-            ->where('retry_count', '<', $maxRetries);
     }
 
     public function user(): BelongsTo
@@ -66,6 +53,11 @@ class CampaignLog extends Model
     public function campaign(): BelongsTo
     {
         return $this->belongsTo(Campaign::class);
+    }
+
+    public function smsBatch(): BelongsTo
+    {
+        return $this->belongsTo(SmsBatch::class);
     }
 
     public function subscriber(): BelongsTo
@@ -79,11 +71,6 @@ class CampaignLog extends Model
     public function getDisplayPhoneNumberAttribute(): string
     {
         return $this->phone_number ?? $this->subscriber?->phone_number ?? 'Unknown';
-    }
-
-    public function getIsRetryableAttribute(): bool
-    {
-        return $this->status === 'pending' && $this->retry_count < 5;
     }
 
     public function getStatusBadgeAttribute(): string

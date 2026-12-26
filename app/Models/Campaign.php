@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\SmsRoute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -16,6 +17,7 @@ class Campaign extends Model
         'name',
         'message',
         'sender_id',
+        'route',
         'spintax_message',
         'tag_ids',
         'phone_numbers', // New field
@@ -25,7 +27,13 @@ class Campaign extends Model
         'total_recipients',
         'sent_count',
         'failed_count',
-        'total_credits',
+        'delivered_count',
+        'undelivered_count',
+        'planned_at',
+        'price_per_page_kobo',
+        'held_kobo',
+        'cost_kobo',
+        'refunded_kobo',
         'completed_at',
         'pending_count',
         'is_recurring',
@@ -36,7 +44,13 @@ class Campaign extends Model
         'next_run_at',
     ];
 
+    protected $attributes = [
+        'route' => 'promotional',
+    ];
+
     protected $casts = [
+        'route' => SmsRoute::class,
+        'planned_at' => 'datetime',
         'tag_ids' => 'array',
         'dispatch_at' => 'datetime',
         'is_recurring' => 'boolean',
@@ -45,7 +59,10 @@ class Campaign extends Model
         'next_run_at' => 'datetime',
         'completed_at' => 'datetime',
         'phone_numbers' => 'array',
-        'total_credits' => 'decimal:2',
+        'price_per_page_kobo' => 'integer',
+        'held_kobo' => 'integer',
+        'cost_kobo' => 'integer',
+        'refunded_kobo' => 'integer',
     ];
 
     public function user(): BelongsTo
@@ -56,6 +73,11 @@ class Campaign extends Model
     public function logs(): HasMany
     {
         return $this->hasMany(CampaignLog::class);
+    }
+
+    public function smsBatches(): HasMany
+    {
+        return $this->hasMany(SmsBatch::class);
     }
 
     public function campaignLogs(): HasMany

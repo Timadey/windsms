@@ -19,6 +19,7 @@ class DashboardService
             'total_campaigns' => $campaigns->count(),
             'total_subscribers' => $user->subscribers()->count(),
             'total_sent' => $campaigns->sum('sent_count'),
+            'total_delivered' => $campaigns->sum('delivered_count'),
             'total_failed' => $campaigns->sum('failed_count'),
         ];
     }

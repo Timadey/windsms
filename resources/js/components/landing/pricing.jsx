@@ -1,16 +1,21 @@
 import { Check, Coins, Infinity as InfinityIcon } from "lucide-react";
+import { formatNaira } from '../../lib/money.js';
 
-export default function Pricing({ creditBands = [] }) {
-    const sortedBands = [...creditBands].sort((a, b) => a.min_units - b.min_units);
+const routes = [
+    {
+        key: 'promotional',
+        name: 'Promotional',
+        use: 'Marketing and general messages',
+    },
+    {
+        key: 'corporate',
+        name: 'Corporate',
+        use: 'OTPs, alerts and transactional messages. Also reaches DND numbers',
+    },
+];
 
-    const bandRanges = sortedBands.map((band, idx) => {
-        const next = sortedBands[idx + 1];
-        const range = next
-            ? `${band.min_units.toLocaleString()} – ${(next.min_units - 1).toLocaleString()}`
-            : `${band.min_units.toLocaleString()}+`;
-
-        return { ...band, range };
-    });
+export default function Pricing({ prices = {} }) {
+    const priced = routes.filter((route) => prices[route.key]);
 
     const features = [
         'Bulk SMS campaigns',
@@ -31,63 +36,50 @@ export default function Pricing({ creditBands = [] }) {
                     Pricing that works
                 </h2>
                 <p className="mt-3 text-lg text-gray-600 dark:text-gray-400">
-                    Buy SMS credits at bulk rates. The more you buy, the less
-                    you pay per credit.
+                    Top up in Naira and pay per SMS page. Messages that are not
+                    delivered are refunded.
                 </p>
 
                 <div className="mt-12 grid gap-6 lg:grid-cols-[1.2fr_1fr]">
-                    {/* Credit bands table */}
                     <div className="overflow-hidden rounded-2xl border border-gray-200 dark:border-gray-800">
                         <table className="w-full text-left">
                             <thead>
                                 <tr className="border-b bg-gray-50 text-sm text-gray-500 dark:bg-[#111111] dark:text-gray-400">
                                     <th className="px-6 py-4 font-medium">
-                                        Credits Purchased
-                                    </th>
-                                    <th className="px-6 py-4 font-medium">
-                                        Price per Credit
+                                        Route
                                     </th>
                                     <th className="px-6 py-4 text-right font-medium">
-                                        Example Total
+                                        Price per page
                                     </th>
                                 </tr>
                             </thead>
                             <tbody>
-                                {bandRanges.length > 0 ? (
-                                    bandRanges.map((band) => (
-                                        <tr
-                                            key={band.id}
-                                            className="border-b border-gray-100 last:border-0 dark:border-gray-800"
-                                        >
-                                            <td className="px-6 py-4 font-medium text-gray-900 dark:text-white">
-                                                {band.range} credits
-                                            </td>
-                                            <td className="px-6 py-4 text-gray-700 dark:text-gray-300">
-                                                ₦
-                                                {Number(
-                                                    band.price_per_unit,
-                                                ).toFixed(2)}
-                                            </td>
-                                            <td className="px-6 py-4 text-right font-semibold text-sky-600">
-                                                ₦
-                                                {Number(
-                                                    band.min_units *
-                                                        band.price_per_unit,
-                                                ).toLocaleString(undefined, {
-                                                    minimumFractionDigits: 2,
-                                                    maximumFractionDigits: 2,
-                                                })}
-                                            </td>
-                                        </tr>
-                                    ))
-                                ) : (
+                                {priced.map((route) => (
+                                    <tr
+                                        key={route.key}
+                                        className="border-b border-gray-100 last:border-0 dark:border-gray-800"
+                                    >
+                                        <td className="px-6 py-4">
+                                            <span className="font-medium text-gray-900 dark:text-white">
+                                                {route.name}
+                                            </span>
+                                            <span className="block text-sm text-gray-500">
+                                                {route.use}
+                                            </span>
+                                        </td>
+                                        <td className="px-6 py-4 text-right text-lg font-semibold text-sky-600">
+                                            {formatNaira(prices[route.key])}
+                                        </td>
+                                    </tr>
+                                ))}
+                                {priced.length === 0 && (
                                     <tr>
                                         <td
-                                            colSpan="3"
+                                            colSpan="2"
                                             className="px-6 py-8 text-center text-gray-500"
                                         >
-                                            Pricing is being configured.
-                                            Please check back soon.
+                                            Pricing is being configured. Please
+                                            check back soon.
                                         </td>
                                     </tr>
                                 )}
@@ -116,7 +108,7 @@ export default function Pricing({ creditBands = [] }) {
                         </ul>
                         <div className="mt-8 flex items-center gap-2 rounded-lg bg-white/60 px-4 py-3 text-sm text-gray-600 dark:bg-black/20 dark:text-gray-300">
                             <InfinityIcon className="h-4 w-4 flex-shrink-0 text-sky-500" />
-                            Credits never expire.
+                            Your balance never expires.
                         </div>
                     </div>
                 </div>

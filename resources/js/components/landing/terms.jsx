@@ -120,9 +120,10 @@ export default function TermsOfService() {
                             6. Payment & Billing
                         </h2>
                         <p className="mb-3">
-                            Our services are billed based on credits, plans, or
-                            pay-as-you-go structures. Payments made are
-                            non-refundable once credits are used or campaigns
+                            Our services are billed per SMS page from your prepaid
+                            Naira wallet. Messages that fail or are reported
+                            undelivered are refunded to your wallet. Payments
+                            made are otherwise non-refundable once campaigns
                             are initiated.
                         </p>
                         <p>
