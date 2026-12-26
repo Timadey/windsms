@@ -200,6 +200,10 @@ class CampaignService
             throw new \Exception('Only paused or failed campaigns can be restarted.');
         }
 
+        if (! SenderId::allows($campaign->user_id, $campaign->sender_id, $campaign->route)) {
+            throw new \Exception("The sender ID {$campaign->sender_id} is not approved any more, so this campaign cannot be sent.");
+        }
+
         $now = now('Africa/Lagos');
 
         if (! $this->isWithinAllowedHours($now)) {

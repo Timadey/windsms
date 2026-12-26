@@ -94,7 +94,7 @@ class TagController extends Controller
 
     private function page(Request $request, $contacts, int $addedThisWeek, ?Tag $tag)
     {
-        $search = trim((string) $request->query('search'));
+        $search = $request->string('search')->trim()->substr(0, 100)->value();
 
         return Inertia::render('Contacts/Group', [
             'group' => $tag?->only(['id', 'name', 'color']),

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\PricingController;
 use App\Http\Controllers\Admin\SenderIdController as AdminSenderIdController;
+use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\BillingController;
 use App\Http\Controllers\CampaignController;
 use App\Http\Controllers\CampaignDraftController;
@@ -9,6 +10,7 @@ use App\Http\Controllers\ContactImportController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EmailCodeController;
 use App\Http\Controllers\SenderIdController;
+use App\Http\Controllers\SingleSmsController;
 use App\Http\Controllers\SubscriberController;
 use App\Http\Controllers\TagController;
 use App\Services\Wallet\PricingService;
@@ -76,24 +78,24 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('message', 'message')->name('.message');
         Route::put('message', 'saveMessage')->name('.message.save');
         Route::get('mixer', 'mixer')->name('.mixer');
-        Route::post('mixer', 'mix')->middleware('throttle:10,1')->name('.mix');
+        Route::post('mixer', 'mix')->middleware('throttle:mixer')->name('.mix');
         Route::put('mixer', 'keepVersions')->name('.mixer.save');
         Route::get('review', 'review')->name('.review');
         Route::put('review', 'saveReview')->name('.review.save');
         Route::post('test', 'test')->middleware('throttle:5,1')->name('.test');
     });
-    Route::post('campaigns', [CampaignController::class, 'store'])->name('campaigns.store');
+    Route::post('campaigns', [CampaignController::class, 'store'])->middleware('throttle:20,1')->name('campaigns.store');
     Route::get('campaigns/{campaign}', [CampaignController::class, 'show'])->name('campaigns.show');
     Route::get('campaigns/{campaign}/sent', [CampaignController::class, 'sent'])->name('campaigns.sent');
     Route::get('campaigns/{campaign}/report', [CampaignController::class, 'report'])->name('campaigns.report');
     Route::post('campaigns/{campaign}/resend', [CampaignController::class, 'resend'])->middleware('throttle:10,1')->name('campaigns.resend');
-    Route::post('campaigns/{campaign}/restart', [CampaignController::class, 'restart'])->name('campaigns.restart');
+    Route::post('campaigns/{campaign}/restart', [CampaignController::class, 'restart'])->middleware('throttle:10,1')->name('campaigns.restart');
 
     // Single SMS
-    Route::get('single-sms', [\App\Http\Controllers\SingleSmsController::class, 'index'])->name('single-sms.index');
-    Route::get('single-sms/create', [\App\Http\Controllers\SingleSmsController::class, 'create'])->name('single-sms.create');
-    Route::post('single-sms', [\App\Http\Controllers\SingleSmsController::class, 'store'])->name('single-sms.store');
-    Route::get('single-sms/search-subscribers', [\App\Http\Controllers\SingleSmsController::class, 'searchSubscribers'])->name('single-sms.search-subscribers');
+    Route::get('single-sms', [SingleSmsController::class, 'index'])->name('single-sms.index');
+    Route::get('single-sms/create', [SingleSmsController::class, 'create'])->name('single-sms.create');
+    Route::post('single-sms', [SingleSmsController::class, 'store'])->middleware('throttle:30,1')->name('single-sms.store');
+    Route::get('single-sms/search-subscribers', [SingleSmsController::class, 'searchSubscribers'])->name('single-sms.search-subscribers');
 
     // Billing dashboard
     Route::get('/billing', [BillingController::class, 'index'])->name('billing.index');
@@ -108,7 +110,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // User Sender ID Routes
     Route::resource('sender-ids', SenderIdController::class)->only([
         'index', 'create', 'store', 'show', 'destroy',
-    ]);
+    ])->middlewareFor('store', 'throttle:10,60'); // Each request emails the team.
 
     // Admin Sender ID Routes (add middleware for admin)
     Route::middleware(['admin', 'admin.two-factor'])->prefix('admin')->group(function () {
@@ -125,8 +127,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('pricing/alerts/{alert}/dismiss', [PricingController::class, 'dismissCost'])->name('admin.pricing.dismiss-cost');
 
         // Settings
-        Route::get('settings', [\App\Http\Controllers\Admin\SettingController::class, 'index'])->name('admin.settings.index');
-        Route::post('settings', [\App\Http\Controllers\Admin\SettingController::class, 'update'])->name('admin.settings.update');
+        Route::get('settings', [SettingController::class, 'index'])->name('admin.settings.index');
+        Route::post('settings', [SettingController::class, 'update'])->name('admin.settings.update');
     });
 });
 

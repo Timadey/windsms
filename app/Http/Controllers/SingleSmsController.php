@@ -70,15 +70,13 @@ class SingleSmsController extends Controller
         } catch (InsufficientBalanceException $e) {
             return back()->withErrors(['balance' => $e->getMessage()]);
         } catch (\Exception $e) {
-            logger()->error($e->getMessage());
-
-            return back()->with('error', $e->getMessage());
+            return back()->with('error', $this->reason($e));
         }
     }
 
     public function searchSubscribers(Request $request)
     {
-        $subscribers = $this->singleSmsService->searchSubscribers(trim((string) $request->query('query')), $request->user());
+        $subscribers = $this->singleSmsService->searchSubscribers($request->string('query')->trim()->substr(0, 100)->value(), $request->user());
 
         return response()->json($subscribers);
     }

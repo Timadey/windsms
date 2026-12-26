@@ -88,6 +88,15 @@ class SendCampaignSms implements ShouldQueue
             return true;
         }
 
+        // Approval can be taken back while a campaign waits for its time.
+        if (! SenderId::allows($this->campaign->user_id, $this->campaign->sender_id, $this->campaign->route)) {
+            $this->undoPlan($billing);
+            $this->campaign->update(['status' => 'paused']);
+            Log::warning("Campaign {$this->campaign->id} not started: its sender ID is not approved.");
+
+            return true;
+        }
+
         try {
             $billing->holdCampaign($this->campaign);
         } catch (InsufficientBalanceException $e) {

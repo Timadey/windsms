@@ -3,6 +3,7 @@
 namespace App\Jobs;
 
 use App\Enums\SmsBatchStatus;
+use App\Models\SenderId;
 use App\Models\SmsBatch;
 use App\Services\CampaignProgressService;
 use App\Services\Sms\DeliveryTracker;
@@ -38,6 +39,17 @@ class SubmitSmsBatch implements ShouldQueue
             'submitted_at' => now(),
             'next_action_at' => null,
         ])) {
+            return;
+        }
+
+        // Approval can be taken back while a batch waits to be tried again.
+        if (! SenderId::allows($this->batch->user_id, $this->batch->sender_id, $this->batch->route)) {
+            $tracker->failed($this->batch, 'The sender ID is not approved any more.');
+
+            if ($campaign) {
+                $progress->refresh($campaign);
+            }
+
             return;
         }
 

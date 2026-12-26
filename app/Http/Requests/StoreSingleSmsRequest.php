@@ -39,7 +39,7 @@ class StoreSingleSmsRequest extends FormRequest
             'subscriber_id' => ['required_if:recipient_type,subscriber', 'nullable', Rule::exists('subscribers', 'id')->where(function ($query) {
                 $query->where('user_id', $this->user()->id);
             })],
-            'message' => 'required|string',
+            'message' => ['required', 'string', StoreCampaignRequest::fits(...)],
         ];
     }
 

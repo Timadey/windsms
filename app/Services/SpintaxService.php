@@ -54,7 +54,6 @@ class SpintaxService
 
         while (count($variations) < $count && $attempts < $maxAttempts) {
             $variation = $this->process($text);
-            logger()->info($variation);
             if (! in_array($variation, $variations)) {
                 $variations[] = $variation;
             }
@@ -124,7 +123,6 @@ class SpintaxService
         };
 
         $total = $countVariations($spintax);
-        logger()->info("total: $total");
 
         return [
             'sample' => $this->generateVariations($spintax, $sampleLimit),

@@ -19,7 +19,7 @@ class SubscriberController extends Controller
     public function index(Request $request)
     {
         $user = $request->user();
-        $search = trim((string) $request->query('search'));
+        $search = $request->string('search')->trim()->substr(0, 100)->value();
 
         return Inertia::render('Contacts/Index', [
             'total' => $user->subscribers()->count(),
