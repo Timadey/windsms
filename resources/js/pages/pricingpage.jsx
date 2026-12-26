@@ -18,7 +18,9 @@ const included = [
 const rules = [
     ['What is a page?', 'Up to 160 characters. Longer messages, or ones with emoji, use more pages, and we show you the count as you type.'],
     ['What if a message fails?', 'Once the network confirms it failed, its cost goes back into your wallet.'],
+    ['What happens to numbers on DND?', 'Promo messages can’t reach them. The Corporate route can, for alerts and important updates.'],
     ['Are there other fees?', 'A provider fee is added when you top up. You see it before you pay, and the full amount you chose goes into your wallet. There is no monthly fee.'],
+    ['What is a sender ID?', 'The name your customers see instead of a number, like BisiBakes. We get it approved for you in 24 to 72 hours.'],
 ];
 
 export default function Pricing({ prices }) {

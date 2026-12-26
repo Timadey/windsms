@@ -2,7 +2,7 @@
 
 Lighter public homepage: one line, one button, animated Kito, three illustrated steps,
 a phone showing a campaign delivering, and one closing call to action.
-Not built into the app yet. Waiting on Timothy's review.
+Approved and built: resources/js/pages/welcome.jsx and resources/js/components/landing/.
 
 - Design canvas: "windsms homepage redesign" (phone board + wide-screen board).
 - `preview.html` + `homepage.css`: the same page as plain HTML. Open preview.html in a browser.
@@ -54,4 +54,3 @@ questions, closing panel; menu and footer not counted). This design has 81.
   add "What is a sender ID?" and "What happens to numbers on DND?" there.
 - Suggested meta description: "Send bulk SMS to all your customers from your phone. See the cost
   before you send, and get your money back for messages that fail." (unchanged meaning, kept).
-- No push, no deploy until Timothy approves.
