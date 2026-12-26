@@ -118,11 +118,11 @@ export default function Index({ subscribers, tags, filters }) {
       <AppLayout breadcrumbs={breadcrumbs}>
           <Head title="Subscribers" />
 
-          <div className="py-12">
-              <div className="mx-auto max-w-7xl sm:px-6 lg:px-8">
-                  <div className="overflow-hidden bg-white shadow-sm sm:rounded-lg">
-                      <div className="border-b p-6">
-                          <div className="flex items-center justify-between">
+          <div className="py-4 sm:py-8">
+              <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                  <div className="overflow-hidden rounded-2xl border bg-card">
+                      <div className="border-b p-4 sm:p-6">
+                          <div className="flex flex-wrap items-center justify-between gap-3">
                               <h2 className="text-2xl font-semibold">
                                   Subscribers
                               </h2>
@@ -133,7 +133,7 @@ export default function Index({ subscribers, tags, filters }) {
                                   >
                                       <DialogTrigger asChild>
                                           <Button variant="outline">
-                                              <Upload className="mr-2 h-4 w-4" />
+                                              <Upload />
                                               Bulk Upload
                                           </Button>
                                       </DialogTrigger>
@@ -162,7 +162,7 @@ export default function Index({ subscribers, tags, filters }) {
                                                           )
                                                       }
                                                   />
-                                                  <p className="mt-1 text-sm text-gray-500">
+                                                  <p className="mt-1 text-sm text-muted-foreground">
                                                       CSV should have columns:
                                                       phone_number, name
                                                       (optional)
@@ -229,7 +229,7 @@ export default function Index({ subscribers, tags, filters }) {
                                   >
                                       <DialogTrigger asChild>
                                           <Button>
-                                              <Plus className="mr-2 h-4 w-4" />
+                                              <Plus />
                                               Add Subscriber
                                           </Button>
                                       </DialogTrigger>
@@ -326,8 +326,8 @@ export default function Index({ subscribers, tags, filters }) {
                           </div>
                       </div>
 
-                      <div className="p-6">
-                          <Table>
+                      <div className="p-4 sm:p-6">
+                          <Table className="stack-on-phone">
                               <TableHeader>
                                   <TableRow>
                                       <TableHead>Phone Number</TableHead>

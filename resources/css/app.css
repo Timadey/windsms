@@ -7,9 +7,30 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Brand values from public/brand/README.md. Screens should use the semantic
+   names below (primary, muted, success...), which also cover dark mode. */
 @theme {
+    --color-breeze: #1b66c9;
+    --color-sky: #7cc4ff; /* accents only, never text on white */
+    --color-ink: #0b1e3a;
+    --color-sun: #ffb020; /* logo dot and "sent" moments only */
+    --color-mist: #e7f1fd;
+    --color-cloud: #f5f9ff;
+    --color-slate: #4a5d78;
+    --color-line: #dce7f5;
+    --color-field: #cfe0f5;
+
+    --color-success: var(--success);
+    --color-success-bg: var(--success-bg);
+    --color-warning: var(--warning);
+    --color-warning-bg: var(--warning-bg);
+    --color-danger: var(--destructive);
+    --color-danger-bg: var(--danger-bg);
+
+    --font-display:
+        'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
     --font-sans:
-        'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
+        'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif,
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
 
@@ -62,174 +83,95 @@
 }
 
 :root {
-    /* --- BASE COLORS --- */
-    --background: oklch(0.98 0.01 240); /* soft white-blue */
-    --foreground: oklch(0.20 0.02 250); /* near-black/navy */
-    --card: oklch(1 0 0);
+    --background: #f5f9ff;
+    --foreground: #0b1e3a;
+    --card: #ffffff;
     --card-foreground: var(--foreground);
-    --popover: oklch(1 0 0);
+    --popover: #ffffff;
     --popover-foreground: var(--foreground);
 
-    /* --- PRIMARY BRAND COLORS --- */
-    --primary: oklch(0.593 0.151 245.368); /* Sky Blue */
-    --primary-foreground: oklch(0.98 0.01 240);
-
-    --secondary: oklch(0.65 0.18 190); /* Soft Teal */
-    --secondary-foreground: oklch(0.98 0.01 240);
-
-    --accent: oklch(0.65 0.18 190); /* Soft Teal */
-    --accent-foreground: oklch(0.98 0.01 240);
-
-    /*--accent: oklch(0.68 0.19 170); !* Teal Green *!*/
-    /*--accent-foreground: var(--foreground);*/
-
-    /* --- SUPPORT COLORS --- */
-    --muted: oklch(0.94 0.02 250);
-    --muted-foreground: oklch(0.45 0.03 250);
-    --border: oklch(0.90 0.01 250);
-    --input: var(--border);
+    --primary: #1b66c9;
+    --primary-foreground: #ffffff;
+    --secondary: #e7f1fd;
+    --secondary-foreground: #1b66c9;
+    --accent: #e7f1fd;
+    --accent-foreground: #1b66c9;
+    --muted: #e7f1fd;
+    --muted-foreground: #4a5d78;
+    --border: #dce7f5;
+    --input: #cfe0f5;
     --ring: var(--primary);
 
-    /* --- STATUS COLORS --- */
-    --success: oklch(0.70 0.18 150); /* Green tone */
-    --destructive: oklch(0.55 0.24 25); /* Red tone */
-    --destructive-foreground: oklch(0.98 0.01 250);
+    --success: #18794e;
+    --success-bg: #e4f4ec;
+    --warning: #8a5a00;
+    --warning-bg: #fff4db;
+    --destructive: #b4372a;
+    --destructive-foreground: #ffffff;
+    --danger-bg: #fbeae8;
 
-    /* --- STRUCTURE --- */
-    --radius: 0.625rem;
+    --radius: 0.75rem;
 
-    /* --- CHART COLORS (AI ANALYTICS) --- */
-    --chart-1: oklch(0.63 0.23 250); /* Blue */
-    --chart-2: oklch(0.68 0.19 170); /* Teal */
-    --chart-3: oklch(0.80 0.19 85);  /* Yellow */
-    --chart-4: oklch(0.74 0.18 30);  /* Orange */
-    --chart-5: oklch(0.45 0.19 150); /* Deep Green */
+    --chart-1: #1b66c9;
+    --chart-2: #7cc4ff;
+    --chart-3: #0b1e3a;
+    --chart-4: #b4372a;
+    --chart-5: #18794e;
 
-    /* --- SIDEBAR --- */
-    --sidebar: oklch(0.98 0.01 240);
+    --sidebar: #ffffff;
     --sidebar-foreground: var(--foreground);
     --sidebar-primary: var(--primary);
-    --sidebar-primary-foreground: oklch(0.98 0.01 240);
-    --sidebar-accent: oklch(0.94 0.02 250);
-    --sidebar-accent-foreground: var(--foreground);
-    --sidebar-border: oklch(0.90 0.01 250);
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #e7f1fd;
+    --sidebar-accent-foreground: #1b66c9;
+    --sidebar-border: #dce7f5;
     --sidebar-ring: var(--primary);
 }
 
+/* The kit has no dark palette; these are built from Ink and Sky. */
 .dark {
-    --background: oklch(0.14 0.02 250);
-    --foreground: oklch(0.97 0.01 240);
-    --card: oklch(0.18 0.02 250);
+    --background: #0b1e3a;
+    --foreground: #f5f9ff;
+    --card: #12294b;
     --card-foreground: var(--foreground);
-    --popover: oklch(0.18 0.02 250);
+    --popover: #12294b;
     --popover-foreground: var(--foreground);
 
-    --primary: oklch(0.70 0.22 250); /* Brighter Sky Blue */
-    --primary-foreground: oklch(0.15 0.02 250);
-
-    --accent: oklch(0.68 0.20 170); /* Brighter Teal */
-    --accent-foreground: oklch(0.15 0.02 250);
-
-    --muted: oklch(0.25 0.02 250);
-    --muted-foreground: oklch(0.70 0.02 250);
-    --border: oklch(0.28 0.02 250);
-    --input: var(--border);
+    --primary: #7cc4ff;
+    --primary-foreground: #0b1e3a;
+    --secondary: #1c3a63;
+    --secondary-foreground: #cfe6ff;
+    --accent: #1c3a63;
+    --accent-foreground: #cfe6ff;
+    --muted: #1c3a63;
+    --muted-foreground: #a9bdd8;
+    --border: #24426c;
+    --input: #315281;
     --ring: var(--primary);
 
-    --success: oklch(0.70 0.18 150);
-    --destructive: oklch(0.50 0.22 25);
-    --destructive-foreground: var(--foreground);
+    --success: #7fd6ac;
+    --success-bg: #123f35;
+    --warning: #ffd27a;
+    --warning-bg: #43351a;
+    --destructive: #ff9c90;
+    --destructive-foreground: #0b1e3a;
+    --danger-bg: #47262f;
 
-    /* --- CHARTS --- */
-    --chart-1: oklch(0.70 0.22 250);
-    --chart-2: oklch(0.68 0.20 170);
-    --chart-3: oklch(0.78 0.19 85);
-    --chart-4: oklch(0.74 0.18 30);
-    --chart-5: oklch(0.45 0.19 150);
+    --chart-1: #7cc4ff;
+    --chart-2: #1b66c9;
+    --chart-3: #f5f9ff;
+    --chart-4: #ff9c90;
+    --chart-5: #7fd6ac;
 
-    /* --- SIDEBAR --- */
-    --sidebar: oklch(0.18 0.02 250);
+    --sidebar: #0b1e3a;
     --sidebar-foreground: var(--foreground);
     --sidebar-primary: var(--primary);
-    --sidebar-primary-foreground: oklch(0.15 0.02 250);
-    --sidebar-accent: oklch(0.25 0.02 250);
-    --sidebar-accent-foreground: oklch(0.97 0.01 240);
-    --sidebar-border: oklch(0.28 0.02 250);
+    --sidebar-primary-foreground: #0b1e3a;
+    --sidebar-accent: #1c3a63;
+    --sidebar-accent-foreground: #cfe6ff;
+    --sidebar-border: #24426c;
     --sidebar-ring: var(--primary);
 }
-
-
-
-/*:root {*/
-/*    --background: oklch(1 0 0);*/
-/*    --foreground: oklch(0.145 0 0);*/
-/*    --card: oklch(1 0 0);*/
-/*    --card-foreground: oklch(0.145 0 0);*/
-/*    --popover: oklch(1 0 0);*/
-/*    --popover-foreground: oklch(0.145 0 0);*/
-/*    --primary: oklch(0.205 0 0);*/
-/*    --primary-foreground: oklch(0.985 0 0);*/
-/*    --secondary: oklch(0.97 0 0);*/
-/*    --secondary-foreground: oklch(0.205 0 0);*/
-/*    --muted: oklch(0.97 0 0);*/
-/*    --muted-foreground: oklch(0.556 0 0);*/
-/*    --accent: oklch(0.97 0 0);*/
-/*    --accent-foreground: oklch(0.205 0 0);*/
-/*    --destructive: oklch(0.577 0.245 27.325);*/
-/*    --destructive-foreground: oklch(0.577 0.245 27.325);*/
-/*    --border: oklch(0.922 0 0);*/
-/*    --input: oklch(0.922 0 0);*/
-/*    --ring: oklch(0.87 0 0);*/
-/*    --chart-1: oklch(0.646 0.222 41.116);*/
-/*    --chart-2: oklch(0.6 0.118 184.704);*/
-/*    --chart-3: oklch(0.398 0.07 227.392);*/
-/*    --chart-4: oklch(0.828 0.189 84.429);*/
-/*    --chart-5: oklch(0.769 0.188 70.08);*/
-/*    --radius: 0.625rem;*/
-/*    --sidebar: oklch(0.985 0 0);*/
-/*    --sidebar-foreground: oklch(0.145 0 0);*/
-/*    --sidebar-primary: oklch(0.205 0 0);*/
-/*    --sidebar-primary-foreground: oklch(0.985 0 0);*/
-/*    --sidebar-accent: oklch(0.97 0 0);*/
-/*    --sidebar-accent-foreground: oklch(0.205 0 0);*/
-/*    --sidebar-border: oklch(0.922 0 0);*/
-/*    --sidebar-ring: oklch(0.87 0 0);*/
-/*}*/
-
-/*.dark {*/
-/*    --background: oklch(0.145 0 0);*/
-/*    --foreground: oklch(0.985 0 0);*/
-/*    --card: oklch(0.145 0 0);*/
-/*    --card-foreground: oklch(0.985 0 0);*/
-/*    --popover: oklch(0.145 0 0);*/
-/*    --popover-foreground: oklch(0.985 0 0);*/
-/*    --primary: oklch(0.985 0 0);*/
-/*    --primary-foreground: oklch(0.205 0 0);*/
-/*    --secondary: oklch(0.269 0 0);*/
-/*    --secondary-foreground: oklch(0.985 0 0);*/
-/*    --muted: oklch(0.269 0 0);*/
-/*    --muted-foreground: oklch(0.708 0 0);*/
-/*    --accent: oklch(0.269 0 0);*/
-/*    --accent-foreground: oklch(0.985 0 0);*/
-/*    --destructive: oklch(0.396 0.141 25.723);*/
-/*    --destructive-foreground: oklch(0.637 0.237 25.331);*/
-/*    --border: oklch(0.269 0 0);*/
-/*    --input: oklch(0.269 0 0);*/
-/*    --ring: oklch(0.439 0 0);*/
-/*    --chart-1: oklch(0.488 0.243 264.376);*/
-/*    --chart-2: oklch(0.696 0.17 162.48);*/
-/*    --chart-3: oklch(0.769 0.188 70.08);*/
-/*    --chart-4: oklch(0.627 0.265 303.9);*/
-/*    --chart-5: oklch(0.645 0.246 16.439);*/
-/*    --sidebar: oklch(0.205 0 0);*/
-/*    --sidebar-foreground: oklch(0.985 0 0);*/
-/*    --sidebar-primary: oklch(0.985 0 0);*/
-/*    --sidebar-primary-foreground: oklch(0.985 0 0);*/
-/*    --sidebar-accent: oklch(0.269 0 0);*/
-/*    --sidebar-accent-foreground: oklch(0.985 0 0);*/
-/*    --sidebar-border: oklch(0.269 0 0);*/
-/*    --sidebar-ring: oklch(0.439 0 0);*/
-/*}*/
 
 @layer base {
     * {
@@ -238,22 +180,34 @@
 
     body {
         @apply bg-background text-foreground;
+        word-spacing: 0.08em; /* Plus Jakarta Sans has a very narrow space */
+    }
+
+    h1,
+    h2,
+    h3 {
+        @apply font-display tracking-tight;
     }
 }
 
-@keyframes wave {
-    0% { transform: rotate(0deg); }
-    15% { transform: rotate(14deg); }
-    30% { transform: rotate(-8deg); }
-    40% { transform: rotate(14deg); }
-    50% { transform: rotate(-4deg); }
-    60% { transform: rotate(10deg); }
-    100% { transform: rotate(0deg); }
-}
+/* Tables marked with this become a stack of readable rows on a phone. */
+@media (width < 48rem) {
+    .stack-on-phone thead {
+        display: none;
+    }
 
-.wave-emoji {
-    display: inline-block;
-    transform-origin: 70% 70%;
-    animation: wave 2s;
-}
+    .stack-on-phone tr {
+        display: block;
+        padding-block: 0.75rem;
+    }
 
+    .stack-on-phone td {
+        display: block;
+        max-width: none;
+        padding: 0.125rem 0;
+    }
+
+    .stack-on-phone td:empty {
+        display: none;
+    }
+}

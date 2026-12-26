@@ -75,9 +75,9 @@ export default function Create({ senderIds, prices, balanceKobo }) {
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Send Single SMS" />
 
-            <div className="py-12">
-                <div className="mx-auto max-w-2xl sm:px-6 lg:px-8">
-                    <div className="overflow-hidden bg-white shadow-sm sm:rounded-lg">
+            <div className="py-4 sm:py-8">
+                <div className="mx-auto max-w-2xl px-4 sm:px-6 lg:px-8">
+                    <div className="overflow-hidden rounded-2xl border bg-card">
                         <div className="border-b p-6">
                             <h2 className="text-2xl font-semibold">
                                 Send Single SMS
@@ -135,14 +135,14 @@ export default function Create({ senderIds, prices, balanceKobo }) {
                                 </div>
                                 {data.route === 'corporate' &&
                                     routeSenderIds.length === 0 && (
-                                        <p className="mt-2 text-sm text-amber-600">
+                                        <p className="mt-2 text-sm text-warning">
                                             None of your sender IDs are approved
                                             for the corporate route yet. Please
                                             contact support to have one approved.
                                         </p>
                                     )}
                                 {data.route === 'promotional' && senderIds.length === 0 && (
-                                    <p className="mt-2 flex items-center gap-2 text-sm text-amber-600">
+                                    <p className="mt-2 flex items-center gap-2 text-sm text-warning">
                                         <span>⚠️</span>
                                         <span>
                                             The default WindSMS SenderID will be
@@ -254,7 +254,7 @@ export default function Create({ senderIds, prices, balanceKobo }) {
                                             />
 
                                             {isSearching && (
-                                                <p className="text-sm text-gray-500">
+                                                <p className="text-sm text-muted-foreground">
                                                     Searching...
                                                 </p>
                                             )}
@@ -276,10 +276,10 @@ export default function Create({ senderIds, prices, balanceKobo }) {
                                                                     [],
                                                                 );
                                                             }}
-                                                            className={`cursor-pointer p-2 hover:bg-gray-100 ${
+                                                            className={`cursor-pointer p-2 hover:bg-muted ${
                                                                 data.subscriber_id ===
                                                                 sub.id
-                                                                    ? 'bg-blue-50'
+                                                                    ? 'bg-muted'
                                                                     : ''
                                                             }`}
                                                         >
@@ -287,7 +287,7 @@ export default function Create({ senderIds, prices, balanceKobo }) {
                                                                 {sub.name ||
                                                                     'Unknown'}
                                                             </div>
-                                                            <div className="text-sm text-gray-500">
+                                                            <div className="text-sm text-muted-foreground">
                                                                 {
                                                                     sub.phone_number
                                                                 }
@@ -318,7 +318,7 @@ export default function Create({ senderIds, prices, balanceKobo }) {
                                         rows={4}
                                         className="mt-1"
                                     />
-                                    <div className="mt-1 text-right text-xs text-gray-500">
+                                    <div className="mt-1 text-right text-xs text-muted-foreground">
                                         {data.message.length} characters
                                     </div>
                                     <InputError
@@ -328,7 +328,7 @@ export default function Create({ senderIds, prices, balanceKobo }) {
                                 </div>
 
                                 {data.message && prices[data.route] && (
-                                    <p className="text-sm text-gray-600">
+                                    <p className="text-sm text-muted-foreground">
                                         Cost:{' '}
                                         <strong>
                                             {formatNaira(
@@ -341,7 +341,7 @@ export default function Create({ senderIds, prices, balanceKobo }) {
                                     </p>
                                 )}
                                 {errors.balance && (
-                                    <p className="text-sm text-red-600">
+                                    <p className="text-sm text-danger">
                                         {errors.balance}{' '}
                                         <a
                                             href={billingIndex().url}

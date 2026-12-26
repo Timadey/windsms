@@ -9,7 +9,7 @@ export default function SupplierCostNotice() {
     return (
         <div
             role="status"
-            className="border-b border-orange-200 bg-orange-50 px-6 py-3 text-sm text-orange-900"
+            className="border-b border-warning/25 bg-warning-bg px-4 py-3 sm:px-6 text-sm text-warning"
         >
             An SMS supplier is charging a different cost from the one you
             entered.{' '}

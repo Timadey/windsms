@@ -7,9 +7,9 @@ import { create as campaignCreate } from '../../routes/campaigns/index.ts';
 import { index as senderIdIndex } from '../../routes/sender-ids/index.ts';
 
 const statusColors = {
-    approved: 'bg-green-500',
-    pending: 'bg-yellow-500',
-    rejected: 'bg-red-500',
+    approved: 'bg-success',
+    pending: 'bg-warning',
+    rejected: 'bg-danger',
 };
 
 const statusIcons = {
@@ -30,8 +30,8 @@ export default function Show({ senderId }) {
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title={`Sender ID: ${senderId.sender_id}`} />
 
-            <div className="py-12">
-                <div className="mx-auto max-w-4xl sm:px-6 lg:px-8">
+            <div className="py-4 sm:py-8">
+                <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
                     {/* Back Button */}
                     <div className="mb-4">
                         <Link href={senderIdIndex()}>
@@ -43,7 +43,7 @@ export default function Show({ senderId }) {
                     </div>
 
                     {/* Sender ID Details */}
-                    <div className="overflow-hidden bg-white shadow-sm sm:rounded-lg">
+                    <div className="overflow-hidden rounded-2xl border bg-card">
                         <div className="border-b p-6">
                             <div className="flex items-start justify-between">
                                 <div>
@@ -54,11 +54,11 @@ export default function Show({ senderId }) {
                                         <StatusIcon
                                             className={`h-5 w-5 ${
                                                 senderId.status === 'approved'
-                                                    ? 'text-green-500'
+                                                    ? 'text-success'
                                                     : senderId.status ===
                                                         'pending'
-                                                      ? 'text-yellow-500'
-                                                      : 'text-red-500'
+                                                      ? 'text-warning'
+                                                      : 'text-danger'
                                             }`}
                                         />
                                         <Badge
@@ -71,7 +71,7 @@ export default function Show({ senderId }) {
                                     </div>
                                 </div>
                                 <div className="text-right">
-                                    <p className="text-sm text-gray-500">
+                                    <p className="text-sm text-muted-foreground">
                                         Applied On
                                     </p>
                                     <p className="font-medium">
@@ -86,14 +86,14 @@ export default function Show({ senderId }) {
                         <div className="space-y-6 p-6">
                             {/* Status Message */}
                             {senderId.status === 'pending' && (
-                                <div className="rounded-lg border border-yellow-200 bg-yellow-50 p-4">
+                                <div className="rounded-lg border border-warning/25 bg-warning-bg p-4">
                                     <div className="flex gap-3">
-                                        <Clock className="h-5 w-5 flex-shrink-0 text-yellow-600" />
+                                        <Clock className="h-5 w-5 flex-shrink-0 text-warning" />
                                         <div>
-                                            <p className="font-medium text-yellow-900">
+                                            <p className="font-medium text-warning">
                                                 Application Pending Review
                                             </p>
-                                            <p className="mt-1 text-sm text-yellow-800">
+                                            <p className="mt-1 text-sm text-warning">
                                                 Your sender ID application is
                                                 being reviewed by our team. This
                                                 typically takes 1-3 business
@@ -106,20 +106,20 @@ export default function Show({ senderId }) {
                             )}
 
                             {senderId.status === 'approved' && (
-                                <div className="rounded-lg border border-green-200 bg-green-50 p-4">
+                                <div className="rounded-lg border border-success/25 bg-success-bg p-4">
                                     <div className="flex gap-3">
-                                        <CheckCircle className="h-5 w-5 flex-shrink-0 text-green-600" />
+                                        <CheckCircle className="h-5 w-5 flex-shrink-0 text-success" />
                                         <div>
-                                            <p className="font-medium text-green-900">
+                                            <p className="font-medium text-success">
                                                 Sender ID Approved!
                                             </p>
-                                            <p className="mt-1 text-sm text-green-800">
+                                            <p className="mt-1 text-sm text-success">
                                                 Your sender ID has been approved
                                                 and is now available for use in
                                                 your campaigns.
                                             </p>
                                             {senderId.approved_at && (
-                                                <p className="mt-2 text-xs text-green-700">
+                                                <p className="mt-2 text-xs text-success">
                                                     Approved on:{' '}
                                                     {new Date(
                                                         senderId.approved_at,
@@ -132,19 +132,19 @@ export default function Show({ senderId }) {
                             )}
 
                             {senderId.status === 'rejected' && (
-                                <div className="rounded-lg border border-red-200 bg-red-50 p-4">
+                                <div className="rounded-lg border border-danger/25 bg-danger-bg p-4">
                                     <div className="flex gap-3">
-                                        <XCircle className="h-5 w-5 flex-shrink-0 text-red-600" />
+                                        <XCircle className="h-5 w-5 flex-shrink-0 text-danger" />
                                         <div>
-                                            <p className="font-medium text-red-900">
+                                            <p className="font-medium text-danger">
                                                 Application Rejected
                                             </p>
                                             {senderId.rejection_reason && (
                                                 <div className="mt-2">
-                                                    <p className="text-sm font-medium text-red-800">
+                                                    <p className="text-sm font-medium text-danger">
                                                         Reason:
                                                     </p>
-                                                    <p className="mt-1 text-sm text-red-700">
+                                                    <p className="mt-1 text-sm text-danger">
                                                         {
                                                             senderId.rejection_reason
                                                         }
@@ -152,7 +152,7 @@ export default function Show({ senderId }) {
                                                 </div>
                                             )}
                                             {senderId.rejected_at && (
-                                                <p className="mt-2 text-xs text-red-700">
+                                                <p className="mt-2 text-xs text-danger">
                                                     Rejected on:{' '}
                                                     {new Date(
                                                         senderId.rejected_at,
@@ -169,8 +169,8 @@ export default function Show({ senderId }) {
                                 <h3 className="mb-2 text-lg font-semibold">
                                     Purpose
                                 </h3>
-                                <div className="rounded-lg bg-gray-50 p-4">
-                                    <p className="whitespace-pre-wrap text-gray-700">
+                                <div className="rounded-lg bg-background p-4">
+                                    <p className="whitespace-pre-wrap text-foreground">
                                         {senderId.purpose}
                                     </p>
                                 </div>
@@ -184,19 +184,19 @@ export default function Show({ senderId }) {
                                 <div className="space-y-3">
                                     <div className="flex gap-3">
                                         <div className="flex flex-col items-center">
-                                            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-100">
-                                                <div className="h-3 w-3 rounded-full bg-blue-500" />
+                                            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-muted">
+                                                <div className="h-3 w-3 rounded-full bg-primary" />
                                             </div>
                                             {(senderId.approved_at ||
                                                 senderId.rejected_at) && (
-                                                <div className="h-8 w-px bg-gray-300" />
+                                                <div className="h-8 w-px bg-muted" />
                                             )}
                                         </div>
                                         <div className="pb-4">
                                             <p className="font-medium">
                                                 Application Submitted
                                             </p>
-                                            <p className="text-sm text-gray-500">
+                                            <p className="text-sm text-muted-foreground">
                                                 {new Date(
                                                     senderId.created_at,
                                                 ).toLocaleString()}
@@ -207,15 +207,15 @@ export default function Show({ senderId }) {
                                     {senderId.approved_at && (
                                         <div className="flex gap-3">
                                             <div className="flex flex-col items-center">
-                                                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-green-100">
-                                                    <CheckCircle className="h-4 w-4 text-green-600" />
+                                                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-success-bg">
+                                                    <CheckCircle className="h-4 w-4 text-success" />
                                                 </div>
                                             </div>
                                             <div>
-                                                <p className="font-medium text-green-700">
+                                                <p className="font-medium text-success">
                                                     Approved
                                                 </p>
-                                                <p className="text-sm text-gray-500">
+                                                <p className="text-sm text-muted-foreground">
                                                     {new Date(
                                                         senderId.approved_at,
                                                     ).toLocaleString()}
@@ -227,15 +227,15 @@ export default function Show({ senderId }) {
                                     {senderId.rejected_at && (
                                         <div className="flex gap-3">
                                             <div className="flex flex-col items-center">
-                                                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-red-100">
-                                                    <XCircle className="h-4 w-4 text-red-600" />
+                                                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-danger-bg">
+                                                    <XCircle className="h-4 w-4 text-danger" />
                                                 </div>
                                             </div>
                                             <div>
-                                                <p className="font-medium text-red-700">
+                                                <p className="font-medium text-danger">
                                                     Rejected
                                                 </p>
-                                                <p className="text-sm text-gray-500">
+                                                <p className="text-sm text-muted-foreground">
                                                     {new Date(
                                                         senderId.rejected_at,
                                                     ).toLocaleString()}

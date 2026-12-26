@@ -1,6 +1,6 @@
+import StatusBadge from '@/components/status-badge';
 import { Head, Link, router } from '@inertiajs/react';
 import { Plus, Eye, Trash2, CheckCircle, XCircle, Clock } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
     Table,
@@ -13,12 +13,6 @@ import {
 import Pagination from '../../components/pagination.jsx';
 import AppLayout from '../../layouts/app-layout.jsx';
 import { destroy, index, create, show } from '../../routes/sender-ids';
-
-const statusColors = {
-    approved: 'bg-green-500',
-    pending: 'bg-yellow-500',
-    rejected: 'bg-red-500',
-};
 
 const statusIcons = {
     approved: CheckCircle,
@@ -49,30 +43,30 @@ export default function Index({ senderIds }) {
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Sender IDs" />
 
-            <div className="py-12">
-                <div className="mx-auto max-w-7xl sm:px-6 lg:px-8">
-                    <div className="overflow-hidden bg-white shadow-sm sm:rounded-lg">
-                        <div className="border-b p-6">
-                            <div className="flex items-center justify-between">
+            <div className="py-4 sm:py-8">
+                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                    <div className="overflow-hidden rounded-2xl border bg-card">
+                        <div className="border-b p-4 sm:p-6">
+                            <div className="flex flex-wrap items-center justify-between gap-3">
                                 <div>
                                     <h2 className="text-2xl font-semibold">Sender IDs</h2>
-                                    <p className="text-sm text-gray-600 mt-1">
+                                    <p className="text-sm text-muted-foreground mt-1">
                                         Manage your sender IDs for SMS campaigns
                                     </p>
                                 </div>
                                 <Link href={create().url}>
                                     <Button>
-                                        <Plus className="mr-2 h-4 w-4" />
+                                        <Plus />
                                         Apply for Sender ID
                                     </Button>
                                 </Link>
                             </div>
                         </div>
 
-                        <div className="p-6">
+                        <div className="p-4 sm:p-6">
                             {senderIds.data.length > 0 ? (
                                 <>
-                                    <Table>
+                                    <Table className="stack-on-phone">
                                         <TableHeader>
                                             <TableRow>
                                                 <TableHead>Sender ID</TableHead>
@@ -105,25 +99,14 @@ export default function Index({ senderIds }) {
                                                                     className={`h-4 w-4 ${
                                                                         senderIdRecord.status ===
                                                                         'approved'
-                                                                            ? 'text-green-500'
+                                                                            ? 'text-success'
                                                                             : senderIdRecord.status ===
                                                                                 'pending'
-                                                                              ? 'text-yellow-500'
-                                                                              : 'text-red-500'
+                                                                              ? 'text-warning'
+                                                                              : 'text-danger'
                                                                     }`}
                                                                 />
-                                                                <Badge
-                                                                    className={
-                                                                        statusColors[
-                                                                            senderIdRecord
-                                                                                .status
-                                                                        ]
-                                                                    }
-                                                                >
-                                                                    {
-                                                                        senderIdRecord.status
-                                                                    }
-                                                                </Badge>
+                                                                <StatusBadge status={senderIdRecord.status} />
                                                             </div>
                                                         </TableCell>
                                                         <TableCell>
@@ -158,7 +141,7 @@ export default function Index({ senderIds }) {
                                                                             )
                                                                         }
                                                                     >
-                                                                        <Trash2 className="h-4 w-4 text-red-500" />
+                                                                        <Trash2 className="h-4 w-4 text-danger" />
                                                                     </Button>
                                                                 )}
                                                             </div>
@@ -172,18 +155,18 @@ export default function Index({ senderIds }) {
                                 </>
                             ) : (
                                 <div className="py-12 text-center">
-                                    <div className="mb-4 text-gray-400">
+                                    <div className="mb-4 text-muted-foreground">
                                         <Plus className="mx-auto h-12 w-12" />
                                     </div>
-                                    <h3 className="mb-2 text-lg font-medium text-gray-900">
+                                    <h3 className="mb-2 text-lg font-medium text-foreground">
                                         No Sender IDs
                                     </h3>
-                                    <p className="mb-4 text-gray-500">
+                                    <p className="mb-4 text-muted-foreground">
                                         You haven't applied for any sender IDs yet.
                                     </p>
                                     <Link href={create().url}>
                                         <Button>
-                                            <Plus className="mr-2 h-4 w-4" />
+                                            <Plus />
                                             Apply for Your First Sender ID
                                         </Button>
                                     </Link>

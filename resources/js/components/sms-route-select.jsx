@@ -39,14 +39,14 @@ export default function SmsRouteSelect({ value, onChange, error }) {
                         />
                         <span>
                             <span className="block">{route.label}</span>
-                            <span className="mt-1 block text-xs font-normal text-gray-500">
+                            <span className="mt-1 block text-xs font-normal text-muted-foreground">
                                 {route.description}
                             </span>
                         </span>
                     </Label>
                 ))}
             </div>
-            {error && <p className="mt-1 text-sm text-red-500">{error}</p>}
+            {error && <p className="mt-1 text-sm text-danger">{error}</p>}
         </fieldset>
     );
 }

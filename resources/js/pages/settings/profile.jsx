@@ -100,7 +100,7 @@ export default function Profile({ mustVerifyEmail, status }) {
 
                                             {status ===
                                                 'verification-link-sent' && (
-                                                <div className="mt-2 text-sm font-medium text-green-600">
+                                                <div className="mt-2 text-sm font-medium text-success">
                                                     A new verification link has
                                                     been sent to your email
                                                     address.
@@ -124,7 +124,7 @@ export default function Profile({ mustVerifyEmail, status }) {
                                         leave="transition ease-in-out"
                                         leaveTo="opacity-0"
                                     >
-                                        <p className="text-sm text-neutral-600">
+                                        <p className="text-sm text-muted-foreground">
                                             Saved
                                         </p>
                                     </Transition>

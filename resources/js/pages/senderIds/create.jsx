@@ -27,14 +27,14 @@ export default function Create() {
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Apply for Sender ID" />
 
-            <div className="py-12">
-                <div className="mx-auto max-w-3xl sm:px-6 lg:px-8">
-                    <div className="overflow-hidden bg-white shadow-sm sm:rounded-lg">
+            <div className="py-4 sm:py-8">
+                <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+                    <div className="overflow-hidden rounded-2xl border bg-card">
                         <div className="border-b p-6">
                             <h2 className="text-2xl font-semibold">
                                 Apply for Sender ID
                             </h2>
-                            <p className="mt-1 text-sm text-gray-600">
+                            <p className="mt-1 text-sm text-muted-foreground">
                                 Submit an application to use a custom sender ID
                                 for your campaigns
                             </p>
@@ -42,10 +42,10 @@ export default function Create() {
 
                         <div className="p-6">
                             {/* Information Box */}
-                            <div className="mb-6 rounded-lg border border-blue-200 bg-blue-50 p-4">
+                            <div className="mb-6 rounded-lg border border-primary/25 bg-muted p-4">
                                 <div className="flex gap-3">
-                                    <Info className="mt-0.5 h-5 w-5 flex-shrink-0 text-blue-500" />
-                                    <div className="text-sm text-blue-800">
+                                    <Info className="mt-0.5 h-5 w-5 flex-shrink-0 text-primary" />
+                                    <div className="text-sm text-primary">
                                         <p className="mb-2 font-semibold">
                                             Important Information:
                                         </p>
@@ -78,7 +78,7 @@ export default function Create() {
                                 <div>
                                     <Label htmlFor="sender_id">
                                         Sender ID{' '}
-                                        <span className="text-red-500">*</span>
+                                        <span className="text-danger">*</span>
                                     </Label>
                                     <Input
                                         id="sender_id"
@@ -93,11 +93,11 @@ export default function Create() {
                                         maxLength={11}
                                         className="font-mono"
                                     />
-                                    <p className="mt-1 text-xs text-gray-500">
+                                    <p className="mt-1 text-xs text-muted-foreground">
                                         {data.sender_id.length}/11 characters
                                     </p>
                                     {errors.sender_id && (
-                                        <p className="mt-1 text-sm text-red-500">
+                                        <p className="mt-1 text-sm text-danger">
                                             {errors.sender_id}
                                         </p>
                                     )}
@@ -107,7 +107,7 @@ export default function Create() {
                                 <div>
                                     <Label htmlFor="purpose">
                                         Purpose{' '}
-                                        <span className="text-red-500">*</span>
+                                        <span className="text-danger">*</span>
                                     </Label>
                                     <Textarea
                                         id="purpose"
@@ -119,22 +119,22 @@ export default function Create() {
                                         rows={5}
                                         maxLength={500}
                                     />
-                                    <p className="mt-1 text-xs text-gray-500">
+                                    <p className="mt-1 text-xs text-muted-foreground">
                                         {data.purpose.length}/500 characters
                                     </p>
                                     {errors.purpose && (
-                                        <p className="mt-1 text-sm text-red-500">
+                                        <p className="mt-1 text-sm text-danger">
                                             {errors.purpose}
                                         </p>
                                     )}
                                 </div>
 
                                 {/* Examples */}
-                                <div className="rounded-lg bg-gray-50 p-4">
+                                <div className="rounded-lg bg-background p-4">
                                     <p className="mb-2 text-sm font-medium">
                                         Examples of good purposes:
                                     </p>
-                                    <ul className="list-inside list-disc space-y-1 text-sm text-gray-600">
+                                    <ul className="list-inside list-disc space-y-1 text-sm text-muted-foreground">
                                         <li>
                                             "For sending order notifications and
                                             delivery updates to our e-commerce

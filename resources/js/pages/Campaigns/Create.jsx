@@ -2,7 +2,7 @@ import { Head, Link, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
-import { Wand2, Send, Clock, Repeat, Users, Phone, Sparkles } from 'lucide-react';
+import { Wand2, Send, Clock, Repeat, Users, Phone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -18,6 +18,7 @@ import AppLayout from '../../layouts/app-layout.jsx';
 import { countVariations, generateSamples } from '../../lib/spintax.js';
 import { countSmsParts, senderIdsForRoute } from '../../lib/sms.js';
 import SmsRouteSelect from '../../components/sms-route-select.jsx';
+import Kito from '../../components/kito.jsx';
 import CampaignCost from '../../components/campaign-cost.jsx';
 
 export default function Create({ tags, senderIds }) {
@@ -235,16 +236,13 @@ export default function Create({ tags, senderIds }) {
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Create Campaign" />
 
-            <div className="py-12">
-                <div className="mx-auto max-w-4xl sm:px-6 lg:px-8">
-                    <div className="overflow-hidden bg-white shadow-sm sm:rounded-lg">
-                        <div className="border-b p-6">
-                            <h2 className="text-2xl font-semibold">
-                                Create New Campaign
-                            </h2>
-                        </div>
-
-                        <div className="space-y-6 p-6">
+            <div className="py-4 sm:py-8">
+                <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+                    <h1 className="mb-4 text-2xl font-extrabold sm:mb-6 sm:text-3xl">
+                        New campaign
+                    </h1>
+                    <div className="rounded-2xl border bg-card">
+                        <div className="space-y-6 p-4 sm:p-6">
                             {/* Campaign Name */}
                             <div>
                                 <Label htmlFor="name">Campaign Name</Label>
@@ -257,7 +255,7 @@ export default function Create({ tags, senderIds }) {
                                     placeholder="e.g., Summer Sale 2025"
                                 />
                                 {errors.name && (
-                                    <p className="mt-1 text-sm text-red-500">
+                                    <p className="mt-1 text-sm text-danger">
                                         {errors.name}
                                     </p>
                                 )}
@@ -275,7 +273,7 @@ export default function Create({ tags, senderIds }) {
                             <div>
                                 <Label htmlFor="sender_id">
                                     Sender ID{' '}
-                                    <span className="text-red-500">*</span>
+                                    <span className="text-danger">*</span>
                                 </Label>
                                 <select
                                     id="sender_id"
@@ -283,7 +281,7 @@ export default function Create({ tags, senderIds }) {
                                     onChange={(e) =>
                                         setData('sender_id', e.target.value)
                                     }
-                                    className="mt-1 w-full rounded-md border px-3 py-2"
+                                    className="mt-1 h-11 w-full rounded-lg border border-input bg-card px-3 text-base md:text-sm"
                                 >
                                     <option value="">Select a sender ID</option>
                                     {routeSenderIds.length > 0 ? (
@@ -304,20 +302,20 @@ export default function Create({ tags, senderIds }) {
                                     )}
                                 </select>
                                 {errors.sender_id && (
-                                    <p className="mt-1 text-sm text-red-500">
+                                    <p className="mt-1 text-sm text-danger">
                                         {errors.sender_id}
                                     </p>
                                 )}
                                 {data.route === 'corporate' &&
                                     routeSenderIds.length === 0 && (
-                                        <p className="mt-2 text-sm text-amber-600">
+                                        <p className="mt-2 text-sm text-warning">
                                             None of your sender IDs are approved
                                             for the corporate route yet. Please
                                             contact support to have one approved.
                                         </p>
                                     )}
                                 {data.route === 'promotional' && senderIds.length === 0 && (
-                                    <p className="mt-2 flex items-center gap-2 text-sm text-amber-600">
+                                    <p className="mt-2 flex items-center gap-2 text-sm text-warning">
                                         <span>⚠️</span>
                                         <span>
                                             The default WindSMS SenderID will be
@@ -348,7 +346,7 @@ export default function Create({ tags, senderIds }) {
                                     rows={4}
                                 />
                                 {/* Message Stats */}
-                                <div className="mt-2 flex flex-col text-sm text-gray-600">
+                                <div className="mt-2 flex flex-col text-sm text-muted-foreground">
                                     <div className="flex justify-between">
                                         <span>
                                             Message length:{' '}
@@ -362,7 +360,7 @@ export default function Create({ tags, senderIds }) {
                                     </div>
                                 </div>
                                 {errors.message && (
-                                    <p className="mt-1 text-sm text-red-500">
+                                    <p className="mt-1 text-sm text-danger">
                                         {errors.message}
                                     </p>
                                 )}
@@ -378,12 +376,12 @@ export default function Create({ tags, senderIds }) {
                                         generatingSpintax || !data.message
                                     }
                                 >
-                                    <Wand2 className="mr-2 h-4 w-4" />
+                                    <Wand2 />
                                     {generatingSpintax
                                         ? 'Generating...'
                                         : 'Generate Mixtures with AI'}
                                 </Button>
-                                <p className="mt-2 text-sm text-gray-500">
+                                <p className="mt-2 text-sm text-muted-foreground">
                                     Spintax creates message variations to make
                                     each SMS unique
                                 </p>
@@ -391,29 +389,29 @@ export default function Create({ tags, senderIds }) {
 
                             {/* Spintax Overview - Sample Variations */}
                             {spintaxOverview && (
-                                <div className="rounded-lg border-2 border-green-200 bg-green-50 p-4">
-                                    <div className="mb-3 flex items-center gap-2">
-                                        <Sparkles className="h-5 w-5 text-green-600" />
-                                        <h3 className="font-semibold text-green-900">
+                                <div className="rounded-xl border bg-background p-4">
+                                    <div className="mb-3 flex items-center gap-3">
+                                        <Kito pose="mixing" className="w-14" />
+                                        <h3 className="font-semibold text-success">
                                             AI-Generated Message Variations
                                         </h3>
                                     </div>
 
-                                    <div className="mb-4 rounded-md bg-white p-3">
-                                        <p className="text-sm font-medium text-gray-700">
+                                    <div className="mb-4 rounded-md bg-card p-3">
+                                        <p className="text-sm font-medium text-foreground">
                                             We have{' '}
-                                            <span className="text-lg font-bold text-green-600">
+                                            <span className="text-lg font-bold">
                                                 {spintaxOverview.total.toLocaleString()}
                                             </span>{' '} mixtures available to be sent!
                                         </p>
-                                        <p className="mt-1 text-sm text-gray-600">
+                                        <p className="mt-1 text-sm text-muted-foreground">
                                             🎯 100% Deliverability | 🚫 Spam
                                             Filter Eliminated
                                         </p>
                                     </div>
 
                                     <div>
-                                        <Label className="mb-2 text-sm font-medium text-gray-700">
+                                        <Label className="mb-2 text-sm font-medium text-foreground">
                                             Sample Variations (showing{' '}
                                             {spintaxOverview.sample?.length ||
                                                 0}{' '}
@@ -421,14 +419,14 @@ export default function Create({ tags, senderIds }) {
                                             {spintaxOverview.total.toLocaleString()}
                                             ):
                                         </Label>
-                                        <div className="max-h-64 space-y-2 overflow-y-auto rounded-md bg-white p-3">
+                                        <div className="max-h-64 space-y-2 overflow-y-auto rounded-md bg-card p-3">
                                             {spintaxOverview.sample?.map(
                                                 (variation, index) => (
                                                     <div
                                                         key={index}
-                                                        className="rounded border border-gray-200 bg-gray-50 p-2 text-sm text-gray-700"
+                                                        className="rounded border border-border bg-background p-2 text-sm text-foreground"
                                                     >
-                                                        <span className="font-mono text-xs text-gray-500">
+                                                        <span className="font-mono text-xs text-muted-foreground">
                                                             #{index + 1}
                                                         </span>
                                                         <p className="mt-1">
@@ -448,7 +446,7 @@ export default function Create({ tags, senderIds }) {
                                     Recipients
                                 </Label>
                                 <div className="space-y-4">
-                                    <div className="flex items-center space-x-2">
+                                    <div className="flex min-h-11 items-center space-x-2">
                                         <Checkbox
                                             id="recipient_tags"
                                             checked={recipientType === 'tags'}
@@ -478,7 +476,7 @@ export default function Create({ tags, senderIds }) {
                                     </div>
 
                                     {recipientType === 'tags' && (
-                                        <div className="ml-6 rounded-md bg-gray-50 p-4">
+                                        <div className="rounded-xl bg-background p-4 sm:ml-6">
                                             <Label>Select Target Tags</Label>
                                             <div className="mt-2 flex flex-wrap gap-2">
                                                 {tags.map((tag) => (
@@ -514,12 +512,12 @@ export default function Create({ tags, senderIds }) {
                                                 ))}
                                             </div>
                                             {errors.tag_ids && (
-                                                <p className="mt-1 text-sm text-red-500">
+                                                <p className="mt-1 text-sm text-danger">
                                                     {errors.tag_ids}
                                                 </p>
                                             )}
                                             {selectedTagsCount > 0 && (
-                                                <p className="mt-2 text-sm text-gray-600">
+                                                <p className="mt-2 text-sm text-muted-foreground">
                                                     Total unique recipients:{' '}
                                                     <strong>
                                                         {selectedTagsCount}
@@ -529,7 +527,7 @@ export default function Create({ tags, senderIds }) {
                                         </div>
                                     )}
 
-                                    <div className="flex items-center space-x-2">
+                                    <div className="flex min-h-11 items-center space-x-2">
                                         <Checkbox
                                             id="recipient_manual"
                                             checked={recipientType === 'manual'}
@@ -556,7 +554,7 @@ export default function Create({ tags, senderIds }) {
                                     </div>
 
                                     {recipientType === 'manual' && (
-                                        <div className="ml-6 rounded-md bg-gray-50 p-4">
+                                        <div className="rounded-xl bg-background p-4 sm:ml-6">
                                             <Label htmlFor="phone_numbers">
                                                 Phone Numbers
                                             </Label>
@@ -570,14 +568,14 @@ export default function Create({ tags, senderIds }) {
                                                 error={phoneErrors}
                                             />
                                             {errors.phone_numbers && (
-                                                <p className="mt-1 text-sm text-red-500">
+                                                <p className="mt-1 text-sm text-danger">
                                                     {errors.phone_numbers}
                                                 </p>
                                             )}
                                             <div className="mt-2 space-y-1">
                                                 {phoneState.manualRecipientsCount >
                                                     0 && (
-                                                    <p className="text-sm text-gray-600">
+                                                    <p className="text-sm text-muted-foreground">
                                                         Unique recipients:{' '}
                                                         <strong>
                                                             {
@@ -587,13 +585,13 @@ export default function Create({ tags, senderIds }) {
                                                     </p>
                                                 )}
                                                 {phoneState.hasDuplicates && (
-                                                    <p className="text-sm text-yellow-600">
+                                                    <p className="text-sm text-warning">
                                                         ⚠️ Duplicates detected -
                                                         they will be removed
                                                         automatically
                                                     </p>
                                                 )}
-                                                <p className="text-sm text-gray-500">
+                                                <p className="text-sm text-muted-foreground">
                                                     Tip: Separate phone numbers
                                                     with commas. Duplicates will
                                                     be automatically removed.
@@ -612,14 +610,14 @@ export default function Create({ tags, senderIds }) {
 
                                 {/* Time Warning */}
                                 {showTimeWarning && dispatchNow && (
-                                    <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-4">
+                                    <div className="mt-4 rounded-lg border border-warning/25 bg-warning-bg p-4">
                                         <div className="flex gap-3">
-                                            <Clock className="h-5 w-5 shrink-0 text-amber-600" />
+                                            <Clock className="h-5 w-5 shrink-0 text-warning" />
                                             <div>
-                                                <p className="font-medium text-amber-900">
+                                                <p className="font-medium text-warning">
                                                     Outside Allowed Hours
                                                 </p>
-                                                <p className="mt-1 text-sm text-amber-700">
+                                                <p className="mt-1 text-sm text-warning">
                                                     SMS can only be sent between
                                                     8:00 AM and 8:00 PM WAT.
                                                     Your message will be
@@ -642,7 +640,7 @@ export default function Create({ tags, senderIds }) {
                                 )}
 
                                 <div className="mt-4 space-y-4">
-                                    <div className="flex items-center space-x-2">
+                                    <div className="flex min-h-11 items-center space-x-2">
                                         <Checkbox
                                             id="dispatch_now"
                                             checked={dispatchNow}
@@ -668,7 +666,7 @@ export default function Create({ tags, senderIds }) {
                                                 <Send className="h-4 w-4" />
                                                 Send immediately
                                                 {showTimeWarning && (
-                                                    <span className="text-xs text-amber-600">
+                                                    <span className="text-xs text-warning">
                                                         (will be scheduled for
                                                         next allowed time)
                                                     </span>
@@ -712,10 +710,10 @@ export default function Create({ tags, senderIds }) {
                                                     );
                                                 }}
                                                 dateFormat="MMMM d, yyyy h:mm aa"
-                                                className="w-full rounded-md border px-3 py-2"
+                                                className="h-11 w-full rounded-lg border border-input bg-card px-3 text-base md:text-sm"
                                                 placeholderText="Select date and time (8am - 8pm only)"
                                             />
-                                            <p className="mt-2 text-xs text-gray-500">
+                                            <p className="mt-2 text-xs text-muted-foreground">
                                                 ⏰ SMS can only be scheduled
                                                 between 8:00 AM and 8:00 PM WAT
                                             </p>
@@ -726,7 +724,7 @@ export default function Create({ tags, senderIds }) {
 
                             {/* Recurring Options */}
                             <div className="border-t pt-6">
-                                <div className="mb-4 flex items-center space-x-2">
+                                <div className="mb-4 flex min-h-11 items-center space-x-2">
                                     <Checkbox
                                         id="is_recurring"
                                         checked={isRecurring}
@@ -761,7 +759,7 @@ export default function Create({ tags, senderIds }) {
                                 </div>
 
                                 {isRecurring && (
-                                    <div className="ml-6 space-y-4 rounded-md bg-gray-50 p-4">
+                                    <div className="ml-6 space-y-4 rounded-md bg-background p-4">
                                         <div>
                                             <Label htmlFor="recurrence_type">
                                                 Recurrence Frequency
@@ -791,7 +789,7 @@ export default function Create({ tags, senderIds }) {
                                                             30,
                                                         );
                                                 }}
-                                                className="mt-1 w-full rounded-md border px-3 py-2"
+                                                className="mt-1 h-11 w-full rounded-lg border border-input bg-card px-3 text-base md:text-sm"
                                             >
                                                 <option value="daily">
                                                     Daily
@@ -851,11 +849,11 @@ export default function Create({ tags, senderIds }) {
                                                 showTimeSelect
                                                 minDate={new Date()}
                                                 dateFormat="MMMM d, yyyy h:mm aa"
-                                                className="mt-1 w-full rounded-md border px-3 py-2"
+                                                className="mt-1 h-11 w-full rounded-lg border border-input bg-card px-3 text-base md:text-sm"
                                                 placeholderText="Select end date (leave empty for no end)"
                                                 isClearable
                                             />
-                                            <p className="mt-1 text-sm text-gray-500">
+                                            <p className="mt-1 text-sm text-muted-foreground">
                                                 Leave empty if you want the
                                                 campaign to run indefinitely
                                             </p>
@@ -867,7 +865,7 @@ export default function Create({ tags, senderIds }) {
                             <CampaignCost data={data} error={errors.balance} />
 
                             {/* Submit Button */}
-                            <div className="flex justify-end gap-3 pt-6">
+                            <div className="grid grid-cols-[auto_1fr] gap-3 sm:flex sm:justify-end">
                                 <Button
                                     type="button"
                                     variant="outline"

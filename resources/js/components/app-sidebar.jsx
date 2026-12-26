@@ -19,20 +19,25 @@ import { index as tagsIndex } from '@/routes/tags';
 import { index as SenderIdIndex } from '@/routes/sender-ids';
 import { index as singleSmsIndex } from '@/routes/single-sms';
 import {
-    Send,
     LayoutGrid,
     Megaphone,
-    Users,
     Tag,
-    IdCard,
     Coins,
     Settings,
     ShieldCheck,
 } from 'lucide-react';
 import AppLogo from './app-logo';
+import BrandIcon from './brand-icon';
 import billing from '../routes/billing/index.ts';
 import admin from '../routes/admin/index.ts';
 // import { admin } from '../routes/admin/index.ts';
+
+const brandIcon = (name) => {
+    const Icon = () => <BrandIcon name={name} className="size-4" />;
+    Icon.displayName = `BrandIcon(${name})`;
+
+    return Icon;
+};
 
 const mainNavItems = [
     {
@@ -43,7 +48,7 @@ const mainNavItems = [
     {
         title: 'Compose SMS',
         href: singleSmsIndex(),
-        icon: Send,
+        icon: brandIcon('send'),
     },
     {
         title: 'Campaigns',
@@ -53,7 +58,7 @@ const mainNavItems = [
     {
         title: 'Subscribers',
         href: subscribersIndex(),
-        icon: Users,
+        icon: brandIcon('contacts'),
     },
     {
         title: 'Tags',
@@ -63,12 +68,12 @@ const mainNavItems = [
     {
         title: 'Sender ID',
         href: SenderIdIndex(),
-        icon: IdCard,
+        icon: brandIcon('sender-id'),
     },
     {
         title: 'Wallet',
         href: billing.index().url,
-        icon: Coins,
+        icon: brandIcon('wallet'),
     },
 ];
 
@@ -126,7 +131,7 @@ export function AppSidebar() {
                 {isAdmin && (
                     <>
                         <SidebarSeparator className="mx-0" />
-                        <NavMain items={adminNavItems} />
+                        <NavMain items={adminNavItems} label="Admin" />
                     </>
                 )}
             </SidebarContent>

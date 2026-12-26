@@ -75,8 +75,8 @@ export default function SettingsIndex({ settings, providers, fakeSms }) {
         ]}>
             <Head title="System Settings" />
 
-            <div className="py-12">
-                <div className="max-w-7xl mx-auto sm:px-6 lg:px-8">
+            <div className="py-4 sm:py-8">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <Card>
                         <CardHeader>
                             <CardTitle>SMS Configuration</CardTitle>
@@ -86,7 +86,7 @@ export default function SettingsIndex({ settings, providers, fakeSms }) {
                         </CardHeader>
                         <CardContent>
                             {fakeSms && (
-                                <p className="mb-6 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+                                <p className="mb-6 rounded-md border border-warning/25 bg-warning-bg p-3 text-sm text-warning">
                                     Test mode is on: all SMS go to a fake
                                     supplier and nothing reaches real phones. Set
                                     SMS_FAKE=false in the environment to use the

@@ -92,9 +92,9 @@ export default function Index({ tags }) {
       <AppLayout breadcrumbs={breadcrumbs}>
           <Head title="Tags" />
 
-          <div className="py-12">
-            <div className="max-w-7xl mx-auto sm:px-6 lg:px-8">
-              <div className="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+          <div className="py-4 sm:py-8">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="bg-card overflow-hidden rounded-2xl border">
                 <div className="p-6 border-b">
                   <div className="flex justify-between items-center">
                     <h2 className="text-2xl font-semibold">Tags</h2>
@@ -133,7 +133,7 @@ export default function Index({ tags }) {
                                   key={color}
                                   type="button"
                                   className={`w-8 h-8 rounded-full border-2 ${
-                                    data.color === color ? 'border-gray-900' : 'border-gray-300'
+                                    data.color === color ? 'border-border' : 'border-border'
                                   }`}
                                   style={{ backgroundColor: color }}
                                   onClick={() => setData('color', color)}
@@ -174,7 +174,7 @@ export default function Index({ tags }) {
                                 className="w-6 h-6 rounded-full border"
                                 style={{ backgroundColor: tag.color }}
                               />
-                              <span className="text-sm text-gray-600">{tag.color}</span>
+                              <span className="text-sm text-muted-foreground">{tag.color}</span>
                             </div>
                           </TableCell>
                           <TableCell>{tag.subscribers_count || 0}</TableCell>

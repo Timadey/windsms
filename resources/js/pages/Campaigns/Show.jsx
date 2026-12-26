@@ -3,15 +3,13 @@ import { useEffect } from 'react';
 import {
     ArrowLeft,
     CheckCircle,
-    XCircle,
-    Clock,
     Users,
     MessageSquare,
     Calendar,
     Send,
-    TrendingUp,
     Repeat,
-    Hash, Wand2, Sparkles
+    Hash,
+    Sparkles
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -24,34 +22,12 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import AppLayout from '../../layouts/app-layout.jsx';
-import { index as campaignIndex, restart as campaignRestart } from '../../routes/campaigns/index.ts';
+import { index as campaignIndex } from '../../routes/campaigns/index.ts';
 import Pagination from '../../components/pagination.jsx';
 import MessageCost from '../../components/billing/message-cost.jsx';
 import { formatNaira } from '../../lib/money.js';
-import { index as billingIndex } from '../../routes/billing/index.ts';
-
-const statusColors = {
-    draft: 'bg-gray-500',
-    scheduled: 'bg-blue-500',
-    processing: 'bg-yellow-500',
-    completed: 'bg-green-500',
-    failed: 'bg-red-500',
-    paused: 'bg-orange-500',
-};
-
-const statusTextColors = {
-    draft: 'text-gray-700',
-    scheduled: 'text-primary',
-    processing: 'text-yellow-700',
-    completed: 'text-green-700',
-    failed: 'text-red-700',
-};
-
-const logStatusIcons = {
-    sent: CheckCircle,
-    failed: XCircle,
-    pending: Clock,
-};
+import CampaignMoment from '../../components/campaign-moment.jsx';
+import StatusBadge from '../../components/status-badge.jsx';
 
 export default function Show({ campaign, progress, unpaid }) {
     // Batches are sent and tracked in the background, so keep the figures fresh.
@@ -73,6 +49,20 @@ export default function Show({ campaign, progress, unpaid }) {
     const successRate = campaign.total_recipients > 0
         ? Math.round((campaign.delivered_count / campaign.total_recipients) * 100)
         : 0;
+
+    const awaiting = Math.max(
+        campaign.sent_count -
+            campaign.delivered_count -
+            campaign.undelivered_count,
+        0,
+    );
+    const segments = [
+        { label: 'Delivered', value: campaign.delivered_count, bar: 'bg-success' },
+        { label: 'Awaiting report', value: awaiting, bar: 'bg-sky' },
+        { label: 'Not delivered', value: campaign.undelivered_count, bar: 'bg-danger' },
+        { label: 'Failed to send', value: campaign.failed_count, bar: 'bg-warning' },
+        { label: 'Waiting to send', value: campaign.pending_count ?? 0, bar: 'bg-muted' },
+    ];
 
     // Calculate spintax variations count
     const calculateSpintaxVariations = (spintaxText) => {
@@ -101,239 +91,123 @@ export default function Show({ campaign, progress, unpaid }) {
         <AppLayout>
             <Head title={`Campaign: ${campaign.name}`} />
 
-            <div className="py-12">
-                <div className="mx-auto max-w-7xl sm:px-6 lg:px-8">
-                    {/* Back Button */}
-                    <div className="mb-6">
-                        <Link href={campaignIndex().url}>
-                            <Button variant="outline" size="sm">
-                                <ArrowLeft className="mr-2 h-4 w-4" />
-                                Back to Campaigns
-                            </Button>
-                        </Link>
+            <div className="py-4 sm:py-8">
+                <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+                    <Link
+                        href={campaignIndex().url}
+                        className="inline-flex h-11 items-center gap-2 text-sm font-bold text-primary hover:underline"
+                    >
+                        <ArrowLeft className="size-4" />
+                        All campaigns
+                    </Link>
+
+                    <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 sm:mb-6">
+                        <h1 className="min-w-0 text-2xl font-extrabold break-words sm:text-3xl">
+                            {campaign.name}
+                        </h1>
+                        <StatusBadge status={campaign.status} />
+                        {campaign.is_recurring && (
+                            <Badge variant="outline">
+                                <Repeat />
+                                Recurring
+                            </Badge>
+                        )}
+                        <p className="w-full text-sm text-muted-foreground">
+                            Created{' '}
+                            {new Date(campaign.created_at).toLocaleString([], {
+                                dateStyle: 'medium',
+                                timeStyle: 'short',
+                            })}
+                        </p>
                     </div>
 
-                    {/* Campaign Header */}
-                    <div className="mb-6 overflow-hidden bg-white shadow-sm sm:rounded-lg">
-                        <div className="bg-secondary p-6 text-white">
-                            <div className="flex items-start justify-between">
-                                <div>
-                                    <h1 className="mb-3 text-3xl font-bold">
-                                        {campaign.name}
-                                    </h1>
-                                    <div className="flex items-center gap-3">
-                                        <Badge
-                                            className={`${statusColors[campaign.status]} border-0 text-white`}
-                                        >
-                                            {campaign.status.toUpperCase()}
-                                        </Badge>
-                                        {campaign.is_recurring && (
-                                            <Badge className="border-white/30 bg-white/20 text-white">
-                                                <Repeat className="mr-1 h-3 w-3" />
-                                                Recurring
-                                            </Badge>
-                                        )}
-                                    </div>
-                                </div>
-                                <div className="text-right">
-                                    <div className="rounded-lg bg-white/10 px-4 py-2 backdrop-blur">
-                                        <p className="text-sm text-primary-foreground">
-                                            Created
-                                        </p>
-                                        <p className="font-semibold">
-                                            {new Date(
-                                                campaign.created_at,
-                                            ).toLocaleDateString('en-US', {
-                                                month: 'short',
-                                                day: 'numeric',
-                                                year: 'numeric',
-                                            })}
-                                        </p>
-                                        <p className="text-sm">
-                                            {new Date(
-                                                campaign.created_at,
-                                            ).toLocaleTimeString('en-US', {
-                                                hour: '2-digit',
-                                                minute: '2-digit',
-                                            })}
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Key Metrics */}
-                        <div className="grid grid-cols-1 gap-px bg-gray-200 sm:grid-cols-4">
-                            <div className="bg-white p-6">
-                                <div className="flex items-center justify-between">
-                                    <div>
-                                        <p className="text-sm font-medium text-gray-600">
-                                            Total Recipients
-                                        </p>
-                                        <p className="mt-2 text-3xl font-bold text-gray-900">
-                                            {campaign.total_recipients.toLocaleString()}
-                                        </p>
-                                    </div>
-                                    <div className="rounded-full bg-blue-100 p-3">
-                                        <Users className="h-6 w-6 text-primary" />
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div className="bg-white p-6">
-                                <div className="flex items-center justify-between">
-                                    <div>
-                                        <p className="text-sm font-medium text-gray-600">
-                                            Sent to Provider
-                                        </p>
-                                        <p className="mt-2 text-3xl font-bold text-green-600">
-                                            {campaign.sent_count.toLocaleString()}
-                                        </p>
-                                    </div>
-                                    <div className="rounded-full bg-green-100 p-3">
-                                        <CheckCircle className="h-6 w-6 text-green-600" />
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div className="bg-white p-6">
-                                <div className="flex items-center justify-between">
-                                    <div>
-                                        <p className="text-sm font-medium text-gray-600">
-                                            Failed
-                                        </p>
-                                        <p className="mt-2 text-3xl font-bold text-red-600">
-                                            {campaign.failed_count.toLocaleString()}
-                                        </p>
-                                    </div>
-                                    <div className="rounded-full bg-red-100 p-3">
-                                        <XCircle className="h-6 w-6 text-red-600" />
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div className="bg-white p-6">
-                                <div className="flex items-center justify-between">
-                                    <div>
-                                        <p className="text-sm font-medium text-gray-600">
-                                            Delivery Rate
-                                        </p>
-                                        <p className="mt-2 text-3xl font-bold text-primary">
-                                            {successRate}%
-                                        </p>
-                                    </div>
-                                    <div className="rounded-full bg-blue-100 p-3">
-                                        <TrendingUp className="h-6 w-6 text-primary" />
-                                    </div>
-                                </div>
-                                <div className="mt-2">
-                                    <div className="h-2 overflow-hidden rounded-full bg-gray-200">
-                                        <div
-                                            className="h-full rounded-full bg-primary transition-all"
-                                            style={{ width: `${successRate}%` }}
-                                        />
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    {campaign.status === 'paused' && (
-                        <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border border-orange-200 bg-orange-50 p-4 sm:rounded-lg">
-                            <p className="max-w-2xl text-sm text-orange-900">
-                                {unpaid?.shortfall_kobo > 0
-                                    ? `This campaign was not sent. It costs ${formatNaira(unpaid.total_kobo)} and your wallet has ${formatNaira(unpaid.balance_kobo)}, so you need ${formatNaira(unpaid.shortfall_kobo)} more.`
-                                    : unpaid
-                                      ? `This campaign was not sent. Your wallet now covers its cost of ${formatNaira(unpaid.total_kobo)}.`
-                                      : 'This campaign stopped before it finished. Sending again only messages people who have not been sent to yet.'}
-                            </p>
-                            <div className="flex gap-2">
-                                {unpaid?.shortfall_kobo > 0 && (
-                                    <Button asChild size="sm" variant="outline">
-                                        <Link href={billingIndex().url}>
-                                            Top up wallet
-                                        </Link>
-                                    </Button>
-                                )}
-                                <Button
-                                    size="sm"
-                                    disabled={unpaid?.shortfall_kobo > 0}
-                                    onClick={() =>
-                                        router.post(campaignRestart(campaign.id).url)
-                                    }
-                                >
-                                    Send now
-                                </Button>
-                            </div>
-                        </div>
-                    )}
+                    <CampaignMoment
+                        campaign={campaign}
+                        unpaid={unpaid}
+                        live={progress.live}
+                    />
 
                     {/* Delivery progress */}
-                    <div className="mb-6 bg-white p-6 shadow-sm sm:rounded-lg">
-                        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                            <h3 className="font-semibold text-gray-900">
-                                Delivery progress
-                            </h3>
-                            <p className="text-sm text-gray-500">
-                                <span className="capitalize">{campaign.route}</span> route ·{' '}
-                                {progress.batches_accepted} of {progress.batches} batches
-                                accepted
-                                {progress.live && ' · updating live'}
+                    <section className="mb-4 rounded-2xl border bg-card p-4 sm:mb-6 sm:p-6">
+                        <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+                            <h2 className="text-lg font-bold">Delivery</h2>
+                            <p className="text-sm text-muted-foreground">
+                                <span className="capitalize">{campaign.route}</span>{' '}
+                                route
+                                {progress.live && ', updating live'}
                             </p>
                         </div>
-                        <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-                            {[
-                                ['Delivered', campaign.delivered_count, 'text-green-600'],
-                                ['Not delivered', campaign.undelivered_count, 'text-red-600'],
-                                [
-                                    'Awaiting report',
-                                    Math.max(
-                                        campaign.sent_count -
-                                            campaign.delivered_count -
-                                            campaign.undelivered_count,
-                                        0,
-                                    ),
-                                    'text-yellow-600',
-                                ],
-                                ['Waiting to send', campaign.pending_count ?? 0, 'text-gray-700'],
-                            ].map(([label, value, color]) => (
+                        <p className="mt-3 text-sm">
+                            <strong className="font-display text-3xl font-extrabold tracking-tight tabular-nums">
+                                {successRate}%
+                            </strong>{' '}
+                            <span className="ml-1">delivered to</span>{' '}
+                            {campaign.total_recipients.toLocaleString()}{' '}
+                            {campaign.total_recipients === 1
+                                ? 'recipient'
+                                : 'recipients'}
+                        </p>
+                        <div
+                            className="mt-3 flex h-2.5 overflow-hidden rounded-full bg-muted"
+                            aria-hidden="true"
+                        >
+                            {segments.map(({ label, value, bar }) => (
+                                <div
+                                    key={label}
+                                    className={`${bar} transition-[width]`}
+                                    style={{
+                                        width: `${(value / Math.max(campaign.total_recipients, 1)) * 100}%`,
+                                    }}
+                                />
+                            ))}
+                        </div>
+                        <dl className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-5">
+                            {segments.map(({ label, value, bar }) => (
                                 <div key={label}>
-                                    <dt className="text-sm text-gray-500">{label}</dt>
-                                    <dd className={`text-2xl font-semibold ${color}`}>
+                                    <dt className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                                        <span
+                                            className={`size-2.5 shrink-0 rounded-full border ${bar}`}
+                                        />
+                                        {label}
+                                    </dt>
+                                    <dd className="mt-0.5 font-display text-xl font-bold tabular-nums">
                                         {value.toLocaleString()}
                                     </dd>
                                 </div>
                             ))}
                         </dl>
                         {campaign.held_kobo !== null && (
-                            <p className="mt-4 border-t pt-4 text-sm text-gray-600">
-                                Cost {formatNaira(campaign.cost_kobo)} at{' '}
-                                {formatNaira(campaign.price_per_page_kobo)} per page
+                            <p className="mt-4 border-t pt-4 text-sm text-muted-foreground">
+                                Cost{' '}
+                                <strong className="text-foreground">
+                                    {formatNaira(campaign.cost_kobo)}
+                                </strong>{' '}
+                                at {formatNaira(campaign.price_per_page_kobo)} per page
                                 {campaign.refunded_kobo > 0 &&
                                     `, after refunds of ${formatNaira(campaign.refunded_kobo)}`}
                             </p>
                         )}
-                    </div>
+                    </section>
 
                     {/* Campaign Details Grid */}
-                    <div className="mb-6 grid gap-6 lg:grid-cols-2">
-                        {/* Message Content */}
-                        <div className="overflow-hidden bg-white shadow-sm sm:rounded-lg">
-                            <div className="border-b bg-gray-50 p-4">
+                    <div className="mb-4 grid gap-4 *:min-w-0 sm:mb-6 sm:gap-6 lg:grid-cols-2">
+                        {/* Message */}
+                        <div className="overflow-hidden rounded-2xl border bg-card">
+                            <div className="border-b p-4 sm:px-6">
                                 <div className="flex items-center gap-2">
-                                    <MessageSquare className="h-5 w-5 text-gray-600" />
-                                    <h3 className="font-semibold text-gray-900">
-                                        Message Content
-                                    </h3>
+                                    <MessageSquare className="h-5 w-5 text-muted-foreground" />
+                                    <h2 className="text-lg font-bold">
+                                        Message
+                                    </h2>
                                 </div>
                             </div>
-                            <div className="p-6">
+                            <div className="p-4 sm:p-6">
                                 <div className="mb-4">
-                                    <label className="mb-2 block text-sm font-medium text-gray-700">
+                                    <label className="mb-2 block text-sm font-medium text-foreground">
                                         Original Message
                                     </label>
-                                    <div className="rounded-lg border border-gray-200 bg-gray-50 p-4">
-                                        <p className="whitespace-pre-wrap text-gray-700">
+                                    <div className="rounded-lg border border-border bg-background p-4">
+                                        <p className="whitespace-pre-wrap text-foreground">
                                             {campaign.message}
                                         </p>
                                     </div>
@@ -343,22 +217,22 @@ export default function Show({ campaign, progress, unpaid }) {
                                     spintaxVariationsCount > 1 &&(
                                             <div>
                                                 <div className="mb-3 flex items-center gap-2">
-                                                    <Badge className="border-green-200 bg-green-100 text-green-700">
+                                                    <Badge className="border-success/25 bg-success-bg text-success">
                                                         <Sparkles className="h-5 w-5" />
                                                         Mixture Active
                                                     </Badge>
                                                 </div>
-                                                <div className="rounded-lg border-2 border-green-200 bg-green-50 p-4">
+                                                <div className="rounded-lg border-2 border-success/25 bg-success-bg p-4">
                                                     <div className="mb-3 flex items-start gap-3">
-                                                        <div className="rounded-full bg-green-600 p-2">
+                                                        <div className="rounded-full bg-success p-2">
                                                             <MessageSquare className="h-4 w-4 text-white" />
                                                         </div>
                                                         <div className="flex-1">
-                                                            <h4 className="font-semibold text-green-900">
+                                                            <h4 className="font-semibold text-success">
                                                                 Unique Message
                                                                 Variations
                                                             </h4>
-                                                            <p className="mt-1 text-sm text-green-700">
+                                                            <p className="mt-1 text-sm text-success">
                                                                 Each recipient
                                                                 will receive a
                                                                 unique variation
@@ -369,24 +243,24 @@ export default function Show({ campaign, progress, unpaid }) {
 
                                                     {spintaxVariationsCount >
                                                         1 && (
-                                                        <div className="mt-3 rounded-md bg-white p-3">
+                                                        <div className="mt-3 rounded-md bg-card p-3">
                                                             <div className="flex items-center justify-between">
-                                                                <span className="text-sm font-medium text-gray-700">
+                                                                <span className="text-sm font-medium text-foreground">
                                                                     Total
                                                                     Variations
                                                                     Available:
                                                                 </span>
-                                                                <span className="text-2xl font-bold text-green-600">
+                                                                <span className="text-2xl font-bold text-success">
                                                                     {spintaxVariationsCount.toLocaleString()}
                                                                 </span>
                                                             </div>
-                                                            <div className="mt-2 flex items-center gap-2 text-xs text-gray-600">
-                                                                <CheckCircle className="h-3 w-3 text-green-500" />
+                                                            <div className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
+                                                                <CheckCircle className="h-3 w-3 text-success" />
                                                                 <span>
                                                                     100%
                                                                     Deliverability
                                                                 </span>
-                                                                <span className="text-gray-400">
+                                                                <span className="text-muted-foreground">
                                                                     •
                                                                 </span>
                                                                 <span>
@@ -404,30 +278,30 @@ export default function Show({ campaign, progress, unpaid }) {
 
                         {/* Campaign Details */}
                         <div className="space-y-6">
-                            {/* Dispatch Information */}
-                            <div className="overflow-hidden bg-white shadow-sm sm:rounded-lg">
-                                <div className="border-b bg-gray-50 p-4">
+                            {/* Details */}
+                            <div className="overflow-hidden rounded-2xl border bg-card">
+                                <div className="border-b p-4 sm:px-6">
                                     <div className="flex items-center gap-2">
-                                        <Calendar className="h-5 w-5 text-gray-600" />
-                                        <h3 className="font-semibold text-gray-900">
-                                            Dispatch Information
-                                        </h3>
+                                        <Calendar className="h-5 w-5 text-muted-foreground" />
+                                        <h2 className="text-lg font-bold">
+                                            Details
+                                        </h2>
                                     </div>
                                 </div>
-                                <div className="p-6">
+                                <div className="p-4 sm:p-6">
                                     <div className="space-y-4">
                                         <div className="flex items-start justify-between">
                                             <div>
-                                                <p className="text-sm text-gray-600">
+                                                <p className="text-sm text-muted-foreground">
                                                     Sender ID
                                                 </p>
-                                                <p className="mt-1 font-mono text-lg font-semibold text-gray-900">
+                                                <p className="mt-1 font-mono text-lg font-semibold text-foreground">
                                                     {campaign.sender_id}
                                                 </p>
                                             </div>
                                             <Badge
                                                 variant="outline"
-                                                className="border-blue-200 bg-blue-50 text-primary"
+                                                className="border-primary/25 bg-muted text-primary"
                                             >
                                                 <Hash className="mr-1 h-3 w-3" />
                                                 ID
@@ -435,12 +309,12 @@ export default function Show({ campaign, progress, unpaid }) {
                                         </div>
 
                                         <div className="border-t pt-4">
-                                            <p className="text-sm text-gray-600">
+                                            <p className="text-sm text-muted-foreground">
                                                 Scheduled Dispatch
                                             </p>
                                             <div className="mt-2 flex items-center gap-2">
-                                                <Send className="h-4 w-4 text-gray-500" />
-                                                <p className="font-medium text-gray-900">
+                                                <Send className="h-4 w-4 text-muted-foreground" />
+                                                <p className="font-medium text-foreground">
                                                     {campaign.dispatch_at
                                                         ? new Date(
                                                               campaign.dispatch_at,
@@ -460,12 +334,12 @@ export default function Show({ campaign, progress, unpaid }) {
 
                                         {campaign.is_recurring && (
                                             <div className="border-t pt-4">
-                                                <p className="text-sm text-gray-600">
+                                                <p className="text-sm text-muted-foreground">
                                                     Recurrence
                                                 </p>
                                                 <div className="mt-2 flex items-center gap-2">
-                                                    <Repeat className="h-4 w-4 text-gray-500" />
-                                                    <p className="font-medium text-gray-900">
+                                                    <Repeat className="h-4 w-4 text-muted-foreground" />
+                                                    <p className="font-medium text-foreground">
                                                         Every{' '}
                                                         {
                                                             campaign.recurrence_interval
@@ -474,7 +348,7 @@ export default function Show({ campaign, progress, unpaid }) {
                                                     </p>
                                                 </div>
                                                 {campaign.recurrence_end_date && (
-                                                    <p className="mt-1 text-sm text-gray-600">
+                                                    <p className="mt-1 text-sm text-muted-foreground">
                                                         Until{' '}
                                                         {new Date(
                                                             campaign.recurrence_end_date,
@@ -486,12 +360,12 @@ export default function Show({ campaign, progress, unpaid }) {
 
                                         {campaign.recipient_type && (
                                             <div className="border-t pt-4">
-                                                <p className="text-sm text-gray-600">
+                                                <p className="text-sm text-muted-foreground">
                                                     Recipient Type
                                                 </p>
                                                 <div className="mt-2 flex items-center gap-2">
-                                                    <Users className="h-4 w-4 text-gray-500" />
-                                                    <p className="font-medium text-gray-900 capitalize">
+                                                    <Users className="h-4 w-4 text-muted-foreground" />
+                                                    <p className="font-medium text-foreground capitalize">
                                                         {
                                                             campaign.recipient_type
                                                         }
@@ -505,29 +379,26 @@ export default function Show({ campaign, progress, unpaid }) {
                         </div>
                     </div>
 
-                    {/* Delivery Logs */}
-                    <div className="overflow-hidden bg-white shadow-sm sm:rounded-lg">
-                        <div className="border-b bg-gray-50 p-6">
+                    {/* Messages */}
+                    <div className="overflow-hidden rounded-2xl border bg-card">
+                        <div className="border-b p-4 sm:px-6">
                             <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-2">
-                                    <MessageSquare className="h-5 w-5 text-gray-600" />
-                                    <h3 className="text-xl font-semibold text-gray-900">
-                                        Delivery Logs
-                                    </h3>
+                                    <MessageSquare className="h-5 w-5 text-muted-foreground" />
+                                    <h2 className="text-lg font-bold">
+                                        Messages
+                                    </h2>
                                 </div>
-                                <Badge variant="outline" className="text-sm">
-                                    {logs.length} record(s)
-                                </Badge>
                             </div>
                         </div>
 
-                        <div className="p-6">
+                        <div className="p-4 sm:p-6">
                             {logs && logs.length > 0 ? (
                                 <>
                                     <div className="overflow-x-auto">
-                                        <Table>
+                                        <Table className="stack-on-phone">
                                             <TableHeader>
-                                                <TableRow className="bg-gray-50">
+                                                <TableRow className="bg-background">
                                                     <TableHead className="font-semibold">
                                                         Status
                                                     </TableHead>
@@ -550,47 +421,17 @@ export default function Show({ campaign, progress, unpaid }) {
                                             </TableHeader>
                                             <TableBody>
                                                 {logs.map((log) => {
-                                                    const StatusIcon =
-                                                        logStatusIcons[
-                                                            log.status
-                                                        ];
                                                     return (
                                                         <TableRow
                                                             key={log.id}
-                                                            className="hover:bg-gray-50"
+                                                            className="hover:bg-background"
                                                         >
                                                             <TableCell>
                                                                 <div className="flex items-center gap-2">
-                                                                    <StatusIcon
-                                                                        className={`h-4 w-4 ${
-                                                                            log.status ===
-                                                                            'sent'
-                                                                                ? 'text-green-500'
-                                                                                : log.status ===
-                                                                                    'failed'
-                                                                                  ? 'text-red-500'
-                                                                                  : 'text-yellow-500'
-                                                                        }`}
-                                                                    />
-                                                                    <Badge
-                                                                        variant="outline"
-                                                                        className={`${
-                                                                            log.status ===
-                                                                            'sent'
-                                                                                ? 'border-green-200 bg-green-50 text-green-700'
-                                                                                : log.status ===
-                                                                                    'failed'
-                                                                                  ? 'border-red-200 bg-red-50 text-red-700'
-                                                                                  : 'border-yellow-200 bg-yellow-50 text-yellow-700'
-                                                                        }`}
-                                                                    >
-                                                                        {
-                                                                            log.status
-                                                                        }
-                                                                    </Badge>
+                                                                    <StatusBadge status={log.status} />
                                                                     {log.delivery_status && (
                                                                         <span
-                                                                            className="text-xs text-gray-500"
+                                                                            className="text-xs text-muted-foreground"
                                                                             title={log.provider_status || ''}
                                                                         >
                                                                             {log.delivery_status}
@@ -599,9 +440,11 @@ export default function Show({ campaign, progress, unpaid }) {
                                                                 </div>
                                                             </TableCell>
                                                             <TableCell className="font-medium">
-                                                                {log.subscriber
-                                                                    ?.name ||
-                                                                    'N/A'}
+                                                                {log.subscriber?.name ?? (
+                                                                    <span className="hidden md:inline">
+                                                                        N/A
+                                                                    </span>
+                                                                )}
                                                             </TableCell>
                                                             <TableCell>
                                                                 <span className="font-mono text-sm">
@@ -612,8 +455,8 @@ export default function Show({ campaign, progress, unpaid }) {
                                                                 </span>
                                                             </TableCell>
                                                             <TableCell>
-                                                                <div className="max-w-md">
-                                                                    <p className="truncate text-sm text-gray-600">
+                                                                <div className="md:max-w-md">
+                                                                    <p className="md:truncate text-sm text-muted-foreground">
                                                                         {
                                                                             log.message_sent
                                                                         }
@@ -623,7 +466,7 @@ export default function Show({ campaign, progress, unpaid }) {
                                                             <TableCell className="text-sm">
                                                                 <MessageCost log={log} />
                                                             </TableCell>
-                                                            <TableCell className="text-sm text-gray-600">
+                                                            <TableCell className="text-sm text-muted-foreground">
                                                                 {log.sent_at
                                                                     ? new Date(
                                                                           log.sent_at,
@@ -650,13 +493,13 @@ export default function Show({ campaign, progress, unpaid }) {
                                 </>
                             ) : (
                                 <div className="py-16 text-center">
-                                    <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-gray-100">
-                                        <MessageSquare className="h-8 w-8 text-gray-400" />
+                                    <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-muted">
+                                        <MessageSquare className="h-8 w-8 text-muted-foreground" />
                                     </div>
-                                    <h3 className="mb-2 text-lg font-medium text-gray-900">
-                                        No delivery logs yet
+                                    <h3 className="mb-2 text-lg font-medium text-foreground">
+                                        No messages yet
                                     </h3>
-                                    <p className="text-sm text-gray-500">
+                                    <p className="text-sm text-muted-foreground">
                                         Messages will appear here once the
                                         campaign is dispatched.
                                     </p>

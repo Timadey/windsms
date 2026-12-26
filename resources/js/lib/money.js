@@ -9,3 +9,6 @@ export function formatNaira(kobo) {
 export function nairaToKobo(naira) {
     return Math.round((parseFloat(naira) || 0) * 100);
 }
+
+// Below this the dashboard and wallet suggest a top-up.
+export const LOW_BALANCE_KOBO = 1000_00;

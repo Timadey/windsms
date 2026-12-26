@@ -61,7 +61,7 @@ export default function WalletTopUp({ minimumKobo, prices }) {
                             </Button>
                         ))}
                     </div>
-                    <p className="text-sm text-gray-500">
+                    <p className="text-sm text-muted-foreground">
                         {pages > 0 &&
                             `Enough for about ${pages.toLocaleString()} promotional SMS pages. `}
                         Minimum {formatNaira(minimumKobo)}.

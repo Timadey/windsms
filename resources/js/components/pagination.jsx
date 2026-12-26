@@ -12,18 +12,18 @@ export default function Pagination({ links = [] }) {
 
     return (
         <div className="mt-8 flex justify-center">
-            <nav className="flex items-center gap-2 text-sm">
+            <nav className="flex flex-wrap items-center justify-center gap-2 text-sm">
                 {links.map((link, index) => (
                     <Link
                         key={index}
                         href={link.url || '#'}
                         preserveScroll
                         className={cn(
-                            'px-3 py-1.5 rounded-lg border transition-all duration-200',
-                            'focus:outline-none focus:ring-2 focus:ring-sky-400/40',
+                            'inline-flex min-h-11 items-center px-3 rounded-lg md:min-h-9 border transition-all duration-200',
+                            'focus:outline-none focus:ring-2 focus:ring-primary',
                             link.active
-                                ? 'bg-sky-600 border-sky-600 text-white shadow-sm'
-                                : 'border-gray-300 bg-white text-gray-700 hover:bg-sky-50 hover:border-sky-400 hover:text-sky-700 dark:bg-gray-900 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-sky-950/40 dark:hover:text-sky-300',
+                                ? 'bg-primary border-primary text-white '
+                                : 'border-border bg-card text-foreground hover:bg-muted hover:border-primary hover:text-primary     ',
                             !link.url && 'cursor-not-allowed opacity-50'
                         )}
                     >

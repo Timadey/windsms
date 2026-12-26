@@ -1,266 +1,190 @@
-import { Head, Link } from '@inertiajs/react';
-import { BarChart3, Users, Send, AlertCircle, PlusCircle, Upload, Tag } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import BrandIcon from '@/components/brand-icon';
+import CampaignList from '@/components/campaign-list';
+import NoCampaigns from '@/components/no-campaigns';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import AppLayout from '@/layouts/app-layout';
-import { PlaceholderPattern } from '@/components/ui/placeholder-pattern';
 import {
     create as createCampaign,
     index as campaignIndex,
 } from '@/routes/campaigns/index';
 import { index as subscriberIndex } from '@/routes/subscribers/index';
 import { index as tagIndex } from '@/routes/tags/index';
-import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip } from 'recharts';
-import BillingStat from '../components/billing/billing-stats.jsx';
+import { Head, Link } from '@inertiajs/react';
+import {
+    Line,
+    LineChart,
+    ResponsiveContainer,
+    Tooltip,
+    XAxis,
+    YAxis,
+} from 'recharts';
+import BalanceCard from '../components/billing/balance-card.jsx';
+import LowBalanceAlert from '../components/billing/billing-alert.jsx';
+import { LOW_BALANCE_KOBO } from '../lib/money.js';
 import { index as billingIndex } from '../routes/billing/index.ts';
-import BillingAlert from '../components/billing/billing-alert.jsx';
-import { formatNaira } from '../lib/money.js';
 
-export default function Dashboard({ stats, recentCampaigns, messageTrends, balanceKobo }) {
-    const breadcrumbs = [{ title: 'Dashboard', href: campaignIndex().url }];
+const breadcrumbs = [{ title: 'Dashboard', href: '/dashboard' }];
+const count = (value) => Number(value ?? 0).toLocaleString();
+
+export default function Dashboard({
+    stats,
+    recentCampaigns,
+    messageTrends,
+    balanceKobo,
+}) {
+    const figures = [
+        ['Messages sent', stats.total_sent],
+        ['Delivered', stats.total_delivered],
+        ['Failed', stats.total_failed],
+        ['Subscribers', stats.total_subscribers],
+    ];
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Dashboard" />
-            <div className="flex flex-col gap-6 p-6">
-                {/* Header */}
-                <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
-                    <div>
-                        <h1 className="text-3xl font-semibold text-gray-800 dark:text-gray-100">
-                            Welcome back <span className="wave-emoji">👋</span>
-                        </h1>
-                        <p className="text-gray-500">
-                            Here's an overview of your SMS performance and
-                            activity.
-                        </p>
-                    </div>
 
-                    <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
-                        <Link href={createCampaign().url}>
-                            <Button className="flex items-center gap-2">
-                                <PlusCircle className="h-4 w-4" />
-                                New Campaign
-                            </Button>
-                        </Link>
-                        <Link href={subscriberIndex().url}>
-                            <Button
-                                variant="outline"
-                                className="flex items-center gap-2"
-                            >
-                                <Upload className="h-4 w-4" />
-                                Import Subscribers
-                            </Button>
-                        </Link>
-                        <Link className="hidden md:block" href={tagIndex().url}>
-                            <Button
-                                variant="secondary"
-                                className="flex items-center gap-2"
-                            >
-                                <Tag className="h-4 w-4" />
-                                Manage Tags
-                            </Button>
-                        </Link>
-                    </div>
+            <div className="mx-auto w-full max-w-6xl space-y-4 p-4 sm:space-y-6 sm:p-6">
+                <h1 className="text-2xl font-extrabold sm:text-3xl">
+                    Welcome back
+                </h1>
+
+                <div className="grid gap-4 *:min-w-0 sm:gap-6 lg:grid-cols-2">
+                    <BalanceCard
+                        balanceKobo={balanceKobo}
+                        topUpUrl={billingIndex().url}
+                    />
+
+                    <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border bg-border">
+                        {figures.map(([label, value]) => (
+                            <div key={label} className="bg-card p-4">
+                                <dt className="text-sm text-muted-foreground">
+                                    {label}
+                                </dt>
+                                <dd className="mt-1 font-display text-2xl font-bold tracking-tight tabular-nums">
+                                    {count(value)}
+                                </dd>
+                            </div>
+                        ))}
+                    </dl>
                 </div>
 
-                {balanceKobo < 1000_00 && (
-                    <BillingAlert
-                        variant={balanceKobo > 0 ? 'warning' : 'attention'}
+                <div className="grid gap-2 sm:flex">
+                    <Button asChild>
+                        <Link href={createCampaign().url}>
+                            <BrandIcon name="send" />
+                            New campaign
+                        </Link>
+                    </Button>
+                    <Button asChild variant="outline">
+                        <Link href={subscriberIndex().url}>
+                            <BrandIcon name="contacts" />
+                            Import subscribers
+                        </Link>
+                    </Button>
+                    <Button asChild variant="outline" className="hidden sm:flex">
+                        <Link href={tagIndex().url}>Manage tags</Link>
+                    </Button>
+                </div>
+
+                {balanceKobo < LOW_BALANCE_KOBO && (
+                    <LowBalanceAlert
                         title={
                             balanceKobo > 0
-                                ? 'Low wallet balance'
+                                ? 'Running low'
                                 : 'Your wallet is empty'
                         }
                         message={
                             balanceKobo > 0
-                                ? `You have ${formatNaira(balanceKobo)} left.`
+                                ? 'Top up soon so your next campaign can go out.'
                                 : 'Top up in Naira to start sending messages.'
                         }
-                        actionText="Top Up"
+                        actionText="Top up wallet"
                         actionUrl={billingIndex().url}
                     />
                 )}
 
-                {/* Stats Section */}
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
-                    <Card>
-                        <CardHeader className="flex flex-row items-center justify-between pb-2">
-                            <CardTitle>Total Campaigns</CardTitle>
-                            <BarChart3 className="h-5 w-5 text-blue-500" />
-                        </CardHeader>
-                        <CardContent>
-                            <p className="text-3xl font-bold">
-                                {stats.total_campaigns}
-                            </p>
-                            <p className="text-sm text-gray-500">
-                                All time campaigns
-                            </p>
-                        </CardContent>
-                    </Card>
+                <section className="overflow-hidden rounded-2xl border bg-card">
+                    <div className="flex items-center justify-between border-b px-4 py-3 sm:px-6">
+                        <h2 className="text-lg font-bold">Recent campaigns</h2>
+                        {recentCampaigns?.length > 0 && (
+                            <Link
+                                href={campaignIndex().url}
+                                className="py-2 text-sm font-bold text-primary hover:underline"
+                            >
+                                See all
+                            </Link>
+                        )}
+                    </div>
+                    {recentCampaigns?.length > 0 ? (
+                        <CampaignList campaigns={recentCampaigns} />
+                    ) : (
+                        <NoCampaigns />
+                    )}
+                </section>
 
-                    <Card>
-                        <CardHeader className="flex flex-row items-center justify-between pb-2">
-                            <CardTitle>Subscribers</CardTitle>
-                            <Users className="h-5 w-5 text-green-500" />
-                        </CardHeader>
-                        <CardContent>
-                            <p className="text-3xl font-bold">
-                                {stats.total_subscribers}
-                            </p>
-                            <p className="text-sm text-gray-500">
-                                Across all tags
-                            </p>
-                        </CardContent>
-                    </Card>
-
-                    <Card>
-                        <CardHeader className="flex flex-row items-center justify-between pb-2">
-                            <CardTitle>Messages Sent</CardTitle>
-                            <Send className="h-5 w-5 text-indigo-500" />
-                        </CardHeader>
-                        <CardContent>
-                            <p className="text-3xl font-bold">
-                                {stats.total_sent}
-                            </p>
-                            <p className="text-sm text-gray-500">
-                                {Number(
-                                    stats.total_delivered,
-                                ).toLocaleString()}{' '}
-                                confirmed delivered
-                            </p>
-                        </CardContent>
-                    </Card>
-
-                    <Card>
-                        <CardHeader className="flex flex-row items-center justify-between pb-2">
-                            <CardTitle>Failed Messages</CardTitle>
-                            <AlertCircle className="h-5 w-5 text-red-500" />
-                        </CardHeader>
-                        <CardContent>
-                            <p className="text-3xl font-bold">
-                                {stats.total_failed}
-                            </p>
-                            <p className="text-sm text-gray-500">
-                                Messages that could not be sent
-                            </p>
-                        </CardContent>
-                    </Card>
-                </div>
-
-                {/* Trends Chart */}
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Message Trends (Last 30 Days)</CardTitle>
-                    </CardHeader>
-                    <CardContent className="h-64">
-                        {messageTrends?.length ? (
+                {messageTrends?.length > 0 && (
+                    <section className="rounded-2xl border bg-card p-4 sm:p-6">
+                        <h2 className="text-lg font-bold">
+                            Messages, last 30 days
+                        </h2>
+                        <p className="mt-1 mb-4 flex gap-4 text-sm text-muted-foreground">
+                            <span className="flex items-center gap-1.5">
+                                <span className="h-0.5 w-4 bg-chart-1" />
+                                Sent
+                            </span>
+                            <span className="flex items-center gap-1.5">
+                                <span className="h-0.5 w-4 bg-chart-4" />
+                                Failed
+                            </span>
+                        </p>
+                        <div className="h-56">
                             <ResponsiveContainer width="100%" height="100%">
-                                <LineChart data={messageTrends}>
-                                    <XAxis dataKey="date" />
-                                    <YAxis />
-                                    <Tooltip />
+                                <LineChart
+                                    data={messageTrends}
+                                    margin={{ left: 0, right: 8, top: 4 }}
+                                >
+                                    <XAxis
+                                        dataKey="date"
+                                        minTickGap={32}
+                                        tickLine={false}
+                                        stroke="var(--muted-foreground)"
+                                        fontSize={12}
+                                    />
+                                    <YAxis
+                                        width={40}
+                                        allowDecimals={false}
+                                        tickLine={false}
+                                        axisLine={false}
+                                        stroke="var(--muted-foreground)"
+                                        fontSize={12}
+                                    />
+                                    <Tooltip
+                                        contentStyle={{
+                                            background: 'var(--card)',
+                                            borderColor: 'var(--border)',
+                                            borderRadius: 10,
+                                            color: 'var(--foreground)',
+                                        }}
+                                    />
                                     <Line
                                         type="monotone"
                                         dataKey="sent"
-                                        stroke="#3b82f6"
+                                        name="Sent"
+                                        stroke="var(--chart-1)"
                                         strokeWidth={2}
                                     />
                                     <Line
                                         type="monotone"
                                         dataKey="failed"
-                                        stroke="#ef4444"
+                                        name="Failed"
+                                        stroke="var(--chart-4)"
                                         strokeWidth={2}
                                     />
                                 </LineChart>
                             </ResponsiveContainer>
-                        ) : (
-                            <div className="relative h-full">
-                                <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/10 dark:stroke-neutral-100/10" />
-                            </div>
-                        )}
-                    </CardContent>
-                </Card>
-
-                {/* Recent Campaigns */}
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Recent Campaigns</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <div className="overflow-x-auto">
-                            <table className="w-full text-sm">
-                                <thead>
-                                    <tr className="border-b text-left">
-                                        <th className="px-2 py-3">Name</th>
-                                        <th className="px-2 py-3">Status</th>
-                                        <th className="px-2 py-3">Sent</th>
-                                        <th className="px-2 py-3">Failed</th>
-                                        <th className="px-2 py-3">Created</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {recentCampaigns?.length ? (
-                                        recentCampaigns.map((campaign) => (
-                                            <tr
-                                                key={campaign.id}
-                                                className="border-b transition hover:bg-gray-50 dark:hover:bg-gray-800/30"
-                                            >
-                                                <td className="px-2 py-2 font-medium text-gray-800 dark:text-gray-100">
-                                                    <Link
-                                                        href={`/campaigns/${campaign.id}`}
-                                                        className="hover:underline"
-                                                    >
-                                                        {campaign.name}
-                                                    </Link>
-                                                </td>
-                                                <td className="px-2 py-2">
-                                                    <Badge
-                                                        variant="outline"
-                                                        className={`capitalize ${
-                                                            campaign.status ===
-                                                            'completed'
-                                                                ? 'bg-green-100 text-green-700'
-                                                                : campaign.status ===
-                                                                    'failed'
-                                                                  ? 'bg-red-100 text-red-700'
-                                                                  : campaign.status ===
-                                                                      'processing'
-                                                                    ? 'bg-yellow-100 text-yellow-700'
-                                                                    : 'bg-blue-100 text-blue-700'
-                                                        }`}
-                                                    >
-                                                        {campaign.status}
-                                                    </Badge>
-                                                </td>
-                                                <td className="px-2 py-2 text-green-600">
-                                                    {campaign.sent_count}
-                                                </td>
-                                                <td className="px-2 py-2 text-red-500">
-                                                    {campaign.failed_count}
-                                                </td>
-                                                <td className="px-2 py-2 text-gray-500">
-                                                    {new Date(
-                                                        campaign.created_at,
-                                                    ).toLocaleDateString()}
-                                                </td>
-                                            </tr>
-                                        ))
-                                    ) : (
-                                        <tr>
-                                            <td
-                                                colSpan="5"
-                                                className="py-8 text-center text-gray-500"
-                                            >
-                                                No campaigns yet.
-                                            </td>
-                                        </tr>
-                                    )}
-                                </tbody>
-                            </table>
                         </div>
-                    </CardContent>
-                </Card>
+                    </section>
+                )}
             </div>
         </AppLayout>
     );

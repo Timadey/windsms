@@ -49,11 +49,11 @@ export default function Pricing({ costs, markupBasisPoints, alerts, margins }) {
             ]}
         >
             <Head title="SMS pricing" />
-            <div className="mx-auto w-full max-w-4xl space-y-6 p-6">
+            <div className="mx-auto w-full max-w-4xl space-y-4 p-4 sm:space-y-6 sm:p-6">
                 {alerts.map((alert) => (
                     <div
                         key={alert.id}
-                        className="space-y-3 rounded-lg border border-orange-200 bg-orange-50 p-4 text-sm text-orange-900"
+                        className="space-y-3 rounded-lg border border-warning/25 bg-warning-bg p-4 text-sm text-warning"
                     >
                         <p>
                             <strong className="capitalize">{alert.route}:</strong>{' '}
@@ -117,7 +117,7 @@ export default function Pricing({ costs, markupBasisPoints, alerts, margins }) {
                             </div>
                             <table className="w-full text-sm tabular-nums">
                                 <thead>
-                                    <tr className="border-b text-left text-gray-500">
+                                    <tr className="border-b text-left text-muted-foreground">
                                         <th className="py-2 font-medium">Route</th>
                                         <th className="py-2 text-right font-medium">Users pay</th>
                                         <th className="py-2 text-right font-medium">Your profit</th>
@@ -134,7 +134,7 @@ export default function Pricing({ costs, markupBasisPoints, alerts, margins }) {
                                                 <td className="py-2 text-right font-medium">
                                                     {cost > 0 ? formatNaira(price) : 'Not set'}
                                                 </td>
-                                                <td className="py-2 text-right text-green-600">
+                                                <td className="py-2 text-right text-success">
                                                     {cost > 0 ? formatNaira(price - cost) : '—'}
                                                 </td>
                                             </tr>
@@ -157,14 +157,14 @@ export default function Pricing({ costs, markupBasisPoints, alerts, margins }) {
                     </CardHeader>
                     <CardContent className="overflow-x-auto">
                         {margins.length === 0 ? (
-                            <p className="text-sm text-gray-500">Nothing sent yet.</p>
+                            <p className="text-sm text-muted-foreground">Nothing sent yet.</p>
                         ) : (
                             <table className="w-full text-sm">
                                 <thead>
-                                    <tr className="border-b text-left text-gray-500">
+                                    <tr className="border-b text-left text-muted-foreground">
                                         <th className="py-2 pr-4 font-medium">Route</th>
-                                        <th className="py-2 pr-4 font-medium">Supplier</th>
-                                        <th className="py-2 pr-4 text-right font-medium">Pages</th>
+                                        <th className="hidden py-2 pr-4 font-medium sm:table-cell">Supplier</th>
+                                        <th className="hidden py-2 pr-4 text-right font-medium sm:table-cell">Pages</th>
                                         <th className="py-2 pr-4 text-right font-medium">Charged</th>
                                         <th className="py-2 pr-4 text-right font-medium">Cost</th>
                                         <th className="py-2 text-right font-medium">Profit</th>
@@ -177,11 +177,11 @@ export default function Pricing({ costs, markupBasisPoints, alerts, margins }) {
                                         return (
                                             <tr key={`${row.route}-${row.provider}`} className="border-b last:border-0">
                                                 <td className="py-2 pr-4 capitalize">{row.route}</td>
-                                                <td className="py-2 pr-4">{row.provider}</td>
-                                                <td className="py-2 pr-4 text-right">{row.pages.toLocaleString()}</td>
+                                                <td className="hidden py-2 pr-4 sm:table-cell">{row.provider}</td>
+                                                <td className="hidden py-2 pr-4 text-right sm:table-cell">{row.pages.toLocaleString()}</td>
                                                 <td className="py-2 pr-4 text-right">{formatNaira(row.revenue_kobo)}</td>
                                                 <td className="py-2 pr-4 text-right">{formatNaira(row.cost_kobo)}</td>
-                                                <td className={`py-2 text-right font-medium ${profit < 0 ? 'text-red-600' : 'text-green-600'}`}>
+                                                <td className={`py-2 text-right font-medium ${profit < 0 ? 'text-danger' : 'text-success'}`}>
                                                     {profit < 0 && '−'}
                                                     {formatNaira(Math.abs(profit))}
                                                 </td>
