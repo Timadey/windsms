@@ -5,11 +5,11 @@ Hi {!! $firstName !!}, two-step sign-in for your windsms account was turned {!! 
 
 If this was you, there's nothing else to do.
 
-If it wasn't you, reset your password and write to support@windsms.com.
+If it wasn't you, reset your password and write to {{ config('mail.reply_to.address') }}.
 
 Check my security settings: {!! $securityUrl !!}
 
 The windsms team
 
 --
-Questions? Reply to this email or write to support@windsms.com.
+Questions? Reply to this email or write to {{ config('mail.reply_to.address') }}.

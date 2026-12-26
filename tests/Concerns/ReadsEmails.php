@@ -26,7 +26,8 @@ trait ReadsEmails
         $this->assertCount(1, $found, "Expected one “{$subject}”. Sent: ".implode(' | ', $this->subjects()));
 
         [$email] = $found;
-        $this->assertSame('support@windsms.com', $email->getReplyTo()[0]->getAddress());
+        $this->assertSame(config('mail.reply_to.address'), $email->getReplyTo()[0]->getAddress());
+        $this->assertStringNotContainsString('{{', $email->getTextBody());
         $this->assertStringContainsString('windsms-wordmark-white.png', $email->getHtmlBody());
         $this->assertDoesNotMatchRegularExpression('#</?(p|a|td|table|strong|br|span)\b#', $email->getTextBody());
         $this->assertDoesNotMatchRegularExpression('/&#?\w+;|\{\{|\{!!|@if|@endif/', $email->getTextBody());

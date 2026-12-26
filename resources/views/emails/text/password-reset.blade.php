@@ -10,4 +10,4 @@ The link works for {!! $expiresMinutes !!} minutes and only once. If you didn't 
 The windsms team
 
 --
-Questions? Reply to this email or write to support@windsms.com.
+Questions? Reply to this email or write to {{ config('mail.reply_to.address') }}.

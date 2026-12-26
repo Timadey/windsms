@@ -17,19 +17,21 @@ before the new version starts.
 
 1. In Coolify, add a resource from the GitHub repository. Choose branch `main` and build pack **Docker Compose**, with
    `/docker-compose.yml` as the file.
-2. Set the domain of `app` with the port on the end, for example `https://windsms.com:8080`. The port only tells
+2. Set the domain of `app` with the port on the end, for example `https://example.com:8080`. The port only tells
    Coolify where to send visitors; they still use the normal address.
 3. Fill in the environment variables:
 
    | Variable | Value |
    |---|---|
    | `APP_KEY` | Required. Make one with `php artisan key:generate --show` |
-   | `APP_URL` | Required. The public address without the port, for example `https://windsms.com` |
+   | `APP_URL` | Required. The public address without the port, for example `https://example.com` |
+   | `MAIL_FROM_ADDRESS` | Required. Who emails come from, for example `hello@example.com` |
+   | `MAIL_REPLY_TO_ADDRESS` | Required. Where customers' replies go, for example `support@example.com`. Also shown on the Contact, Terms and Privacy pages, so it must be a mailbox someone reads |
    | `PAYSTACK_PUBLIC_KEY`, `PAYSTACK_SECRET_KEY` | From Paystack |
    | `MAIL_MAILER`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` | Set `MAIL_MAILER` to `smtp`. Until then emails only go to the logs, so **nobody can get their sign-up code** |
    | `COHERE_API_KEY` | For the AI mixer |
    | `ADMIN_NOTIFY_EMAIL` | Who hears about new sender IDs |
-   | `TRUSTED_PROXY` | `cloudflare` if the domain uses Cloudflare's orange cloud, otherwise leave it out |
+   | `TRUSTED_PROXY` | Leave it out with Cloudflare. `local` if the domain ever stops going through it |
 
    Coolify makes up the two `SERVICE_PASSWORD_*` values itself. Don't change the Postgres one after the first deploy:
    Postgres only reads it when its volume is new.
@@ -37,6 +39,15 @@ before the new version starts.
    **Keep a copy of `APP_KEY` somewhere safe.** Supplier keys in the admin settings and two-step sign-in are locked with
    it, and can't be read without it.
 4. Deploy.
+
+## Cloudflare
+
+1. Add an `A` record for the domain pointing at this server, with the orange cloud on.
+2. Under SSL/TLS, set the mode to **Full (strict)**. On "Flexible" the site gets stuck redirecting to itself.
+3. If Coolify can't get its certificate with the orange cloud on, switch the record to grey, deploy, then switch it back.
+4. Leave Bot Fight Mode off, or it may block Paystack's payment messages. Top-ups would then only show once the customer
+   comes back to the site.
+5. Add the records your email provider gives you (SPF, DKIM and DMARC) as grey-cloud records, or emails go to spam.
 
 ## After the first deploy
 

@@ -40,9 +40,10 @@ x-env: &env
   MAIL_PORT: ${MAIL_PORT:-587}
   MAIL_USERNAME: ${MAIL_USERNAME:-}
   MAIL_PASSWORD: ${MAIL_PASSWORD:-}
-  MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-hello@windsms.com}
+  MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:?}
   MAIL_FROM_NAME: ${MAIL_FROM_NAME:-windsms}
-  MAIL_REPLY_TO_ADDRESS: ${MAIL_REPLY_TO_ADDRESS:-support@windsms.com}
+  # Also shown to customers as the support address.
+  MAIL_REPLY_TO_ADDRESS: ${MAIL_REPLY_TO_ADDRESS:?}
   ADMIN_NOTIFY_EMAIL: ${ADMIN_NOTIFY_EMAIL:-}
 
   AI_PROVIDER: ${AI_PROVIDER:-cohere}
@@ -62,8 +63,8 @@ services:
       # Only here, so each deploy updates the database once.
       AUTORUN_ENABLED: "true"
       PHP_FPM_PM_MAX_CHILDREN: ${PHP_FPM_PM_MAX_CHILDREN:-10}
-      # "cloudflare" if the domain goes through Cloudflare's orange cloud.
-      TRUSTED_PROXY: ${TRUSTED_PROXY:-local}
+      # Reads visitors' addresses from Cloudflare. "local" if the domain does not go through it.
+      TRUSTED_PROXY: ${TRUSTED_PROXY:-cloudflare}
     depends_on:
       postgres:
         condition: service_healthy

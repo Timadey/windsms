@@ -14,4 +14,4 @@ Think this is a mistake? Reply to this email and tell us more.
 The windsms team
 
 --
-Questions? Reply to this email or write to support@windsms.com.
+Questions? Reply to this email or write to {{ config('mail.reply_to.address') }}.

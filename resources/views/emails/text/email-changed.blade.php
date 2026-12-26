@@ -5,9 +5,9 @@ Hi {!! $firstName !!}, the email on your windsms account was changed from {!! $o
 
 If this was you, there's nothing else to do.
 
-If it wasn't you, reply to this email or write to support@windsms.com straight away so we can secure your account.
+If it wasn't you, reply to this email or write to {{ config('mail.reply_to.address') }} straight away so we can secure your account.
 
 The windsms team
 
 --
-Questions? Reply to this email or write to support@windsms.com.
+Questions? Reply to this email or write to {{ config('mail.reply_to.address') }}.
