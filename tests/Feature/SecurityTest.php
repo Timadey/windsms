@@ -96,7 +96,7 @@ class SecurityTest extends TestCase
         $this->assertSame(100_000, $this->user->fresh()->wallet_balance_kobo);
     }
 
-    public function test_only_genuine_webhooks_are_logged_and_without_card_or_customer_details(): void
+    public function test_only_genuine_webhooks_are_logged_and_in_full(): void
     {
         $this->topUp();
         config(['services.paystack.secret' => 'sk']);
@@ -109,9 +109,8 @@ class SecurityTest extends TestCase
         $this->webhook('sk')->assertOk();
         $kept = file_get_contents($file);
         unlink($file);
-        $this->assertStringContainsString('WS-SECURITY', $kept);
-        $this->assertStringNotContainsString('AUTH_reusable', $kept);
-        $this->assertStringNotContainsString('payer@example.com', $kept);
+        $this->assertStringContainsString('{"event":"charge.success","data":{"reference":"WS-SECURITY"', $kept);
+        $this->assertStringContainsString('"customer":{"email":"payer@example.com"}}}', $kept);
     }
 
     public function test_a_payment_without_a_currency_is_not_credited(): void

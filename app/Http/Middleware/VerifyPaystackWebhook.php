@@ -4,7 +4,6 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
-use Illuminate\Support\Arr;
 use Symfony\Component\HttpFoundation\Response;
 
 class VerifyPaystackWebhook
@@ -30,11 +29,9 @@ class VerifyPaystackWebhook
             return response('Invalid signature', 403);
         }
 
-        // Kept in case a payment has to be replayed by hand, without the
-        // reusable card token or who the customer is.
-        logger()->channel('paystack')->info(json_encode(Arr::except($request->json()->all(), [
-            'data.authorization', 'data.customer', 'data.ip_address', 'data.log',
-        ])));
+        // The whole message as Paystack sent it, in case we have to replay it
+        // ourselves. Only genuine ones, so strangers cannot fill the log.
+        logger()->channel('paystack')->info($request->getContent());
 
         return $next($request);
     }
