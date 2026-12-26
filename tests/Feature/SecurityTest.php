@@ -16,7 +16,6 @@ use App\Models\SmsBatch;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Notifications\CampaignPausedSenderId;
-use App\Notifications\ResetPasswordLink;
 use App\Providers\AppServiceProvider;
 use App\Services\CampaignProgressService;
 use App\Services\MessageMixer;
@@ -28,14 +27,16 @@ use App\Services\Wallet\SmsBillingService;
 use App\Services\Wallet\TopUpService;
 use App\Services\Wallet\WalletService;
 use Database\Seeders\DatabaseSeeder;
+use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
 use ZipArchive;
 
@@ -264,12 +265,30 @@ class SecurityTest extends TestCase
     {
         $this->app['env'] = 'production';
         config(['app.url' => 'https://sms.example.com']);
+
+        $this->withoutMiddleware(ValidateCsrfToken::class)->post('https://evil.example/forgot-password', ['email' => $this->user->email]);
+
+        Notification::assertSentTo($this->user, ResetPassword::class, function ($mail) {
+            $this->assertStringStartsWith('https://sms.example.com/', $mail->toMail($this->user)->viewData['resetUrl']);
+
+            return true;
+        });
+    }
+
+    /** The build runs in production, and once wrote the address into every link as //https://. */
+    public function test_links_built_for_the_front_end_have_no_address_in_them(): void
+    {
+        $this->app['env'] = 'production';
+        config(['app.url' => 'https://sms.example.com']);
         (new AppServiceProvider($this->app))->boot();
-        URL::setRequest(Request::create('https://evil.example/forgot-password'));
+        $path = sys_get_temp_dir().'/wayfinder-'.uniqid();
 
-        $mail = (new ResetPasswordLink('token'))->toMail($this->user);
+        $this->artisan('wayfinder:generate', ['--path' => $path])->assertSuccessful();
 
-        $this->assertStringStartsWith('https://sms.example.com/', $mail->viewData['resetUrl']);
+        $links = file_get_contents("{$path}/routes/verification/index.ts");
+        File::deleteDirectory($path);
+        $this->assertStringContainsString("url: '/email/verify/code'", $links);
+        $this->assertStringNotContainsString('sms.example.com', $links);
     }
 
     public function test_unexpected_errors_do_not_reach_the_customer(): void
