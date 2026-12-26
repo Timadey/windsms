@@ -39,6 +39,10 @@ before the new version starts.
    **Keep a copy of `APP_KEY` somewhere safe.** Supplier keys in the admin settings and two-step sign-in are locked with
    it, and can't be read without it.
 4. Deploy.
+5. In Admin Settings, enter the **shared sender ID**: the name promo messages go out under for customers without their
+   own. Register it with the promotional supplier first, or every message sent under it fails and is refunded. While it
+   is blank, customers can only send with their own approved sender ID. Register those with the supplier before you
+   approve them, too.
 
 ## Cloudflare
 

@@ -74,6 +74,7 @@ class CampaignLog extends Model
             $detail->contains(['dnd', 'do not disturb']) => 'Do Not Disturb',
             $detail->contains(['absent', 'switched off', 'phone off', 'unreachable', 'not reachable']) => 'Phone off',
             $detail->contains('invalid phone number') => 'Not a valid number',
+            $detail->contains(['invalid sender', 'sender id is not approved']) => 'Sender ID not accepted',
             $detail->contains('duplicate') => 'Repeated number',
             $detail->contains(['unknown sub', 'not in use', 'unallocated', 'not exist', 'invalid number', 'invalid dest']) => 'Number not in use',
             $this->status === 'failed' => 'Could not be sent',

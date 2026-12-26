@@ -23,6 +23,11 @@ enum AppSettingsEnum: string implements SettingKey
     #[Setting(type: SettingType::String, default: '', encrypt: true)]
     case KUDISMS_API_KEY = 'kudisms_api_key';
 
+    // Promo messages go out under this name for people without their own. The
+    // supplier must have registered it. Empty means there is none.
+    #[Setting(type: SettingType::String, default: '')]
+    case SHARED_SENDER_ID = 'shared_sender_id';
+
     // What the supplier charges us, in kobo per SMS page. 0 means not entered,
     // which blocks sending on that route.
     #[Setting(type: SettingType::Int, default: 0)]

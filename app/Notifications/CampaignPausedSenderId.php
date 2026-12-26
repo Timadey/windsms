@@ -26,7 +26,7 @@ class CampaignPausedSenderId extends BrandedEmail implements ShouldQueue
         return self::email('campaign-paused-senderid', "{$this->campaign->name} is paused: check your sender ID", [
             'firstName' => self::firstName($notifiable),
             'campaignName' => $this->campaign->name,
-            'senderId' => $this->campaign->sender_id ?? SenderId::SHARED,
+            'senderId' => $this->campaign->sender_id ?? SenderId::shared() ?? 'Shared sender ID',
             'route' => $this->campaign->route === SmsRoute::Corporate ? 'Corporate' : 'Promo',
             'senderIdsUrl' => route('sender-ids.index'),
         ]);

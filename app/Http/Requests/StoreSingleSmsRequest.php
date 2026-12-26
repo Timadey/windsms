@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Enums\SmsRoute;
+use App\Models\SenderId;
 use App\Support\NigerianPhone;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -26,8 +27,8 @@ class StoreSingleSmsRequest extends FormRequest
     {
         return [
             'route' => ['sometimes', Rule::enum(SmsRoute::class)],
-            // Without one, promo messages go out under the shared name.
-            'sender_id' => [Rule::requiredIf($this->input('route') === SmsRoute::Corporate->value), 'nullable', Rule::exists('sender_ids')->where(function ($query) {
+            // Without one, promo messages go out under the shared name, if there is one.
+            'sender_id' => [Rule::requiredIf($this->input('route') === SmsRoute::Corporate->value || ! SenderId::shared()), 'nullable', Rule::exists('sender_ids')->where(function ($query) {
                 $query->where('user_id', $this->user()->id)->where('status', 'approved');
 
                 if ($this->input('route') === SmsRoute::Corporate->value) {
@@ -46,7 +47,7 @@ class StoreSingleSmsRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'sender_id.required' => 'Corporate messages need your own sender ID.',
+            'sender_id.required' => 'You need your own approved sender ID to send this.',
             'phone_number.*' => 'Enter a Nigerian mobile number, like 0803 456 7890.',
             'subscriber_id.*' => 'Choose someone from your contacts.',
             'message.required' => 'Write your message first.',

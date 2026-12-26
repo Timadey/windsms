@@ -41,8 +41,9 @@ class SingleSmsService
         $pricePerPage = $this->pricing->requirePricePerPage($route);
         [$phoneNumber, $subscriberId] = $this->recipient($data, $user);
         $provider = $this->smsService->resolveProvider($route)->name();
+        $senderId = $data['sender_id'] ?? SenderId::shared() ?? throw new \Exception('You need your own sender ID to send this.');
 
-        $batch = DB::transaction(function () use ($user, $route, $provider, $data, $message, $pages, $pricePerPage, $phoneNumber, $subscriberId) {
+        $batch = DB::transaction(function () use ($user, $route, $provider, $message, $pages, $pricePerPage, $phoneNumber, $subscriberId, $senderId) {
             $this->wallet->hold($user->id, $pages * $pricePerPage, $this->billing->describe("SMS to {$phoneNumber}", 1, $pages, $pricePerPage), messages: 1);
             // After the hold, which makes messages sent at the same moment wait for each other.
             $this->refuseTooMany($user, $phoneNumber);
@@ -51,7 +52,7 @@ class SingleSmsService
                 'user_id' => $user->id,
                 'route' => $route,
                 'provider' => $provider,
-                'sender_id' => $data['sender_id'] ?? SenderId::SHARED,
+                'sender_id' => $senderId,
                 'message' => $message,
                 'message_parts' => $pages,
                 'recipient_count' => 1,

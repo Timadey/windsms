@@ -30,6 +30,7 @@ class CampaignReportTest extends TestCase
 
         config(['sms.fake' => true]);
         AppSettings::set(AppSettingsEnum::SUPPLIER_COST_PROMOTIONAL, 700);
+        AppSettings::set(AppSettingsEnum::SHARED_SENDER_ID, 'WindSMS');
         AppSettings::set(AppSettingsEnum::SUPPLIER_COST_CORPORATE, 1000);
         $this->travelTo(now('Africa/Lagos')->setTime(12, 0));
         $this->user = User::factory()->create();

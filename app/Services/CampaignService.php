@@ -77,7 +77,7 @@ class CampaignService
                 'name' => $data['name'],
                 'route' => $route,
                 'message' => $data['message'],
-                'sender_id' => $data['sender_id'] ?? SenderId::SHARED,
+                'sender_id' => $data['sender_id'] ?? null, // Null is the shared one.
                 'versions' => ($data['versions'] ?? null) ?: null,
                 'spintax_message' => $data['spintax_message'] ?? $data['message'],
                 'recipient_type' => $data['recipient_type'],
@@ -207,7 +207,9 @@ class CampaignService
         throw_if(User::isFrozen($campaign->user_id), WalletFrozenException::class);
 
         if (! SenderId::allows($campaign->user_id, $campaign->sender_id, $campaign->route)) {
-            throw new \Exception("The sender ID {$campaign->sender_id} is not approved any more, so this campaign cannot be sent.");
+            throw new \Exception($campaign->sender_id
+                ? "The sender ID {$campaign->sender_id} is not approved any more, so this campaign cannot be sent."
+                : 'This campaign has no sender ID to send from. Request your own, then create it again.');
         }
 
         $now = now('Africa/Lagos');

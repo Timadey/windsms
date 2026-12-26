@@ -54,6 +54,7 @@ class SecurityTest extends TestCase
         Notification::fake();
         $this->travelTo(now('Africa/Lagos')->setTime(12, 0));
         AppSettings::set(AppSettingsEnum::SUPPLIER_COST_PROMOTIONAL, 500);
+        AppSettings::set(AppSettingsEnum::SHARED_SENDER_ID, 'WindSMS');
         AppSettings::set(AppSettingsEnum::SUPPLIER_COST_CORPORATE, 900);
         $this->user = User::factory()->create();
         $this->app->make(WalletService::class)->adjust($this->user, 100_000, 'Test money');
@@ -204,8 +205,8 @@ class SecurityTest extends TestCase
         $this->assertFalse(SenderId::allows($this->user->id, 'GTBANK', $promo));
         $this->assertTrue(SenderId::allows($this->user->id, 'BISI', $promo));
         $this->assertFalse(SenderId::allows($this->user->id, 'BISI', $corporate));
-        $this->assertTrue(SenderId::allows($this->user->id, SenderId::SHARED, $promo));
-        $this->assertFalse(SenderId::allows($this->user->id, SenderId::SHARED, $corporate));
+        $this->assertTrue(SenderId::allows($this->user->id, SenderId::shared(), $promo));
+        $this->assertFalse(SenderId::allows($this->user->id, SenderId::shared(), $corporate));
     }
 
     public function test_a_test_message_cannot_use_a_name_that_lost_its_approval(): void

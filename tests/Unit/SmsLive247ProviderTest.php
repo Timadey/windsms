@@ -49,6 +49,19 @@ class SmsLive247ProviderTest extends TestCase
         $this->assertEquals(98.5, $result->creditBalance);
     }
 
+    public function test_an_unregistered_sender_id_is_a_clear_no_but_other_server_errors_are_not(): void
+    {
+        Http::fake(['api.smslive247.com/*' => Http::sequence()
+            ->push(['code' => 500, 'message' => 'Invalid Sender ID. You can only send messages using a registered Sender ID.'], 500)
+            ->push(['code' => 500, 'message' => 'Something went wrong'], 500)]);
+
+        $refused = $this->provider()->send('2348012345678', 'Hello', 'WINDSMS');
+        $unknown = $this->provider()->send('2348012345678', 'Hello', 'WINDSMS');
+
+        $this->assertSame([false, false, false], [$refused->success, $refused->uncertain, $refused->retryable]);
+        $this->assertTrue($unknown->uncertain);
+    }
+
     public function test_send_returns_failure_on_error(): void
     {
         Http::fake([
