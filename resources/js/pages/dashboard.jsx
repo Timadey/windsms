@@ -88,7 +88,7 @@ export default function Dashboard({ balanceKobo, pricePerPage, month, setup, cam
                 </p>
                 <p className="text-[13px] text-mist">
                     {balanceKobo > 0 && messages !== null
-                        ? `About ${number(messages)} promo messages`
+                        ? `About ${number(messages)} offer messages`
                         : `Top up to send your ${started ? 'next' : 'first'} campaign`}
                 </p>
                 {balanceKobo > 0 ? (

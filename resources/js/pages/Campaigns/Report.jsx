@@ -61,9 +61,9 @@ function failedNote({ failed, refunded, checking }, resend) {
     }
     if (resend?.on_dnd > 0) {
         parts.push(
-            `${number(resend.on_dnd)} of these ${resend.on_dnd === 1 ? 'is' : 'are'} on Do Not Disturb, which the Corporate route can reach.`,
+            `${number(resend.on_dnd)} of these ${resend.on_dnd === 1 ? 'has' : 'have'} blocked marketing SMS. If this was an important update and not an advert, you can resend it as one.`,
         );
-        if (resend.needs_sender) parts.push('Your sender ID needs approval for that route first.');
+        if (resend.needs_sender) parts.push('Your sender ID needs approval for important updates first.');
         if (resend.done) parts.push('You have already resent them.');
     }
     return parts.join(' ');
@@ -72,7 +72,7 @@ function failedNote({ failed, refunded, checking }, resend) {
 function Resend({ campaign, resend, summary, balanceKobo }) {
     const [sending, setSending] = useState(false);
     const others = summary.failed - resend.count;
-    const label = `Resend ${number(resend.count)} on Corporate · ${formatNaira(resend.total_kobo)}`;
+    const label = `Resend ${number(resend.count)} as important updates · ${formatNaira(resend.total_kobo)}`;
     const short = resend.total_kobo - balanceKobo;
 
     return (
@@ -80,7 +80,7 @@ function Resend({ campaign, resend, summary, balanceKobo }) {
             {short > 0 ? (
                 <Button asChild size="xl" className="h-auto min-h-12 whitespace-normal">
                     <Link href={topUp.create({ query: { amount: Math.ceil(short / 500_00) * 500_00, return: `campaign:${campaign.id}` } }).url}>
-                        Top up to resend {number(resend.count)} on Corporate
+                        Top up to resend {number(resend.count)} as important updates
                     </Link>
                 </Button>
             ) : (

@@ -75,7 +75,7 @@ export default function TopUp({ balanceKobo, pricePerPage, fee, minimumKobo, max
                         role={problem ? 'alert' : undefined}
                         className={cn('min-h-5 text-sm font-bold tabular-nums', problem ? 'text-danger' : 'text-success')}
                     >
-                        {problem ?? (messages > 0 && `About ${number(messages)} promo messages`)}
+                        {problem ?? (messages > 0 && `About ${number(messages)} offer messages`)}
                     </p>
                 </div>
 

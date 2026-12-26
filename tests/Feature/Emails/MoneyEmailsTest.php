@@ -64,7 +64,7 @@ class MoneyEmailsTest extends TestCase
         app(TopUpService::class)->confirm($paid);
 
         $email = $this->email('₦10,000.00 added to your windsms wallet', $this->user->email);
-        $this->assertSays($email, 'Hi Bisi,', 'about 1,428 promo messages', '₦253.81', '₦10,253.81', 'Card ending 4081', '26 Dec 2026, 12:00 PM', 'WS-TEST');
+        $this->assertSays($email, 'Hi Bisi,', 'about 1,428 offer messages', '₦253.81', '₦10,253.81', 'Card ending 4081', '26 Dec 2026, 12:00 PM', 'WS-TEST');
         $this->assertLinksTo($email, route('campaigns.create'));
     }
 
@@ -87,7 +87,7 @@ class MoneyEmailsTest extends TestCase
         SendCampaignSms::dispatchSync($campaign);
 
         $email = $this->email("Bisi's <new> menu is paused: check your sender ID", $this->user->email);
-        $this->assertSays($email, 'Hi Bisi,', 'BISI', 'for the Promo route any more', 'charged');
+        $this->assertSays($email, 'Hi Bisi,', 'BISI', 'for Offers and news any more', 'charged');
         $this->assertStringNotContainsString('<new>', $email->getHtmlBody());
         $this->assertLinksTo($email, route('sender-ids.index'));
     }
@@ -110,7 +110,7 @@ class MoneyEmailsTest extends TestCase
         $this->artisan('campaigns:send-emails');
 
         $report = $this->email("Bisi's <new> menu: 1 of 3 delivered", $this->user->email);
-        $this->assertSays($report, 'on the Promo route', '₦7.00 for failed messages is already back', '1 failed message is still being checked');
+        $this->assertSays($report, 'as Offers and news', '₦7.00 for failed messages is already back', '1 failed message is still being checked');
         $this->assertLinksTo($report, route('campaigns.report', $campaign));
         $this->assertCount(1, $this->subjects());
 

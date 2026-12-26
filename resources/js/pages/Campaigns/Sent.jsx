@@ -7,6 +7,7 @@ import { dashboard } from '@/routes';
 import { Link } from '@inertiajs/react';
 import { formatNaira } from '../../lib/money.js';
 import { formatWhen } from '../../lib/when.js';
+import { routeNames } from '../../lib/routes.js';
 import campaigns from '../../routes/campaigns/index.ts';
 
 export default function Sent({ campaign }) {
@@ -28,7 +29,7 @@ export default function Sent({ campaign }) {
                 </p>
                 <div className="flex flex-wrap justify-center gap-2">
                     {versions > 0 && <Chip tone="blue">{versions} {versions === 1 ? 'version' : 'versions'}</Chip>}
-                    <Chip tone="blue">{campaign.route === 'corporate' ? 'Corporate' : 'Promo'} route</Chip>
+                    <Chip tone="blue">{routeNames[campaign.route]}</Chip>
                     {campaign.held_kobo > 0 && <Chip>{formatNaira(campaign.held_kobo)} at most</Chip>}
                 </div>
             </div>

@@ -2,7 +2,6 @@
 
 namespace App\Notifications;
 
-use App\Enums\SmsRoute;
 use App\Models\Campaign;
 use App\Models\SenderId;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -27,7 +26,7 @@ class CampaignPausedSenderId extends BrandedEmail implements ShouldQueue
             'firstName' => self::firstName($notifiable),
             'campaignName' => $this->campaign->name,
             'senderId' => $this->campaign->sender_id ?? SenderId::shared() ?? 'Shared sender ID',
-            'route' => $this->campaign->route === SmsRoute::Corporate ? 'Corporate' : 'Promo',
+            'route' => $this->campaign->route->label(),
             'senderIdsUrl' => route('sender-ids.index'),
         ]);
     }

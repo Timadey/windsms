@@ -127,11 +127,11 @@ class CampaignReportService
             }
 
             if ($offer['needs_sender']) {
-                throw new \Exception('Your sender ID needs approval for the Corporate route first.');
+                throw new \Exception('Your sender ID needs approval for important updates first.');
             }
 
             return $this->campaigns->createCampaign([
-                'name' => mb_strimwidth("{$campaign->name} (Corporate)", 0, 255, '…'),
+                'name' => mb_strimwidth("{$campaign->name} (important update)", 0, 255, '…'),
                 'message' => $campaign->message,
                 'route' => SmsRoute::Corporate->value,
                 'sender_id' => $campaign->sender_id,

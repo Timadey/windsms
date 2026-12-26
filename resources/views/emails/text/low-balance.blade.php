@@ -1,7 +1,7 @@
 Your wallet is running light
 ==============================
 
-Hi {!! $firstName !!}, you have {!! $balance !!} left, about {!! $approxMessages !!} promo messages. Top up so your next campaign doesn't stall.
+Hi {!! $firstName !!}, you have {!! $balance !!} left, about {!! $approxMessages !!} offer messages. Top up so your next campaign doesn't stall.
 
 @if(!empty($scheduledName))
 {!! $scheduledName !!} is scheduled for {!! $scheduledAt !!} and needs about {!! $scheduledCost !!}.
