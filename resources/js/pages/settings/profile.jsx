@@ -1,164 +1,58 @@
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
-import { send } from '@/routes/verification';
-import { Transition } from '@headlessui/react';
-import { Form, Head, Link, usePage } from '@inertiajs/react';
-
-import DeleteUser from '@/components/delete-user';
-import HeadingSmall from '@/components/heading-small';
-import InputError from '@/components/input-error';
+import Field from '@/components/phone/field';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import AppLayout from '@/layouts/app-layout';
-import SettingsLayout from '@/layouts/settings/layout';
-import { edit } from '@/routes/profile';
+import { Spinner } from '@/components/ui/spinner';
+import SettingsLayout from '@/layouts/settings-layout';
+import { notice } from '@/routes/verification';
+import { Link, useForm, usePage } from '@inertiajs/react';
 
-const breadcrumbs = [
-    {
-        title: 'Profile settings',
-        href: edit().url,
-    },
-];
-
-export default function Profile({ mustVerifyEmail, status }) {
-    const { auth } = usePage().props;
+export default function Profile() {
+    const { user } = usePage().props.auth;
+    const form = useForm({
+        business_name: user.business_name ?? '',
+        name: user.name,
+        phone: user.phone ?? '',
+        email: user.email,
+    });
+    const field = (name) => ({
+        name,
+        value: form.data[name],
+        onChange: (e) => form.setData(name, e.target.value),
+        error: form.errors[name],
+    });
+    const newEmail = form.data.email.trim().toLowerCase() !== user.email.toLowerCase();
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title="Profile settings" />
-
-            <SettingsLayout>
-                <div className="space-y-6">
-                    <HeadingSmall
-                        title="Profile information"
-                        description="Update your business, name and contact details"
-                    />
-
-                    <Form
-                        {...ProfileController.update.form()}
-                        options={{
-                            preserveScroll: true,
-                        }}
-                        className="space-y-6"
-                    >
-                        {({ processing, recentlySuccessful, errors }) => (
-                            <>
-                                <div className="grid gap-2">
-                                    <Label htmlFor="name">Name</Label>
-
-                                    <Input
-                                        id="name"
-                                        className="mt-1 block w-full"
-                                        defaultValue={auth.user.name}
-                                        name="name"
-                                        required
-                                        autoComplete="name"
-                                        placeholder="Full name"
-                                    />
-
-                                    <InputError
-                                        className="mt-2"
-                                        message={errors.name}
-                                    />
-                                </div>
-
-                                <div className="grid gap-2">
-                                    <Label htmlFor="business_name">Business name</Label>
-                                    <Input
-                                        id="business_name"
-                                        name="business_name"
-                                        type="text"
-                                        className="mt-1 block w-full"
-                                        defaultValue={auth.user.business_name ?? ''}
-                                        autoComplete="organization"
-                                    />
-                                    <InputError className="mt-2" message={errors.business_name} />
-                                </div>
-
-                                <div className="grid gap-2">
-                                    <Label htmlFor="phone">Phone number</Label>
-                                    <Input
-                                        id="phone"
-                                        name="phone"
-                                        type="tel"
-                                        className="mt-1 block w-full"
-                                        defaultValue={auth.user.phone ?? ''}
-                                        autoComplete="tel"
-                                    />
-                                    <InputError className="mt-2" message={errors.phone} />
-                                </div>
-
-                                <div className="grid gap-2">
-                                    <Label htmlFor="email">Email address</Label>
-
-                                    <Input
-                                        id="email"
-                                        type="email"
-                                        className="mt-1 block w-full"
-                                        defaultValue={auth.user.email}
-                                        name="email"
-                                        required
-                                        autoComplete="username"
-                                        placeholder="Email address"
-                                    />
-
-                                    <InputError
-                                        className="mt-2"
-                                        message={errors.email}
-                                    />
-                                </div>
-
-                                {mustVerifyEmail &&
-                                    auth.user.email_verified_at === null && (
-                                        <div>
-                                            <p className="-mt-4 text-sm text-muted-foreground">
-                                                Your email address is
-                                                unverified.{' '}
-                                                <Link
-                                                    href={send()}
-                                                    as="button"
-                                                    className="text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"
-                                                >
-                                                    Send me a new code.
-                                                </Link>
-                                            </p>
-
-                                            {status ===
-                                                'verification-link-sent' && (
-                                                <div className="mt-2 text-sm font-medium text-success">
-                                                    A new code has been sent to your email address.
-                                                </div>
-                                            )}
-                                        </div>
-                                    )}
-
-                                <div className="flex items-center gap-4">
-                                    <Button
-                                        disabled={processing}
-                                        data-test="update-profile-button"
-                                    >
-                                        Save
-                                    </Button>
-
-                                    <Transition
-                                        show={recentlySuccessful}
-                                        enter="transition ease-in-out"
-                                        enterFrom="opacity-0"
-                                        leave="transition ease-in-out"
-                                        leaveTo="opacity-0"
-                                    >
-                                        <p className="text-sm text-muted-foreground">
-                                            Saved
-                                        </p>
-                                    </Transition>
-                                </div>
-                            </>
-                        )}
-                    </Form>
-                </div>
-
-                <DeleteUser />
-            </SettingsLayout>
-        </AppLayout>
+        <SettingsLayout title="Your details" page="profile">
+            {!user.email_verified_at && (
+                <Link href={notice()} className="flex min-h-11 items-center gap-2.5 rounded-xl bg-warning-bg px-3 py-2.5 text-[13px] font-semibold text-warning">
+                    <span className="flex-1">Your email isn't confirmed yet</span>
+                    <span className="font-bold">Confirm it</span>
+                </Link>
+            )}
+            <form
+                className="flex flex-col gap-3.5"
+                onSubmit={(e) => {
+                    e.preventDefault();
+                    form.patch(ProfileController.update().url, { preserveScroll: true, onSuccess: () => form.setDefaults() });
+                }}
+            >
+                <Field label="Business name" autoComplete="organization" maxLength={100} hint="This is what customers will know you by." {...field('business_name')} />
+                <Field label="Your name" required autoComplete="name" {...field('name')} />
+                <Field label="Phone number" type="tel" inputMode="tel" autoComplete="tel" {...field('phone')} />
+                <Field
+                    label="Email"
+                    type="email"
+                    required
+                    autoComplete="email"
+                    hint={newEmail ? "We'll send a 6-digit code to this address to confirm it." : undefined}
+                    {...field('email')}
+                />
+                <Button size="xl" className="mt-1" disabled={form.processing || !form.isDirty} data-test="update-profile-button">
+                    {form.processing && <Spinner />}
+                    {form.recentlySuccessful ? 'Saved' : 'Save changes'}
+                </Button>
+            </form>
+        </SettingsLayout>
     );
 }
