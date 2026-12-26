@@ -11,13 +11,15 @@ class OpenAIService implements AiProviderInterface
 {
     public function complete(string $system, string $user): string
     {
+        // Read when the client is first made, once per request.
+        config(['openai.api_key' => AiSettings::key('openai')]);
+
         $response = OpenAI::chat()->create([
-            'model' => config('services.openai.model'),
+            'model' => AiSettings::model('openai'),
             'messages' => [
                 ['role' => 'system', 'content' => $system],
                 ['role' => 'user', 'content' => $user],
             ],
-            'temperature' => 0.8,
         ]);
 
         return trim((string) $response->choices[0]->message->content) ?: throw new Exception('OpenAI sent an empty answer.');

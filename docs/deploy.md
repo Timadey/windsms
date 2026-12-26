@@ -29,7 +29,7 @@ before the new version starts.
    | `MAIL_REPLY_TO_ADDRESS` | Required. Where customers' replies go, for example `support@example.com`. Also shown on the Contact, Terms and Privacy pages, so it must be a mailbox someone reads |
    | `PAYSTACK_PUBLIC_KEY`, `PAYSTACK_SECRET_KEY` | From Paystack. Without the secret key every payment message from Paystack is refused |
    | `MAIL_MAILER`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` | `MAIL_MAILER` is required: `smtp`. With `log`, sign-up codes and password links are only written to the logs, where anyone who can read them could take over an account |
-   | `COHERE_API_KEY` | For the AI mixer |
+   | `AI_PROVIDER`, `COHERE_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, `COHERE_MODEL`, `OPENAI_MODEL`, `GEMINI_MODEL` | Optional. The AI mixer is easier to set up in Admin Settings, which needs no redeploy. These are used for anything left blank there |
    | `ADMIN_NOTIFY_EMAIL` | Who hears about new sender IDs and disputed payments. Set it: a dispute has to be answered within 16 hours, and without this no email is sent |
    | `KUDISMS_WEBHOOK_IPS` | Optional. Addresses KudiSMS's delivery updates may come from, separated by commas. See below |
 

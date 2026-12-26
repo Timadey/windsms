@@ -17,6 +17,9 @@ use App\Services\MessageMixer;
 use App\Services\Wallet\WalletService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
+use OpenAI\Laravel\Facades\OpenAI;
+use OpenAI\Resources\Chat;
+use OpenAI\Responses\Chat\CreateResponse;
 use Tests\TestCase;
 
 class CampaignDraftTest extends TestCase
@@ -62,7 +65,7 @@ class CampaignDraftTest extends TestCase
 
     private function aiSays(string $text): void
     {
-        config(['ai.default' => 'cohere', 'ai.providers.cohere' => ['api_key' => 'x', 'base_url' => 'https://api.cohere.com/v2']]);
+        config(['ai.default' => 'cohere', 'ai.providers.cohere' => ['api_key' => 'x', 'model' => 'm', 'base_url' => 'https://api.cohere.com/v2']]);
         Http::fake(['api.cohere.com/*' => Http::response(['message' => ['content' => [['text' => $text]]]])]);
     }
 
@@ -160,10 +163,22 @@ class CampaignDraftTest extends TestCase
         $this->assertCount(0, $this->draft()->keptVersions());
     }
 
+    public function test_the_mixer_works_with_openai(): void
+    {
+        CampaignDraft::create(['user_id' => $this->user->id, 'data' => ['recipient_type' => 'all', 'message' => 'Hello']]);
+        config(['ai.default' => 'openai', 'ai.providers.openai' => ['api_key' => 'x', 'model' => 'some-model']]);
+        OpenAI::fake([CreateResponse::fake(['choices' => [['message' => ['content' => '["Good day"]']]]])]);
+
+        $this->post(route('campaigns.create.mix'))->assertSessionHasNoErrors();
+
+        OpenAI::assertSent(Chat::class, fn (string $method, array $sent) => $sent['model'] === 'some-model');
+        $this->assertSame(['Good day'], $this->draft()->keptVersions());
+    }
+
     public function test_the_mixer_says_when_the_ai_is_down(): void
     {
         CampaignDraft::create(['user_id' => $this->user->id, 'data' => ['recipient_type' => 'all', 'message' => 'Hello']]);
-        config(['ai.default' => 'cohere', 'ai.providers.cohere' => ['api_key' => 'x', 'base_url' => 'https://api.cohere.com/v2']]);
+        config(['ai.default' => 'cohere', 'ai.providers.cohere' => ['api_key' => 'x', 'model' => 'm', 'base_url' => 'https://api.cohere.com/v2']]);
         Http::fake(['api.cohere.com/*' => Http::response('down', 500)]);
 
         $this->post(route('campaigns.create.mix'))->assertSessionHasErrors('mix');
