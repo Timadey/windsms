@@ -8,6 +8,9 @@ namespace App\Services\Sms;
  */
 class SmsText
 {
+    /** The longest message we accept. */
+    public const MAX_PAGES = 3;
+
     private const GSM = '/^[@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !"#¤%&\'()*+,\-.\/0-9:;<=>?¡A-ZÄÖÑÜ§¿a-zäöñüà^{}\\\\\[~\]|€]*$/u';
 
     public static function isGsm(string $text): bool

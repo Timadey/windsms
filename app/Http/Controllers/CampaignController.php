@@ -3,13 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Exceptions\InsufficientBalanceException;
-use App\Http\Requests\GenerateSpintaxRequest;
-use App\Http\Requests\QuoteCampaignRequest;
 use App\Http\Requests\StoreCampaignRequest;
 use App\Models\Campaign;
-use App\Models\SenderId;
-use App\Models\Tag;
-use App\Services\Ai\AiServiceManager;
 use App\Services\CampaignService;
 use App\Services\Wallet\CampaignQuoteService;
 use Illuminate\Http\Request;
@@ -33,61 +28,33 @@ class CampaignController extends Controller
         ]);
     }
 
-    public function create(Request $request)
-    {
-        $tags = Tag::where('user_id', $request->user()->id)
-            ->withCount('subscribers')
-            ->get();
-
-        $senderIds = SenderId::where('user_id', $request->user()->id)
-            ->approved()
-            ->get();
-
-        return Inertia::render('Campaigns/Create', [
-            'tags' => $tags,
-            'senderIds' => $senderIds,
-        ]);
-    }
-
-    /**
-     * The most a campaign would cost, for the form's cost summary.
-     */
-    public function quote(QuoteCampaignRequest $request, CampaignQuoteService $quotes)
-    {
-        try {
-            $quote = $quotes->quote($request->user(), $request->validated());
-        } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 422);
-        }
-
-        $balance = $request->user()->wallet_balance_kobo;
-
-        return response()->json($quote + [
-            'balance_kobo' => $balance,
-            'shortfall_kobo' => max(0, $quote['total_kobo'] - $balance),
-        ]);
-    }
-
     public function store(StoreCampaignRequest $request)
     {
         try {
-            $campaign = $this->campaignService->createCampaign(
-                $request->validated(),
-                $request->user()
-            );
-
-            $message = $this->campaignService->getSuccessMessage(
-                $request->validated(),
-                $campaign->status,
-                $campaign->dispatch_at
-            );
-
-            return redirect()->route('campaigns.index')->with('success', $message);
+            $campaign = $this->campaignService->createCampaign($request->validated(), $request->user(), $request->draft);
         } catch (InsufficientBalanceException $e) {
             return back()->withErrors(['balance' => $e->getMessage()]);
         } catch (\Exception $e) {
             return back()->with('error', $e->getMessage());
         }
+
+        // Null when a second tap arrives after the first one has sent it.
+        return $campaign
+            ? redirect()->route('campaigns.sent', $campaign)
+            : redirect()->route('campaigns.index');
+    }
+
+    public function sent(Request $request, Campaign $campaign)
+    {
+        abort_unless($campaign->user_id === $request->user()->id, 403);
+
+        return Inertia::render('Campaigns/Sent', [
+            'campaign' => $campaign->only(['id', 'route', 'total_recipients', 'held_kobo', 'recurrence_type']) + [
+                'scheduled' => $campaign->status === 'scheduled',
+                'dispatch_at' => $campaign->dispatch_at?->toIso8601String(),
+                'versions' => count($campaign->versions ?? []),
+            ],
+        ]);
     }
 
     public function show(Campaign $campaign, CampaignQuoteService $quotes)
@@ -131,19 +98,6 @@ class CampaignController extends Controller
         $balance = $campaign->user->wallet_balance_kobo;
 
         return ['total_kobo' => $total, 'balance_kobo' => $balance, 'shortfall_kobo' => max(0, $total - $balance)];
-    }
-
-    public function generateSpintax(GenerateSpintaxRequest $request, AiServiceManager $aiService)
-    {
-        $user = $request->user();
-
-        $spintax = $aiService->generateSpintax($request->validated()['message']);
-
-        logger()->debug('Debug spintax: sending response now');
-
-        return response()->json([
-            'spintax' => $spintax,
-        ]);
     }
 
     public function restart(Campaign $campaign)

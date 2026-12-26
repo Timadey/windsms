@@ -6,12 +6,13 @@ use App\Enums\SmsBatchStatus;
 use App\Exceptions\InsufficientBalanceException;
 use App\Models\Campaign;
 use App\Models\CampaignLog;
+use App\Models\SenderId;
 use App\Models\SmsBatch;
 use App\Models\Subscriber;
+use App\Services\AudienceService;
 use App\Services\CampaignProgressService;
 use App\Services\MessageRenderer;
 use App\Services\Sms\SmsService;
-use App\Services\Wallet\CampaignQuoteService;
 use App\Services\Wallet\SmsBillingService;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -165,7 +166,7 @@ class SendCampaignSms implements ShouldQueue
                 ->values();
         }
 
-        return CampaignQuoteService::tagged($this->campaign->user_id, $this->campaign->tag_ids ?? [])
+        return AudienceService::contacts($this->campaign->user_id, $this->campaign->recipient_type, $this->campaign->tag_ids)
             ->whereDoesntHave('campaignLogs', fn ($q) => $q->where('campaign_id', $this->campaign->id))
             ->orderBy('id')
             ->limit(self::CHUNK)
@@ -185,11 +186,16 @@ class SendCampaignSms implements ShouldQueue
 
         $rows = [];
         $counts = [];
+        $versions = $this->campaign->versions ?: [];
         $template = $this->campaign->spintax_message ?: $this->campaign->message;
+
+        // Shared out evenly, in random order.
+        $deck = $versions ? $recipients->keys()->map(fn ($i) => $i % count($versions))->shuffle() : null;
 
         foreach ($recipients as $recipient) {
             $msisdn = formatPhoneNumber($recipient['phone_number'], false);
-            $message = $renderer->render($template, $recipient['subscriber']);
+            $version = $deck?->pop();
+            $message = $renderer->render($version === null ? $template : $versions[$version], $recipient['subscriber']);
 
             $error = match (true) {
                 ! preg_match('/^234[789][01]\d{8}$/', $msisdn) => 'Invalid phone number',
@@ -213,6 +219,7 @@ class SendCampaignSms implements ShouldQueue
                 'subscriber_id' => $recipient['subscriber']?->id,
                 'phone_number' => $recipient['phone_number'],
                 'message_sent' => $message,
+                'version' => $version,
                 'message_parts' => $pages,
                 'price_kobo' => $error ? 0 : $pages * $this->campaign->price_per_page_kobo,
                 'billing_status' => $error ? null : SmsBillingService::HELD,
@@ -242,7 +249,7 @@ class SendCampaignSms implements ShouldQueue
                 'user_id' => $this->campaign->user_id,
                 'route' => $this->campaign->route,
                 'provider' => $provider,
-                'sender_id' => $this->campaign->sender_id ?? 'Windnotes',
+                'sender_id' => $this->campaign->sender_id ?? SenderId::SHARED,
                 'message' => $message,
                 'message_parts' => (int) determineNumberOfSms(1, $message),
                 'status' => SmsBatchStatus::Queued,

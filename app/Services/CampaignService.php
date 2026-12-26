@@ -6,6 +6,8 @@ use App\Enums\SmsRoute;
 use App\Exceptions\InsufficientBalanceException;
 use App\Jobs\SendCampaignSms;
 use App\Models\Campaign;
+use App\Models\CampaignDraft;
+use App\Models\SenderId;
 use App\Models\User;
 use App\Services\Wallet\CampaignQuoteService;
 use App\Services\Wallet\SmsBillingService;
@@ -20,9 +22,10 @@ class CampaignService
     ) {}
 
     /**
-     * Create a new campaign
+     * Create a new campaign, from a draft if there is one. A draft is used up
+     * by this, so pressing Send twice cannot send twice.
      */
-    public function createCampaign(array $data, User $user): Campaign
+    public function createCampaign(array $data, User $user, ?CampaignDraft $draft = null): ?Campaign
     {
         $route = SmsRoute::from($data['route'] ?? SmsRoute::Promotional->value);
 
@@ -30,6 +33,11 @@ class CampaignService
 
         if ($quote['recipients'] === 0) {
             throw new \Exception('Please provide at least one valid recipient.');
+        }
+
+        // Contacts or prices can change while the review page is open.
+        if (isset($data['quoted_kobo']) && $quote['total_kobo'] > $data['quoted_kobo']) {
+            throw new \Exception('The cost has gone up to '.formatNaira($quote['total_kobo']).' since you opened this page. Check it, then send again.');
         }
 
         // Scheduled campaigns are checked again, and paid for, when they start.
@@ -55,13 +63,18 @@ class CampaignService
 
         // Create the campaign and, if it starts now, hold its full cost. If the
         // money has gone in the meantime, neither happens.
-        $campaign = DB::transaction(function () use ($data, $user, $route, $dispatchTime, $status, $quote, $nextRunAt) {
+        $campaign = DB::transaction(function () use ($data, $user, $route, $dispatchTime, $status, $quote, $nextRunAt, $draft) {
+            if ($draft && CampaignDraft::whereKey($draft->id)->delete() !== 1) {
+                return null;
+            }
+
             $campaign = Campaign::create([
                 'user_id' => $user->id,
                 'name' => $data['name'],
                 'route' => $route,
                 'message' => $data['message'],
-                'sender_id' => $data['sender_id'] ?? 'Windnotes',
+                'sender_id' => $data['sender_id'] ?? SenderId::SHARED,
+                'versions' => ($data['versions'] ?? null) ?: null,
                 'spintax_message' => $data['spintax_message'] ?? $data['message'],
                 'recipient_type' => $data['recipient_type'],
                 'tag_ids' => $data['recipient_type'] === 'tags' ? $data['tag_ids'] : null,
@@ -84,7 +97,7 @@ class CampaignService
         });
 
         // Dispatch immediately if processing
-        if ($status === 'processing') {
+        if ($campaign && $status === 'processing') {
             SendCampaignSms::dispatch($campaign);
         }
 
@@ -173,29 +186,6 @@ class CampaignService
             'custom' => $baseTime->copy()->addDays($interval ?? 1),
             default => null,
         };
-    }
-
-    /**
-     * Get success message for campaign creation
-     */
-    public function getSuccessMessage(array $data, string $status, Carbon $dispatchTime): string
-    {
-        $isRecurring = $data['is_recurring'] ?? false;
-        $timezone = 'Africa/Lagos';
-
-        $baseMessage = $isRecurring ? 'Recurring campaign created successfully.' : 'Campaign created successfully.';
-
-        if ($status === 'scheduled') {
-            $formattedTime = $dispatchTime->timezone($timezone)->format('M j, Y \a\t g:i A');
-            $baseMessage .= " Scheduled for dispatch at {$formattedTime} WAT.";
-        } elseif ($data['dispatch_now'] ?? false) {
-            if (! $this->isWithinAllowedHours(now($timezone))) {
-                $formattedTime = $dispatchTime->timezone($timezone)->format('M j, Y \a\t g:i A');
-                $baseMessage .= " SMS can only be sent between 8:00 AM - 8:00 PM WAT. Scheduled for {$formattedTime} WAT.";
-            }
-        }
-
-        return $baseMessage;
     }
 
     /**

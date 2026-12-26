@@ -22,6 +22,7 @@ class CampaignLog extends Model
         'subscriber_id',
         'phone_number', // New field
         'message_sent',
+        'version',
         'message_parts',
         'price_kobo',
         'billing_status',
@@ -33,6 +34,7 @@ class CampaignLog extends Model
     ];
 
     protected $casts = [
+        'version' => 'integer',
         'sent_at' => 'datetime',
         'delivered_at' => 'datetime',
         'delivery_status' => DeliveryStatus::class,

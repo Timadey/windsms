@@ -8,6 +8,7 @@ use App\Jobs\SendCampaignSms;
 use App\Models\AppSettings;
 use App\Models\AppSettingsEnum;
 use App\Models\Campaign;
+use App\Models\CampaignDraft;
 use App\Models\CampaignLog;
 use App\Models\SenderId;
 use App\Models\SmsBatch;
@@ -175,12 +176,19 @@ class SmsRoutesTest extends TestCase
         ];
 
         $this->actingAs($user);
-        $this->post(route('campaigns.store'), $campaign + ['route' => 'corporate', 'sender_id' => 'ACME'])->assertSessionHasErrors('sender_id');
-        $this->post(route('campaigns.store'), $campaign + ['route' => 'corporate'])->assertSessionHasErrors('sender_id');
-        $this->post(route('campaigns.store'), $campaign + ['route' => 'nonsense'])->assertSessionHasErrors('route');
-        $this->post(route('campaigns.store'), $campaign + ['sender_id' => 'ACME'])->assertSessionHasNoErrors();
+        $this->sendDraft($user, $campaign + ['route' => 'corporate', 'sender_id' => 'ACME'])->assertSessionHasErrors('sender_id');
+        $this->sendDraft($user, $campaign + ['route' => 'corporate'])->assertSessionHasErrors('sender_id');
+        $this->sendDraft($user, $campaign + ['route' => 'nonsense'])->assertSessionHasErrors('route');
+        $this->sendDraft($user, $campaign + ['sender_id' => 'ACME'])->assertSessionHasNoErrors();
 
         $this->assertSame(SmsRoute::Promotional, Campaign::sole()->route);
+    }
+
+    private function sendDraft(User $user, array $data)
+    {
+        CampaignDraft::updateOrCreate(['user_id' => $user->id], ['data' => $data]);
+
+        return $this->post(route('campaigns.store'));
     }
 
     public function test_unapproved_sender_id_is_refused(): void

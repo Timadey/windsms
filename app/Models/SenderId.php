@@ -10,6 +10,9 @@ class SenderId extends Model
 {
     use HasFactory;
 
+    /** Used on the promotional route by people without a sender ID of their own. */
+    public const SHARED = 'Windnotes';
+
     protected $fillable = [
         'user_id',
         'sender_id',

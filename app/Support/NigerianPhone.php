@@ -37,6 +37,37 @@ class NigerianPhone
         };
     }
 
+    /**
+     * Every number in a pasted list, once each.
+     *
+     * @return array{numbers: string[], invalid: string[], repeats: int}
+     */
+    public static function extract(string $text): array
+    {
+        $numbers = [];
+        $invalid = [];
+        $repeats = 0;
+
+        foreach (preg_split('/[,;\t\r\n]+/', $text, -1, PREG_SPLIT_NO_EMPTY) as $part) {
+            $part = trim($part);
+
+            // "0803 123 4567" is one number, "08031234567 08021234567" is two.
+            $pieces = self::normalise($part) ? [$part] : preg_split('/\s+(?=\+|0[789][01]\d|234)/', $part, -1, PREG_SPLIT_NO_EMPTY);
+
+            foreach ($pieces as $piece) {
+                $number = self::normalise($piece);
+
+                match (true) {
+                    $number === null => $invalid[] = mb_strimwidth($piece, 0, 40, '…'),
+                    isset($numbers[$number]) => $repeats++,
+                    default => $numbers[$number] = true,
+                };
+            }
+        }
+
+        return ['numbers' => array_map('strval', array_keys($numbers)), 'invalid' => $invalid, 'repeats' => $repeats];
+    }
+
     /** Null when the number has another country's code. */
     private static function local(string $raw): ?string
     {

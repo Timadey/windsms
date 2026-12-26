@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\PricingController;
 use App\Http\Controllers\Admin\SenderIdController as AdminSenderIdController;
 use App\Http\Controllers\BillingController;
 use App\Http\Controllers\CampaignController;
+use App\Http\Controllers\CampaignDraftController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EmailCodeController;
 use App\Http\Controllers\SenderIdController;
@@ -64,12 +65,24 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // Campaigns
     Route::get('campaigns', [CampaignController::class, 'index'])->name('campaigns.index');
-    Route::get('campaigns/create', [CampaignController::class, 'create'])->name('campaigns.create');
+    Route::controller(CampaignDraftController::class)->prefix('campaigns/create')->name('campaigns.create')->group(function () {
+        Route::get('/', 'who');
+        Route::put('/', 'saveWho')->name('.who.save');
+        Route::delete('/', 'destroy')->name('.discard');
+        Route::post('audience', 'audience')->middleware('throttle:120,1')->name('.audience');
+        Route::get('message', 'message')->name('.message');
+        Route::put('message', 'saveMessage')->name('.message.save');
+        Route::get('mixer', 'mixer')->name('.mixer');
+        Route::post('mixer', 'mix')->middleware('throttle:10,1')->name('.mix');
+        Route::put('mixer', 'keepVersions')->name('.mixer.save');
+        Route::get('review', 'review')->name('.review');
+        Route::put('review', 'saveReview')->name('.review.save');
+        Route::post('test', 'test')->middleware('throttle:5,1')->name('.test');
+    });
     Route::post('campaigns', [CampaignController::class, 'store'])->name('campaigns.store');
-    Route::post('campaigns/quote', [CampaignController::class, 'quote'])->middleware('throttle:60,1')->name('campaigns.quote');
     Route::get('campaigns/{campaign}', [CampaignController::class, 'show'])->name('campaigns.show');
+    Route::get('campaigns/{campaign}/sent', [CampaignController::class, 'sent'])->name('campaigns.sent');
     Route::post('campaigns/{campaign}/restart', [CampaignController::class, 'restart'])->name('campaigns.restart');
-    Route::post('campaigns/generate-spintax', [CampaignController::class, 'generateSpintax'])->middleware('throttle:10,1')->name('campaigns.generate-spintax');
 
     // Single SMS
     Route::get('single-sms', [\App\Http\Controllers\SingleSmsController::class, 'index'])->name('single-sms.index');

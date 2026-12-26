@@ -7,6 +7,7 @@ use App\Exceptions\InsufficientBalanceException;
 use App\Models\AppSettings;
 use App\Models\AppSettingsEnum;
 use App\Models\Campaign;
+use App\Models\CampaignDraft;
 use App\Models\CampaignLog;
 use App\Models\SenderId;
 use App\Models\Subscriber;
@@ -43,6 +44,11 @@ class WalletTest extends TestCase
         }
 
         return $user->fresh();
+    }
+
+    private function draft(User $user, array $data): void
+    {
+        CampaignDraft::updateOrCreate(['user_id' => $user->id], ['data' => $data]);
     }
 
     private function startTopUp(User $user, int $kobo = 500_000): Transaction
@@ -194,9 +200,12 @@ class WalletTest extends TestCase
             ->assertSessionHasNoErrors();
         $form = ['name' => 'Tagged', 'message' => 'Hi {name}', 'recipient_type' => 'tags', 'tag_ids' => [$tag->id], 'dispatch_now' => true];
 
-        $this->postJson(route('campaigns.quote'), $form)->assertOk()->assertJson(['recipients' => 1, 'total_kobo' => 699]);
-        $this->postJson(route('campaigns.quote'), ['tag_ids' => [$foreign->id]] + $form)->assertJsonValidationErrors('tag_ids.0');
-        $this->post(route('campaigns.store'), $form)->assertSessionHasNoErrors()->assertSessionHas('success');
+        $this->draft($user, ['tag_ids' => [$foreign->id]] + $form);
+        $this->post(route('campaigns.store'))->assertSessionHasErrors('tag_ids.0');
+
+        $this->draft($user, $form);
+        $this->get(route('campaigns.create.review'))->assertInertia(fn ($page) => $page->where('quote.recipients', 1)->where('quote.total_kobo', 699));
+        $this->post(route('campaigns.store'))->assertSessionHasNoErrors()->assertRedirect(route('campaigns.sent', Campaign::sole()));
         $this->assertSame('Hi Ada', CampaignLog::sole()->message_sent);
     }
 
@@ -237,15 +246,16 @@ class WalletTest extends TestCase
             'phone_numbers' => ['08030000001', '08030000002'], 'dispatch_now' => true,
         ];
 
-        $this->actingAs($user)->postJson(route('campaigns.quote'), $form)
-            ->assertOk()->assertJson(['total_kobo' => 1398, 'balance_kobo' => 1000, 'shortfall_kobo' => 398]);
-        $this->post(route('campaigns.store'), $form)->assertSessionHasErrors([
+        $this->draft($user, $form);
+        $this->actingAs($user)->get(route('campaigns.create.review'))->assertInertia(fn ($page) => $page
+            ->where('quote.total_kobo', 1398)->where('balanceKobo', 1000)->where('shortfallKobo', 398));
+        $this->post(route('campaigns.store'))->assertSessionHasErrors([
             'balance' => 'This costs ₦13.98 but your wallet has ₦10.00. Top up at least ₦3.98, then send again.',
         ]);
         $this->assertSame(0, Campaign::count());
 
         app(WalletService::class)->adjust($user, 398, 'Top up');
-        $this->post(route('campaigns.store'), $form)->assertSessionHasNoErrors();
+        $this->post(route('campaigns.store'))->assertSessionHasNoErrors();
         $this->assertSame(2, CampaignLog::where('status', 'sent')->count());
         $this->assertSame([0, 1398], [$user->fresh()->wallet_balance_kobo, $user->fresh()->wallet_held_kobo]);
     }
@@ -258,7 +268,8 @@ class WalletTest extends TestCase
             'name' => 'Later', 'message' => 'Hello', 'recipient_type' => 'manual',
             'phone_numbers' => ['08030000001', '08030000002'], 'dispatch_at' => now('Africa/Lagos')->addHours(2)->toDateTimeString(),
         ];
-        $this->actingAs($user)->post(route('campaigns.store'), $form)->assertSessionHasNoErrors();
+        $this->draft($user, $form);
+        $this->actingAs($user)->post(route('campaigns.store'))->assertSessionHasNoErrors();
         $campaign = Campaign::sole();
         $this->assertSame('scheduled', $campaign->status);
         $this->assertSame(1398, $user->fresh()->wallet_balance_kobo);

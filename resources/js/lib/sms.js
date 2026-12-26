@@ -2,6 +2,8 @@
 const GSM =
     /^[@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !"#¤%&'()*+,\-./0-9:;<=>?¡A-ZÄÖÑÜ§¿a-zäöñüà^{}\\[~\]|€]*$/;
 
+export const isGsm = (message) => GSM.test(message);
+
 export function countSmsParts(message) {
     const isGsm = GSM.test(message);
     const [single, split] = isGsm ? [160, 153] : [70, 67];

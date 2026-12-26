@@ -83,7 +83,7 @@ class CampaignProgressService
 
         $next = Campaign::create([
             ...$campaign->only([
-                'user_id', 'name', 'message', 'spintax_message', 'sender_id', 'route', 'recipient_type',
+                'user_id', 'name', 'message', 'spintax_message', 'versions', 'sender_id', 'route', 'recipient_type',
                 'tag_ids', 'phone_numbers', 'total_recipients', 'is_recurring',
                 'recurrence_type', 'recurrence_interval', 'recurrence_end_date',
             ]),

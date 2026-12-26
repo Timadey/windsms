@@ -191,7 +191,7 @@ class BillingController extends Controller
     private function destination(User $user, mixed $returnTo): ?array
     {
         if ($returnTo === 'draft') {
-            return ['label' => 'Back to my campaign', 'url' => route('campaigns.create')];
+            return ['label' => 'Back to my campaign', 'url' => route('campaigns.create.review')];
         }
 
         if (is_string($returnTo) && preg_match('/^campaign:(\d+)$/', $returnTo, $match) && $user->campaigns()->whereKey($match[1])->exists()) {

@@ -3,49 +3,33 @@
 namespace App\Services\Ai;
 
 use App\Contracts\AiProviderInterface;
+use Exception;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 class GeminiService implements AiProviderInterface
 {
-    public function generateSpintax(string $message): string
+    public function complete(string $system, string $user): string
     {
-        try {
-            $response = Http::withHeaders([
-                'x-goog-api-key' => config('ai.providers.gemini.api_key'),
-                'Content-Type' => 'application/json',
-            ])->post('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent', [
-                'contents' => [[
-                    'parts' => [[
-                        'text' => "You are a spintax generator.
-                    Convert the user\'s message into spintax format using {option1|option2|option3}.
-                    Generate at least 10 variations per key phrase while keeping meaning intact.
-                    Return only the spintax text, no explanations. Convert this message to spintax format:\n\n{$message}",
-                    ]],
-                ]],
-            ]);
+        $text = Http::withHeaders(['x-goog-api-key' => (string) config('ai.providers.gemini.api_key')])
+            ->connectTimeout(10)
+            ->timeout(40)
+            ->post('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent', [
+                'systemInstruction' => ['parts' => [['text' => $system]]],
+                'contents' => [['role' => 'user', 'parts' => [['text' => $user]]]],
+            ])
+            ->throw()
+            ->json('candidates.0.content.parts.0.text');
 
-            return $response->json('candidates.0.content.parts.0.text');
-        } catch (\Exception $e) {
-            \Log::error('Gemini API Error: '.$e->getMessage());
-
-            return $message;
-        }
+        return trim((string) $text) ?: throw new Exception('Gemini sent an empty answer.');
     }
 
     public function test(): bool
     {
         try {
-            $response = Http::withHeaders([
-                'x-goog-api-key' => config('ai.providers.gemini.api_key'),
-            ])->post('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent', [
-                'contents' => [[
-                    'parts' => [['text' => 'Say OK']],
-                ]],
-            ]);
-
-            return str_contains($response->body(), 'OK');
-        } catch (\Exception $e) {
-            logger('Gemini API Error: '.$e->getMessage());
+            return $this->complete('Reply with one word.', 'Say OK') !== '';
+        } catch (Exception $e) {
+            Log::error('Gemini test failed', ['error' => $e->getMessage()]);
 
             return false;
         }

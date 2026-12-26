@@ -18,6 +18,7 @@ class Campaign extends Model
         'user_id',
         'name',
         'message',
+        'versions',
         'sender_id',
         'route',
         'spintax_message',
@@ -51,6 +52,7 @@ class Campaign extends Model
     ];
 
     protected $casts = [
+        'versions' => 'array',
         'route' => SmsRoute::class,
         'planned_at' => 'datetime',
         'tag_ids' => 'array',
