@@ -5,6 +5,7 @@ use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\RequireAdminTwoFactor;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\ThrottleAccountForms;
+use App\Http\Middleware\UseOwnAddress;
 use App\Http\Middleware\UseVisitorAddress;
 use App\Http\Middleware\VerifyPaystackWebhook;
 use Illuminate\Foundation\Application;
@@ -29,6 +30,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Only whether the visitor used https.
         $middleware->trustProxies(at: '*', headers: Request::HEADER_X_FORWARDED_PROTO);
 
+        $middleware->append(UseOwnAddress::class);
         $middleware->append(SecurityHeaders::class);
         // Changing the password signs out every other device.
         $middleware->authenticateSessions();
