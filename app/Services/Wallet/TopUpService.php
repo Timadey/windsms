@@ -76,7 +76,7 @@ class TopUpService
             return ['success' => false, 'error' => 'Payment was not successful'];
         }
 
-        if (($data['currency'] ?? 'NGN') !== 'NGN' || (int) ($data['amount'] ?? 0) < $transaction->totalKobo()) {
+        if (($data['currency'] ?? null) !== 'NGN' || (int) ($data['amount'] ?? 0) < $transaction->totalKobo()) {
             $this->markFailed($transaction);
             Log::warning('Payment amount mismatch', ['transaction_id' => $transaction->id, 'expected' => $transaction->totalKobo(), 'paid' => $data['amount'] ?? null]);
 

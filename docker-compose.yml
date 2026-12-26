@@ -33,8 +33,9 @@ x-env: &env
   PAYSTACK_SECRET_KEY: ${PAYSTACK_SECRET_KEY:-}
   PAYSTACK_MERCHANT_EMAIL: ${PAYSTACK_MERCHANT_EMAIL:-}
 
-  # "log" writes emails to the logs instead of sending them.
-  MAIL_MAILER: ${MAIL_MAILER:-log}
+  # Normally "smtp". "log" writes emails to the logs, where sign-up codes and
+  # password links can be read, so it has to be chosen on purpose.
+  MAIL_MAILER: ${MAIL_MAILER:?}
   MAIL_SCHEME: ${MAIL_SCHEME:-}
   MAIL_HOST: ${MAIL_HOST:-}
   MAIL_PORT: ${MAIL_PORT:-587}

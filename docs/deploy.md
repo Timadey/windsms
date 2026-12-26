@@ -27,8 +27,8 @@ before the new version starts.
    | `APP_URL` | Required. The public address without the port, for example `https://example.com` |
    | `MAIL_FROM_ADDRESS` | Required. Who emails come from, for example `hello@example.com` |
    | `MAIL_REPLY_TO_ADDRESS` | Required. Where customers' replies go, for example `support@example.com`. Also shown on the Contact, Terms and Privacy pages, so it must be a mailbox someone reads |
-   | `PAYSTACK_PUBLIC_KEY`, `PAYSTACK_SECRET_KEY` | From Paystack |
-   | `MAIL_MAILER`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` | Set `MAIL_MAILER` to `smtp`. Until then emails only go to the logs, so **nobody can get their sign-up code** |
+   | `PAYSTACK_PUBLIC_KEY`, `PAYSTACK_SECRET_KEY` | From Paystack. Without the secret key every payment message from Paystack is refused |
+   | `MAIL_MAILER`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` | `MAIL_MAILER` is required: `smtp`. With `log`, sign-up codes and password links are only written to the logs, where anyone who can read them could take over an account |
    | `COHERE_API_KEY` | For the AI mixer |
    | `ADMIN_NOTIFY_EMAIL` | Who hears about new sender IDs |
    | `TRUSTED_PROXY` | Leave it out with Cloudflare. `local` if the domain ever stops going through it |
@@ -68,7 +68,7 @@ before the new version starts.
 
 ## Trying it on your own machine
 
-Put `APP_KEY`, `APP_URL`, `SERVICE_PASSWORD_POSTGRES`, `SERVICE_PASSWORD_REDIS` and `SESSION_SECURE_COOKIE=false` in a
+Put `APP_KEY`, `APP_URL`, `MAIL_MAILER=log`, `MAIL_FROM_ADDRESS`, `MAIL_REPLY_TO_ADDRESS`, `SERVICE_PASSWORD_POSTGRES`, `SERVICE_PASSWORD_REDIS` and `SESSION_SECURE_COOKIE=false` in a
 file outside the project, publish the port of `app` in an override file, then:
 
 ```
