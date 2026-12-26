@@ -9,6 +9,7 @@ use App\Models\CampaignDraft;
 use App\Models\SenderId;
 use App\Models\Subscriber;
 use App\Models\User;
+use App\Services\Admin\Signals;
 use App\Services\AudienceService;
 use App\Services\CampaignService;
 use App\Services\MessageMixer;
@@ -152,8 +153,10 @@ class CampaignDraftController extends Controller
 
         try {
             $versions = $mixer->mix($message);
+            $versions === [] ? Signals::mixerFailed('The answer had no versions that were safe to send.') : Signals::mixerWorked();
         } catch (\Throwable $e) {
             Log::error('AI mixer failed', ['error' => $e->getMessage()]);
+            Signals::mixerFailed($e->getMessage());
             $versions = [];
         }
 

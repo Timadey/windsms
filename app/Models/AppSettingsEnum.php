@@ -28,6 +28,10 @@ enum AppSettingsEnum: string implements SettingKey
     #[Setting(type: SettingType::String, default: '')]
     case SHARED_SENDER_ID = 'shared_sender_id';
 
+    // The team is emailed when a supplier's balance falls below this.
+    #[Setting(type: SettingType::Int, default: 5000)]
+    case LOW_SUPPLIER_BALANCE = 'low_supplier_balance';
+
     // The AI mixer. Anything left like this comes from the environment instead.
     #[Setting(type: SettingType::Enum, default: 'env', allowed: ['env', 'cohere', 'openai', 'gemini'])]
     case AI_PROVIDER = 'ai_provider';

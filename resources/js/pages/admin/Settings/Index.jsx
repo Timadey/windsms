@@ -51,6 +51,12 @@ const smsFields = (providers) => [
         hint: 'Used by customers without their own sender ID. Register it with the promotional supplier first. Leave blank and customers must have their own.',
         type: 'text',
     },
+    {
+        key: 'low_supplier_balance',
+        label: 'Warn me when a supplier balance falls below',
+        hint: 'In whatever the supplier shows, Naira or units. We check every 5 minutes and email you.',
+        type: 'number',
+    },
     { key: 'smslive247_api_key', label: 'SMSLive247 API Key', type: 'password' },
     { key: 'kudisms_api_key', label: 'KudiSMS API Key', type: 'password' },
 ];
@@ -86,7 +92,7 @@ const aiFields = (ai) => [
 
 function SettingsCard({ title, description, notice, fields, settings }) {
     const { data, setData, post, processing, errors } = useForm({
-        settings: fields.map(({ key, type }) => ({ key, value: type === 'password' ? '' : settings[key] })),
+        settings: fields.map(({ key, type }) => ({ key, value: type === 'password' ? '' : String(settings[key] ?? '') })),
     });
 
     const update = (index, value) =>
