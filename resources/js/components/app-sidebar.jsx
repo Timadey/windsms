@@ -21,8 +21,10 @@ import {
     LayoutGrid,
     Megaphone,
     Coins,
+    Gauge,
     Settings,
     ShieldAlert, ShieldCheck,
+    Users,
 } from 'lucide-react';
 import AppLogo from './app-logo';
 import BrandIcon from './brand-icon';
@@ -71,6 +73,16 @@ const mainNavItems = [
 ];
 
 const adminNavItems = [
+    {
+        title: 'Overview',
+        href: '/admin/overview',
+        icon: Gauge,
+    },
+    {
+        title: 'Customers',
+        href: '/admin/customers',
+        icon: Users,
+    },
     {
         title: 'Admin Settings',
         href: admin.settings.index().url,

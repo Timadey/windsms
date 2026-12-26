@@ -30,7 +30,7 @@ before the new version starts.
    | `PAYSTACK_PUBLIC_KEY`, `PAYSTACK_SECRET_KEY` | From Paystack. Without the secret key every payment message from Paystack is refused |
    | `MAIL_MAILER`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` | `MAIL_MAILER` is required: `smtp`. With `log`, sign-up codes and password links are only written to the logs, where anyone who can read them could take over an account |
    | `AI_PROVIDER`, `COHERE_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, `COHERE_MODEL`, `OPENAI_MODEL`, `GEMINI_MODEL` | Optional. The AI mixer is easier to set up in Admin Settings, which needs no redeploy. These are used for anything left blank there |
-   | `ADMIN_NOTIFY_EMAIL` | Who hears about new sender IDs and disputed payments. Set it: a dispute has to be answered within 16 hours, and without this no email is sent |
+   | `ADMIN_NOTIFY_EMAIL` | Who hears about new sender IDs, disputed payments and urgent problems: a low supplier balance, many failed messages, stuck campaigns or stopped background work. Set it: a dispute has to be answered within 16 hours, and without this no email is sent |
    | `KUDISMS_WEBHOOK_IPS` | Optional. Addresses KudiSMS's delivery updates may come from, separated by commas. See below |
 
    Coolify makes up the two `SERVICE_PASSWORD_*` values itself. Don't change the Postgres one after the first deploy:

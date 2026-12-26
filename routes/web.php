@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DisputeController;
+use App\Http\Controllers\Admin\OverviewController;
 use App\Http\Controllers\Admin\PricingController;
 use App\Http\Controllers\Admin\SenderIdController as AdminSenderIdController;
 use App\Http\Controllers\Admin\SettingController;
@@ -115,6 +117,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // Admin Sender ID Routes (add middleware for admin)
     Route::middleware(['admin', 'admin.two-factor'])->prefix('admin')->group(function () {
+        Route::get('overview', OverviewController::class)->name('admin.overview');
+        Route::get('customers', [CustomerController::class, 'index'])->name('admin.customers.index');
+        Route::get('customers/{user}', [CustomerController::class, 'show'])->name('admin.customers.show');
+
         Route::get('sender-ids', [AdminSenderIdController::class, 'index'])->name('admin.sender-ids.index');
         Route::post('sender-ids/{senderId}/approve', [AdminSenderIdController::class, 'approve'])->name('admin.sender-ids.approve');
         Route::post('sender-ids/{senderId}/corporate', [AdminSenderIdController::class, 'toggleCorporate'])->name('admin.sender-ids.corporate');

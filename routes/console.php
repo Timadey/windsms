@@ -14,3 +14,5 @@ Schedule::command('campaigns:process-recurring')->everyMinute()->withoutOverlapp
 Schedule::command('campaigns:send-emails')->everyTenMinutes()->withoutOverlapping()->name('campaigns:send-emails');
 Schedule::command('transactions:mark-abandoned')->hourly()->name('transactions:mark-abandoned');
 Schedule::command('sms:check-supplier-costs')->hourly()->withoutOverlapping()->name('sms:check-supplier-costs');
+// Short lock: one left behind by a restart must not silence the alarm for a day.
+Schedule::command('operations:check')->everyFiveMinutes()->withoutOverlapping(10)->name('operations:check');

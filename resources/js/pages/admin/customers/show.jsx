@@ -1,0 +1,163 @@
+import { Stat, StatGrid, count, share } from '@/components/admin/stats.jsx';
+import Chip from '@/components/phone/chip.jsx';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import AppLayout from '@/layouts/app-layout';
+import { Head, Link } from '@inertiajs/react';
+import { formatNaira } from '../../../lib/money.js';
+import { formatWhen } from '../../../lib/when.js';
+
+const stages = {
+    sending: ['blue', 'Sending'],
+    done: ['green', 'Sent'],
+    failed: ['red', 'Failed'],
+    scheduled: ['grey', 'Scheduled'],
+    repeats: ['grey', 'Repeats'],
+    paused: ['amber', 'Paused'],
+};
+const payments = {
+    completed: ['green', 'Paid'],
+    pending: ['amber', 'Not finished'],
+    abandoned: ['grey', 'Left unfinished'],
+    failed: ['red', 'Failed'],
+    refunded: ['grey', 'Refunded'],
+};
+const senders = { approved: ['green', 'Approved'], pending: ['amber', 'Waiting'], rejected: ['red', 'Rejected'] };
+
+const State = ({ of, value }) => {
+    const [tone, name] = of[value] ?? ['grey', value];
+
+    return <Chip tone={tone}>{name}</Chip>;
+};
+
+function Section({ title, description, items, empty, children }) {
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle>{title}</CardTitle>
+                {description && <CardDescription>{description}</CardDescription>}
+            </CardHeader>
+            <CardContent>
+                {items.length === 0 && <p className="text-sm text-muted-foreground">{empty}</p>}
+                <ul className="-my-3 divide-y text-sm">
+                    {items.map((item) => (
+                        <li key={item.id} className="flex items-start justify-between gap-3 py-3">{children(item)}</li>
+                    ))}
+                </ul>
+            </CardContent>
+        </Card>
+    );
+}
+
+const Main = ({ title, children }) => (
+    <span className="min-w-0">
+        <span className="block font-bold wrap-anywhere">{title}</span>
+        <span className="block text-muted-foreground wrap-anywhere">{children}</span>
+    </span>
+);
+
+export default function Customer({ customer, totals, senderIds, campaigns, payments: paid, wallet }) {
+    const details = [
+        ['Email', `${customer.email}${customer.verified ? '' : ' (not confirmed)'}`],
+        ['Phone', customer.phone ?? 'Not given'],
+        ['Joined', formatWhen(customer.joined_at)],
+        ['Contacts', count(customer.contacts)],
+        ['Two-step sign in', customer.two_factor ? 'On' : 'Off'],
+    ];
+
+    return (
+        <AppLayout breadcrumbs={[{ title: 'Customers', href: '/admin/customers' }, { title: customer.name, href: `/admin/customers/${customer.id}` }]}>
+            <Head title={customer.name} />
+            <div className="mx-auto w-full max-w-6xl space-y-6 p-4 sm:p-6">
+                <div className="space-y-1">
+                    <h1 className="flex flex-wrap items-center gap-2 font-display text-2xl font-bold">
+                        <span className="wrap-anywhere">{customer.name}</span>
+                        {customer.frozen_at && <Chip tone="red">Frozen</Chip>}
+                        {customer.is_admin && <Chip>Admin</Chip>}
+                    </h1>
+                    {customer.business_name && <p className="text-muted-foreground wrap-anywhere">{customer.business_name}</p>}
+                </div>
+
+                {(customer.frozen_at || customer.disputes > 0) && (
+                    <Link href="/admin/disputes" className="block rounded-xl bg-warning-bg px-4 py-3 text-sm font-semibold text-warning">
+                        {customer.frozen_at ? `Frozen since ${formatWhen(customer.frozen_at)}: cannot send or top up. ` : ''}
+                        {customer.disputes} payment {customer.disputes === 1 ? 'dispute' : 'disputes'}. <span className="underline">See disputes</span>
+                    </Link>
+                )}
+
+                <StatGrid title="So far">
+                    <Stat label="Wallet" value={formatNaira(customer.wallet_balance_kobo)} note={customer.wallet_held_kobo ? `And ${formatNaira(customer.wallet_held_kobo)} set aside for messages on their way` : null} />
+                    <Stat label="Topped up" value={formatNaira(totals.topped_up_kobo)} />
+                    <Stat label="Spent" value={formatNaira(totals.spent_kobo)} note={`${formatNaira(totals.refunded_kobo)} refunded`} />
+                    <Stat label="Messages" value={count(totals.messages)} note={`${share(totals.delivered, totals.messages)} delivered, ${count(totals.failed)} failed`} />
+                </StatGrid>
+
+                <div className="grid items-start gap-6 lg:grid-cols-2">
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Details</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <dl className="-my-2.5 divide-y text-sm">
+                                {details.map(([name, value]) => (
+                                    <div key={name} className="flex justify-between gap-4 py-2.5">
+                                        <dt className="text-muted-foreground">{name}</dt>
+                                        <dd className="text-right font-semibold wrap-anywhere">{value}</dd>
+                                    </div>
+                                ))}
+                            </dl>
+                        </CardContent>
+                    </Card>
+
+                    <Section title="Sender IDs" items={senderIds} empty="None requested.">
+                        {(sender) => (
+                            <>
+                                <Main title={sender.sender_id}>{sender.corporate ? 'Promo and Corporate' : 'Promo only'}</Main>
+                                <State of={senders} value={sender.status} />
+                            </>
+                        )}
+                    </Section>
+
+                    <Section title="Campaigns" description="The latest 10." items={campaigns} empty="No campaigns yet.">
+                        {(campaign) => (
+                            <>
+                                <Main title={campaign.name}>
+                                    {formatWhen(campaign.at)}, {count(campaign.total_recipients)} {campaign.total_recipients === 1 ? 'person' : 'people'},{' '}
+                                    {campaign.route === 'corporate' ? 'Corporate' : 'Promo'}
+                                    <span className="block">
+                                        {count(campaign.delivered_count ?? 0)} delivered, {count(campaign.failed_count)} failed, {formatNaira(campaign.cost_kobo ?? 0)}
+                                    </span>
+                                </Main>
+                                <State of={stages} value={campaign.stage} />
+                            </>
+                        )}
+                    </Section>
+
+                    <Section title="Payments" description="The latest 10." items={paid} empty="No payments yet.">
+                        {(payment) => (
+                            <>
+                                <Main title={formatNaira(payment.amount_kobo)}>
+                                    {formatWhen(payment.at)}
+                                    {payment.paid_with ? `, ${payment.paid_with}` : ''}
+                                    <span className="block">{payment.reference}</span>
+                                </Main>
+                                <State of={payments} value={payment.status} />
+                            </>
+                        )}
+                    </Section>
+
+                    <Section title="Wallet history" description="The latest 15." items={wallet} empty="Nothing yet.">
+                        {(entry) => (
+                            <>
+                                <Main title={entry.description}>{formatWhen(entry.at)}</Main>
+                                <span className="shrink-0 text-right tabular-nums">
+                                    <span className="block font-bold">{entry.amount_kobo > 0 ? '+' : '−'}{formatNaira(Math.abs(entry.amount_kobo))}</span>
+                                    <span className="block text-muted-foreground">{formatNaira(entry.balance_after_kobo)}</span>
+                                </span>
+                            </>
+                        )}
+                    </Section>
+                </div>
+            </div>
+        </AppLayout>
+    );
+}
