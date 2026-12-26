@@ -100,3 +100,11 @@ docker compose --env-file <file> -f docker-compose.yml -f <override> up --build
 - New API customers can send 10,000 live messages in the 24 hours after their first live key, then there is no limit (`new_account` in `config/api.php`). The same place has **Lift the new account limit**.
 - Names of banks, networks and agencies cannot be requested as sender IDs. The list is in Admin Settings, under **Protected sender names**.
 - After changing an endpoint, run `php artisan docs:build` and commit `resources/docs`. A test fails if they are out of step.
+
+## Changing a customer's balance
+
+- Admin, Customers, open them, then **Change balance**. It asks for the admin's password and a new code from their authenticator app every time.
+- The customer sees "Credited by admin" or "Debited by admin" with the reason in their wallet history, and gets an email. `ADMIN_NOTIFY_EMAIL` gets one too.
+- Nobody can change their own balance, or deduct more than is there.
+- One change can be up to ₦500,000, and one admin can change ₦1,000,000 in 24 hours. The limits are in `config/wallet.php`, not in Admin Settings, so someone who gets into an admin account cannot raise them.
+- Admin, **Balance Changes** is the record of all of them. The database refuses to edit or delete a line, and lines stay when an account is deleted.

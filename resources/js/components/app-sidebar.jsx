@@ -22,6 +22,7 @@ import {
     LayoutGrid,
     Megaphone,
     Coins,
+    ArrowDownUp,
     Gauge,
     Settings,
     ShieldAlert, ShieldCheck,
@@ -88,6 +89,11 @@ const adminNavItems = [
         title: 'Customers',
         href: '/admin/customers',
         icon: Users,
+    },
+    {
+        title: 'Balance Changes',
+        href: '/admin/balance-changes',
+        icon: ArrowDownUp,
     },
     {
         title: 'Admin Settings',
