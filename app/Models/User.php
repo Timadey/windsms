@@ -59,6 +59,8 @@ class User extends Authenticatable implements MustVerifyEmail
             'wallet_held_kobo' => 'integer',
             'is_admin' => 'boolean',
             'wallet_frozen_at' => 'datetime',
+            'api_disabled_at' => 'datetime',
+            'api_limit_lifted_at' => 'datetime',
         ];
     }
 
@@ -100,6 +102,16 @@ class User extends Authenticatable implements MustVerifyEmail
     public function paymentDisputes(): HasMany
     {
         return $this->hasMany(PaymentDispute::class)->latest('id');
+    }
+
+    public function apiKeys(): HasMany
+    {
+        return $this->hasMany(ApiKey::class);
+    }
+
+    public function webhookEndpoints(): HasMany
+    {
+        return $this->hasMany(WebhookEndpoint::class);
     }
 
     public function walletEntries(): HasMany

@@ -3,11 +3,14 @@
 namespace App\Models;
 
 use App\Enums\DeliveryStatus;
+use App\Models\Scopes\HidesTestMessages;
+use Illuminate\Database\Eloquent\Attributes\ScopedBy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+#[ScopedBy(HidesTestMessages::class)]
 class CampaignLog extends Model
 {
     use HasFactory;
@@ -41,6 +44,7 @@ class CampaignLog extends Model
         'delivery_status' => DeliveryStatus::class,
         'next_retry_at' => 'datetime',
         'message_parts' => 'integer',
+        'is_test' => 'boolean',
     ];
 
     public function scopePending($query)
@@ -94,7 +98,7 @@ class CampaignLog extends Model
 
     public function smsBatch(): BelongsTo
     {
-        return $this->belongsTo(SmsBatch::class);
+        return $this->belongsTo(SmsBatch::class)->withoutGlobalScope(HidesTestMessages::class);
     }
 
     public function subscriber(): BelongsTo

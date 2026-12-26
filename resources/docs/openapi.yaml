@@ -1,0 +1,1797 @@
+openapi: 3.1.0
+info:
+  title: 'windsms API'
+  description: 'Send SMS in Nigeria, and hear what became of every message.'
+  version: 1.0.0
+servers:
+  -
+    url: 'https://windsms.example'
+tags:
+  -
+    name: Messages
+    description: 'Send texts and see what became of them.'
+  -
+    name: Account
+    description: 'Your wallet and what messages cost.'
+  -
+    name: 'Sender IDs'
+    description: 'The names people see on your messages. They belong to your account, so test and live keys see the same ones.'
+  -
+    name: 'Webhook endpoints'
+    description: 'Addresses on your server that hear about events as they happen. Test keys manage test endpoints, and live keys live ones.'
+components:
+  securitySchemes:
+    default:
+      type: http
+      scheme: bearer
+      description: 'Make a key on the Developers page of your dashboard.'
+security:
+  -
+    default: []
+paths:
+  /api/v1/messages:
+    post:
+      summary: 'Send a message'
+      operationId: sendAMessage
+      description: 'Sends one text to one or many numbers. The full cost is held from your wallet before this answers, so either everything is queued or nothing is. Promotional messages sent between 8pm and 8am Lagos time wait until 8am.'
+      parameters:
+        -
+          in: header
+          name: Idempotency-Key
+          description: ''
+          schema:
+            type: string
+            examples:
+              - 7d1f3c2e-order-1042
+      responses:
+        202:
+          description: Queued
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    examples:
+                      - snd_01JG7Z4QC5M4V7Y2H8K3N6P9RT
+                  object:
+                    type: string
+                    examples:
+                      - send
+                  mode:
+                    type: string
+                    examples:
+                      - test
+                  route:
+                    type: string
+                    examples:
+                      - corporate
+                  from:
+                    type: string
+                    examples:
+                      - Kadunafoods
+                  reference:
+                    type: string
+                    examples:
+                      - order-1042
+                  pages:
+                    type: integer
+                    examples:
+                      - 1
+                  encoding:
+                    type: string
+                    examples:
+                      - gsm
+                  recipients:
+                    type: integer
+                    examples:
+                      - 2
+                  duplicates_removed:
+                    type: integer
+                    examples:
+                      - 0
+                  skipped:
+                    type: array
+                    examples:
+                      - []
+                  price_per_page_kobo:
+                    type: integer
+                    examples:
+                      - 595
+                  total_kobo:
+                    type: integer
+                    examples:
+                      - 1190
+                  currency:
+                    type: string
+                    examples:
+                      - NGN
+                  balance_after_kobo:
+                    type: integer
+                    examples:
+                      - 48810
+                  scheduled_for:
+                    type:
+                      - string
+                      - 'null'
+                    examples:
+                      - null
+                  messages:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          examples:
+                            - msg_01JG7Z4RD6N5W8Z3J9M4P7QASV
+                        to:
+                          type: string
+                          examples:
+                            - '+2348031234567'
+                        status:
+                          type: string
+                          examples:
+                            - queued
+                        cost_kobo:
+                          type: integer
+                          examples:
+                            - 595
+                    examples:
+                      -
+                        -
+                          id: msg_01JG7Z4RD6N5W8Z3J9M4P7QASV
+                          to: '+2348031234567'
+                          status: queued
+                          cost_kobo: 595
+                        -
+                          id: msg_01JG7Z4SE7P6X9A4KAN5Q8RBTW
+                          to: '+2348021234567'
+                          status: queued
+                          cost_kobo: 595
+                  created_at:
+                    type: string
+                    examples:
+                      - '2026-12-26T14:31:43Z'
+                examples:
+                  -
+                    id: snd_01JG7Z4QC5M4V7Y2H8K3N6P9RT
+                    object: send
+                    mode: test
+                    route: corporate
+                    from: Kadunafoods
+                    reference: order-1042
+                    pages: 1
+                    encoding: gsm
+                    recipients: 2
+                    duplicates_removed: 0
+                    skipped: []
+                    price_per_page_kobo: 595
+                    total_kobo: 1190
+                    currency: NGN
+                    balance_after_kobo: 48810
+                    scheduled_for: null
+                    messages:
+                      -
+                        id: msg_01JG7Z4RD6N5W8Z3J9M4P7QASV
+                        to: '+2348031234567'
+                        status: queued
+                        cost_kobo: 595
+                      -
+                        id: msg_01JG7Z4SE7P6X9A4KAN5Q8RBTW
+                        to: '+2348021234567'
+                        status: queued
+                        cost_kobo: 595
+                    created_at: '2026-12-26T14:31:43Z'
+        402:
+          description: 'The wallet does not cover it'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      type:
+                        type: string
+                        examples:
+                          - balance_error
+                      code:
+                        type: string
+                        examples:
+                          - insufficient_balance
+                      message:
+                        type: string
+                        examples:
+                          - 'This costs ₦11.90 but your wallet has ₦5.00. Top up at least ₦6.90, then send again.'
+                      balance_kobo:
+                        type: integer
+                        examples:
+                          - 500
+                      required_kobo:
+                        type: integer
+                        examples:
+                          - 1190
+                      doc_url:
+                        type: string
+                        examples:
+                          - 'https://windsms.example/docs/errors#insufficient_balance'
+                      request_id:
+                        type: string
+                        examples:
+                          - req_01JG7Z5TF8Q7Y0B5MBP6R9SCVX
+                examples:
+                  -
+                    error:
+                      type: balance_error
+                      code: insufficient_balance
+                      message: 'This costs ₦11.90 but your wallet has ₦5.00. Top up at least ₦6.90, then send again.'
+                      balance_kobo: 500
+                      required_kobo: 1190
+                      doc_url: 'https://windsms.example/docs/errors#insufficient_balance'
+                      request_id: req_01JG7Z5TF8Q7Y0B5MBP6R9SCVX
+        422:
+          description: 'A number is wrong'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      type:
+                        type: string
+                        examples:
+                          - invalid_request_error
+                      code:
+                        type: string
+                        examples:
+                          - invalid_phone_number
+                      message:
+                        type: string
+                        examples:
+                          - '0803123 is too short to be a Nigerian mobile number.'
+                      param:
+                        type: string
+                        examples:
+                          - 'to[1]'
+                      errors:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            param:
+                              type: string
+                              examples:
+                                - 'to[1]'
+                            code:
+                              type: string
+                              examples:
+                                - invalid_phone_number
+                            reason:
+                              type: string
+                              examples:
+                                - too_short
+                            message:
+                              type: string
+                              examples:
+                                - '0803123 is too short to be a Nigerian mobile number.'
+                        examples:
+                          -
+                            -
+                              param: 'to[1]'
+                              code: invalid_phone_number
+                              reason: too_short
+                              message: '0803123 is too short to be a Nigerian mobile number.'
+                      doc_url:
+                        type: string
+                        examples:
+                          - 'https://windsms.example/docs/errors#invalid_phone_number'
+                      request_id:
+                        type: string
+                        examples:
+                          - req_01JG7Z5TF8Q7Y0B5MBP6R9SCVX
+                examples:
+                  -
+                    error:
+                      type: invalid_request_error
+                      code: invalid_phone_number
+                      message: '0803123 is too short to be a Nigerian mobile number.'
+                      param: 'to[1]'
+                      errors:
+                        -
+                          param: 'to[1]'
+                          code: invalid_phone_number
+                          reason: too_short
+                          message: '0803123 is too short to be a Nigerian mobile number.'
+                      doc_url: 'https://windsms.example/docs/errors#invalid_phone_number'
+                      request_id: req_01JG7Z5TF8Q7Y0B5MBP6R9SCVX
+      tags:
+        - Messages
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                to:
+                  type: array
+                  description: 'One phone number, or a list of up to 1,000. Any common Nigerian format works.'
+                  items:
+                    type: string
+                  examples:
+                    -
+                      - '08031234567'
+                      - '+234 802 123 4567'
+                text:
+                  type: string
+                  description: 'The message, up to 3 pages.'
+                  examples:
+                    - 'Your order 1042 is on its way.'
+                from:
+                  type: string
+                  description: 'One of your approved sender IDs. Always needed on the corporate route.'
+                  examples:
+                    - Kadunafoods
+                route:
+                  type: string
+                  description: 'promotional (the default) for offers and news, or corporate for login codes and alerts. Corporate also reaches numbers on Do Not Disturb.'
+                  enum:
+                    - promotional
+                    - corporate
+                  examples:
+                    - corporate
+                reference:
+                  type: string
+                  description: 'Your own id for this send, up to 64 characters. It comes back on every message and webhook.'
+                  examples:
+                    - order-1042
+                skip_invalid:
+                  type: boolean
+                  description: 'Send to the good numbers and list the bad ones under skipped, instead of refusing them all.'
+                  examples:
+                    - false
+              required:
+                - to
+                - text
+    get:
+      summary: 'List messages'
+      operationId: listMessages
+      description: 'Messages sent through the API in the mode of your key, newest first. Messages from the dashboard and from campaigns are not included.'
+      parameters:
+        -
+          in: query
+          name: status
+          description: 'Only messages in this state.'
+          required: false
+          schema:
+            type: string
+            description: 'Only messages in this state.'
+            enum:
+              - queued
+              - sending
+              - sent
+              - delivered
+              - undelivered
+              - failed
+              - unconfirmed
+            examples:
+              - delivered
+        -
+          in: query
+          name: to
+          description: 'Only messages to this number, in any format.'
+          required: false
+          schema:
+            type: string
+            description: 'Only messages to this number, in any format.'
+            examples:
+              - '08031234567'
+        -
+          in: query
+          name: reference
+          description: 'Only messages with this reference.'
+          required: false
+          schema:
+            type: string
+            description: 'Only messages with this reference.'
+            examples:
+              - order-1042
+        -
+          in: query
+          name: send_id
+          description: 'Only messages from this send.'
+          required: false
+          schema:
+            type: string
+            description: 'Only messages from this send.'
+            examples:
+              - snd_01JG7Z4QC5M4V7Y2H8K3N6P9RT
+        -
+          in: query
+          name: route
+          description: 'promotional or corporate.'
+          required: false
+          schema:
+            type: string
+            description: 'promotional or corporate.'
+            enum:
+              - promotional
+              - corporate
+            examples:
+              - corporate
+        -
+          in: query
+          name: created_after
+          description: 'Only messages from this time on, such as 2026-12-26T00:00:00Z.'
+          required: false
+          schema:
+            type: string
+            description: 'Only messages from this time on, such as 2026-12-26T00:00:00Z.'
+            examples:
+              - '2026-12-26T00:00:00Z'
+        -
+          in: query
+          name: created_before
+          description: 'Only messages from before this time.'
+          required: false
+          schema:
+            type: string
+            description: 'Only messages from before this time.'
+            examples:
+              - '2026-12-27T00:00:00Z'
+        -
+          in: query
+          name: limit
+          description: 'How many on a page, 1 to 100.'
+          required: false
+          schema:
+            type: integer
+            description: 'How many on a page, 1 to 100.'
+            examples:
+              - 20
+        -
+          in: query
+          name: cursor
+          description: 'The next_cursor of the page before.'
+          example: null
+          required: false
+          schema:
+            type: string
+            description: 'The next_cursor of the page before.'
+            examples:
+              - null
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  object:
+                    type: string
+                    examples:
+                      - list
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          examples:
+                            - msg_01JG7Z4RD6N5W8Z3J9M4P7QASV
+                        object:
+                          type: string
+                          examples:
+                            - message
+                        mode:
+                          type: string
+                          examples:
+                            - live
+                        send_id:
+                          type: string
+                          examples:
+                            - snd_01JG7Z4QC5M4V7Y2H8K3N6P9RT
+                        reference:
+                          type: string
+                          examples:
+                            - order-1042
+                        to:
+                          type: string
+                          examples:
+                            - '+2348031234567'
+                        from:
+                          type: string
+                          examples:
+                            - Kadunafoods
+                        route:
+                          type: string
+                          examples:
+                            - corporate
+                        text:
+                          type: string
+                          examples:
+                            - 'Your order 1042 is on its way.'
+                        pages:
+                          type: integer
+                          examples:
+                            - 1
+                        encoding:
+                          type: string
+                          examples:
+                            - gsm
+                        status:
+                          type: string
+                          examples:
+                            - delivered
+                        failure_reason:
+                          type:
+                            - string
+                            - 'null'
+                          examples:
+                            - null
+                        cost_kobo:
+                          type: integer
+                          examples:
+                            - 595
+                        billing:
+                          type: string
+                          examples:
+                            - charged
+                        currency:
+                          type: string
+                          examples:
+                            - NGN
+                        created_at:
+                          type: string
+                          examples:
+                            - '2026-12-26T14:31:43Z'
+                        scheduled_for:
+                          type:
+                            - string
+                            - 'null'
+                          examples:
+                            - null
+                        sent_at:
+                          type: string
+                          examples:
+                            - '2026-12-26T14:31:45Z'
+                        delivered_at:
+                          type: string
+                          examples:
+                            - '2026-12-26T14:31:58Z'
+                    examples:
+                      -
+                        -
+                          id: msg_01JG7Z4RD6N5W8Z3J9M4P7QASV
+                          object: message
+                          mode: live
+                          send_id: snd_01JG7Z4QC5M4V7Y2H8K3N6P9RT
+                          reference: order-1042
+                          to: '+2348031234567'
+                          from: Kadunafoods
+                          route: corporate
+                          text: 'Your order 1042 is on its way.'
+                          pages: 1
+                          encoding: gsm
+                          status: delivered
+                          failure_reason: null
+                          cost_kobo: 595
+                          billing: charged
+                          currency: NGN
+                          created_at: '2026-12-26T14:31:43Z'
+                          scheduled_for: null
+                          sent_at: '2026-12-26T14:31:45Z'
+                          delivered_at: '2026-12-26T14:31:58Z'
+                  has_more:
+                    type: boolean
+                    examples:
+                      - true
+                  next_cursor:
+                    type: string
+                    examples:
+                      - msg_01JG7Z4RD6N5W8Z3J9M4P7QASV
+                examples:
+                  -
+                    object: list
+                    data:
+                      -
+                        id: msg_01JG7Z4RD6N5W8Z3J9M4P7QASV
+                        object: message
+                        mode: live
+                        send_id: snd_01JG7Z4QC5M4V7Y2H8K3N6P9RT
+                        reference: order-1042
+                        to: '+2348031234567'
+                        from: Kadunafoods
+                        route: corporate
+                        text: 'Your order 1042 is on its way.'
+                        pages: 1
+                        encoding: gsm
+                        status: delivered
+                        failure_reason: null
+                        cost_kobo: 595
+                        billing: charged
+                        currency: NGN
+                        created_at: '2026-12-26T14:31:43Z'
+                        scheduled_for: null
+                        sent_at: '2026-12-26T14:31:45Z'
+                        delivered_at: '2026-12-26T14:31:58Z'
+                    has_more: true
+                    next_cursor: msg_01JG7Z4RD6N5W8Z3J9M4P7QASV
+      tags:
+        - Messages
+  /api/v1/messages/estimate:
+    post:
+      summary: 'Estimate a message'
+      operationId: estimateAMessage
+      description: 'Takes the same body as a send and tells you the pages and the cost. Nothing is sent and no money is held.'
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  object:
+                    type: string
+                    examples:
+                      - estimate
+                  mode:
+                    type: string
+                    examples:
+                      - test
+                  route:
+                    type: string
+                    examples:
+                      - corporate
+                  pages:
+                    type: integer
+                    examples:
+                      - 1
+                  encoding:
+                    type: string
+                    examples:
+                      - gsm
+                  characters:
+                    type: integer
+                    examples:
+                      - 30
+                  characters_left_on_page:
+                    type: integer
+                    examples:
+                      - 130
+                  recipients:
+                    type: integer
+                    examples:
+                      - 2
+                  duplicates_removed:
+                    type: integer
+                    examples:
+                      - 0
+                  skipped:
+                    type: array
+                    examples:
+                      - []
+                  price_per_page_kobo:
+                    type: integer
+                    examples:
+                      - 595
+                  total_kobo:
+                    type: integer
+                    examples:
+                      - 1190
+                  currency:
+                    type: string
+                    examples:
+                      - NGN
+                  balance_kobo:
+                    type: integer
+                    examples:
+                      - 50000
+                  balance_covers_it:
+                    type: boolean
+                    examples:
+                      - true
+                  scheduled_for:
+                    type:
+                      - string
+                      - 'null'
+                    examples:
+                      - null
+                examples:
+                  -
+                    object: estimate
+                    mode: test
+                    route: corporate
+                    pages: 1
+                    encoding: gsm
+                    characters: 30
+                    characters_left_on_page: 130
+                    recipients: 2
+                    duplicates_removed: 0
+                    skipped: []
+                    price_per_page_kobo: 595
+                    total_kobo: 1190
+                    currency: NGN
+                    balance_kobo: 50000
+                    balance_covers_it: true
+                    scheduled_for: null
+      tags:
+        - Messages
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                to:
+                  type: array
+                  description: 'One phone number, or a list of up to 1,000.'
+                  items:
+                    type: string
+                  examples:
+                    -
+                      - '08031234567'
+                      - '+234 802 123 4567'
+                text:
+                  type: string
+                  description: 'The message, up to 3 pages.'
+                  examples:
+                    - 'Your order 1042 is on its way.'
+                route:
+                  type: string
+                  description: 'promotional (the default) or corporate.'
+                  enum:
+                    - promotional
+                    - corporate
+                  examples:
+                    - corporate
+                skip_invalid:
+                  type: boolean
+                  description: 'Leave bad numbers out instead of refusing the request.'
+                  examples:
+                    - false
+              required:
+                - to
+                - text
+  '/api/v1/messages/{id}':
+    get:
+      summary: 'Get a message'
+      operationId: getAMessage
+      description: 'One message and where it has got to.'
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    examples:
+                      - msg_01JG7Z4RD6N5W8Z3J9M4P7QASV
+                  object:
+                    type: string
+                    examples:
+                      - message
+                  mode:
+                    type: string
+                    examples:
+                      - live
+                  send_id:
+                    type: string
+                    examples:
+                      - snd_01JG7Z4QC5M4V7Y2H8K3N6P9RT
+                  reference:
+                    type: string
+                    examples:
+                      - order-1042
+                  to:
+                    type: string
+                    examples:
+                      - '+2348031234567'
+                  from:
+                    type: string
+                    examples:
+                      - Kadunafoods
+                  route:
+                    type: string
+                    examples:
+                      - corporate
+                  text:
+                    type: string
+                    examples:
+                      - 'Your order 1042 is on its way.'
+                  pages:
+                    type: integer
+                    examples:
+                      - 1
+                  encoding:
+                    type: string
+                    examples:
+                      - gsm
+                  status:
+                    type: string
+                    examples:
+                      - delivered
+                  failure_reason:
+                    type:
+                      - string
+                      - 'null'
+                    examples:
+                      - null
+                  cost_kobo:
+                    type: integer
+                    examples:
+                      - 595
+                  billing:
+                    type: string
+                    examples:
+                      - charged
+                  currency:
+                    type: string
+                    examples:
+                      - NGN
+                  created_at:
+                    type: string
+                    examples:
+                      - '2026-12-26T14:31:43Z'
+                  scheduled_for:
+                    type:
+                      - string
+                      - 'null'
+                    examples:
+                      - null
+                  sent_at:
+                    type: string
+                    examples:
+                      - '2026-12-26T14:31:45Z'
+                  delivered_at:
+                    type: string
+                    examples:
+                      - '2026-12-26T14:31:58Z'
+                examples:
+                  -
+                    id: msg_01JG7Z4RD6N5W8Z3J9M4P7QASV
+                    object: message
+                    mode: live
+                    send_id: snd_01JG7Z4QC5M4V7Y2H8K3N6P9RT
+                    reference: order-1042
+                    to: '+2348031234567'
+                    from: Kadunafoods
+                    route: corporate
+                    text: 'Your order 1042 is on its way.'
+                    pages: 1
+                    encoding: gsm
+                    status: delivered
+                    failure_reason: null
+                    cost_kobo: 595
+                    billing: charged
+                    currency: NGN
+                    created_at: '2026-12-26T14:31:43Z'
+                    scheduled_for: null
+                    sent_at: '2026-12-26T14:31:45Z'
+                    delivered_at: '2026-12-26T14:31:58Z'
+        404:
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      type:
+                        type: string
+                        examples:
+                          - not_found_error
+                      code:
+                        type: string
+                        examples:
+                          - resource_not_found
+                      message:
+                        type: string
+                        examples:
+                          - 'There is no message with this id.'
+                      doc_url:
+                        type: string
+                        examples:
+                          - 'https://windsms.example/docs/errors#resource_not_found'
+                      request_id:
+                        type: string
+                        examples:
+                          - req_01JG7Z5TF8Q7Y0B5MBP6R9SCVX
+                examples:
+                  -
+                    error:
+                      type: not_found_error
+                      code: resource_not_found
+                      message: 'There is no message with this id.'
+                      doc_url: 'https://windsms.example/docs/errors#resource_not_found'
+                      request_id: req_01JG7Z5TF8Q7Y0B5MBP6R9SCVX
+      tags:
+        - Messages
+    parameters:
+      -
+        in: path
+        name: id
+        description: 'The id of the message.'
+        required: true
+        schema:
+          type: string
+          examples:
+            - msg_01JG7Z4RD6N5W8Z3J9M4P7QASV
+  /api/v1/balance:
+    get:
+      summary: 'Get your balance'
+      operationId: getYourBalance
+      description: 'held_kobo is money set aside for messages still waiting for a result. Test keys see the real balance but never change it.'
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  object:
+                    type: string
+                    examples:
+                      - balance
+                  mode:
+                    type: string
+                    examples:
+                      - live
+                  balance_kobo:
+                    type: integer
+                    examples:
+                      - 48810
+                  held_kobo:
+                    type: integer
+                    examples:
+                      - 1190
+                  currency:
+                    type: string
+                    examples:
+                      - NGN
+                  frozen:
+                    type: boolean
+                    examples:
+                      - false
+                  low_balance_alert_kobo:
+                    type: integer
+                    examples:
+                      - 50000
+                examples:
+                  -
+                    object: balance
+                    mode: live
+                    balance_kobo: 48810
+                    held_kobo: 1190
+                    currency: NGN
+                    frozen: false
+                    low_balance_alert_kobo: 50000
+      tags:
+        - Account
+  /api/v1/pricing:
+    get:
+      summary: 'Get prices'
+      operationId: getPrices
+      description: 'The price of one page on each route. null means the route is not open yet.'
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  object:
+                    type: string
+                    examples:
+                      - pricing
+                  currency:
+                    type: string
+                    examples:
+                      - NGN
+                  routes:
+                    type: object
+                    properties:
+                      promotional:
+                        type: object
+                        properties:
+                          price_per_page_kobo:
+                            type: integer
+                            examples:
+                              - 655
+                      corporate:
+                        type: object
+                        properties:
+                          price_per_page_kobo:
+                            type: integer
+                            examples:
+                              - 595
+                examples:
+                  -
+                    object: pricing
+                    currency: NGN
+                    routes:
+                      promotional:
+                        price_per_page_kobo: 655
+                      corporate:
+                        price_per_page_kobo: 595
+      tags:
+        - Account
+  /api/v1/sender-ids:
+    get:
+      summary: 'List sender IDs'
+      operationId: listSenderIDs
+      description: 'shared_sender_id is the name promotional messages use when from is left out, or null if you need your own.'
+      parameters:
+        -
+          in: query
+          name: limit
+          description: 'How many on a page, 1 to 100.'
+          required: false
+          schema:
+            type: integer
+            description: 'How many on a page, 1 to 100.'
+            examples:
+              - 20
+        -
+          in: query
+          name: cursor
+          description: 'The next_cursor of the page before.'
+          example: null
+          required: false
+          schema:
+            type: string
+            description: 'The next_cursor of the page before.'
+            examples:
+              - null
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  object:
+                    type: string
+                    examples:
+                      - list
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          examples:
+                            - sid_01JG7Z8XK2C4D6F8H0J2M4N6PQ
+                        object:
+                          type: string
+                          examples:
+                            - sender_id
+                        name:
+                          type: string
+                          examples:
+                            - Kadunafoods
+                        status:
+                          type: string
+                          examples:
+                            - approved
+                        corporate:
+                          type: boolean
+                          examples:
+                            - true
+                        rejection_reason:
+                          type:
+                            - string
+                            - 'null'
+                          examples:
+                            - null
+                        created_at:
+                          type: string
+                          examples:
+                            - '2026-12-20T09:12:00Z'
+                        approved_at:
+                          type: string
+                          examples:
+                            - '2026-12-21T10:30:00Z'
+                    examples:
+                      -
+                        -
+                          id: sid_01JG7Z8XK2C4D6F8H0J2M4N6PQ
+                          object: sender_id
+                          name: Kadunafoods
+                          status: approved
+                          corporate: true
+                          rejection_reason: null
+                          created_at: '2026-12-20T09:12:00Z'
+                          approved_at: '2026-12-21T10:30:00Z'
+                  has_more:
+                    type: boolean
+                    examples:
+                      - false
+                  next_cursor:
+                    type:
+                      - string
+                      - 'null'
+                    examples:
+                      - null
+                  shared_sender_id:
+                    type:
+                      - string
+                      - 'null'
+                    examples:
+                      - null
+                examples:
+                  -
+                    object: list
+                    data:
+                      -
+                        id: sid_01JG7Z8XK2C4D6F8H0J2M4N6PQ
+                        object: sender_id
+                        name: Kadunafoods
+                        status: approved
+                        corporate: true
+                        rejection_reason: null
+                        created_at: '2026-12-20T09:12:00Z'
+                        approved_at: '2026-12-21T10:30:00Z'
+                    has_more: false
+                    next_cursor: null
+                    shared_sender_id: null
+      tags:
+        - 'Sender IDs'
+    post:
+      summary: 'Request a sender ID'
+      operationId: requestASenderID
+      description: 'We check every name with the networks, which takes 24 to 72 hours. You hear by email, and by webhook if you have one. This is a real request, even with a test key.'
+      parameters: []
+      responses:
+        201:
+          description: Requested
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    examples:
+                      - sid_01JG7Z8XK2C4D6F8H0J2M4N6PQ
+                  object:
+                    type: string
+                    examples:
+                      - sender_id
+                  name:
+                    type: string
+                    examples:
+                      - Kadunafoods
+                  status:
+                    type: string
+                    examples:
+                      - pending
+                  corporate:
+                    type: boolean
+                    examples:
+                      - false
+                  rejection_reason:
+                    type:
+                      - string
+                      - 'null'
+                    examples:
+                      - null
+                  created_at:
+                    type: string
+                    examples:
+                      - '2026-12-26T14:31:43Z'
+                  approved_at:
+                    type:
+                      - string
+                      - 'null'
+                    examples:
+                      - null
+                  review_time:
+                    type: string
+                    examples:
+                      - '24 to 72 hours'
+                examples:
+                  -
+                    id: sid_01JG7Z8XK2C4D6F8H0J2M4N6PQ
+                    object: sender_id
+                    name: Kadunafoods
+                    status: pending
+                    corporate: false
+                    rejection_reason: null
+                    created_at: '2026-12-26T14:31:43Z'
+                    approved_at: null
+                    review_time: '24 to 72 hours'
+      tags:
+        - 'Sender IDs'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: 'Up to 11 letters, numbers and spaces.'
+                  examples:
+                    - Kadunafoods
+                purpose:
+                  type: string
+                  description: 'What your business does and who you will message, up to 500 characters.'
+                  examples:
+                    - 'Order updates for customers of our food store in Kaduna'
+              required:
+                - name
+                - purpose
+  '/api/v1/sender-ids/{id}':
+    get:
+      summary: 'Get a sender ID'
+      operationId: getASenderID
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    examples:
+                      - sid_01JG7Z8XK2C4D6F8H0J2M4N6PQ
+                  object:
+                    type: string
+                    examples:
+                      - sender_id
+                  name:
+                    type: string
+                    examples:
+                      - Kadunafoods
+                  status:
+                    type: string
+                    examples:
+                      - approved
+                  corporate:
+                    type: boolean
+                    examples:
+                      - true
+                  rejection_reason:
+                    type:
+                      - string
+                      - 'null'
+                    examples:
+                      - null
+                  created_at:
+                    type: string
+                    examples:
+                      - '2026-12-20T09:12:00Z'
+                  approved_at:
+                    type: string
+                    examples:
+                      - '2026-12-21T10:30:00Z'
+                examples:
+                  -
+                    id: sid_01JG7Z8XK2C4D6F8H0J2M4N6PQ
+                    object: sender_id
+                    name: Kadunafoods
+                    status: approved
+                    corporate: true
+                    rejection_reason: null
+                    created_at: '2026-12-20T09:12:00Z'
+                    approved_at: '2026-12-21T10:30:00Z'
+      tags:
+        - 'Sender IDs'
+    parameters:
+      -
+        in: path
+        name: id
+        description: 'The id of the sender ID.'
+        required: true
+        schema:
+          type: string
+          examples:
+            - sid_01JG7Z8XK2C4D6F8H0J2M4N6PQ
+  /api/v1/webhook-endpoints:
+    get:
+      summary: 'List webhook endpoints'
+      operationId: listWebhookEndpoints
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  object:
+                    type: string
+                    examples:
+                      - list
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          examples:
+                            - we_01JG7ZB5M7Q9S1T3V5W7X9Y1Z3
+                        object:
+                          type: string
+                          examples:
+                            - webhook_endpoint
+                        mode:
+                          type: string
+                          examples:
+                            - test
+                        url:
+                          type: string
+                          examples:
+                            - 'https://shop.example.com/hooks/windsms'
+                        description:
+                          type: string
+                          examples:
+                            - 'Order updates'
+                        events:
+                          type: array
+                          items:
+                            type: string
+                          examples:
+                            -
+                              - message.delivered
+                              - message.undelivered
+                              - message.failed
+                        enabled:
+                          type: boolean
+                          examples:
+                            - true
+                        failing_since:
+                          type:
+                            - string
+                            - 'null'
+                          examples:
+                            - null
+                        created_at:
+                          type: string
+                          examples:
+                            - '2026-12-26T14:31:43Z'
+                    examples:
+                      -
+                        -
+                          id: we_01JG7ZB5M7Q9S1T3V5W7X9Y1Z3
+                          object: webhook_endpoint
+                          mode: test
+                          url: 'https://shop.example.com/hooks/windsms'
+                          description: 'Order updates'
+                          events:
+                            - message.delivered
+                            - message.undelivered
+                            - message.failed
+                          enabled: true
+                          failing_since: null
+                          created_at: '2026-12-26T14:31:43Z'
+                  has_more:
+                    type: boolean
+                    examples:
+                      - false
+                  next_cursor:
+                    type:
+                      - string
+                      - 'null'
+                    examples:
+                      - null
+                examples:
+                  -
+                    object: list
+                    data:
+                      -
+                        id: we_01JG7ZB5M7Q9S1T3V5W7X9Y1Z3
+                        object: webhook_endpoint
+                        mode: test
+                        url: 'https://shop.example.com/hooks/windsms'
+                        description: 'Order updates'
+                        events:
+                          - message.delivered
+                          - message.undelivered
+                          - message.failed
+                        enabled: true
+                        failing_since: null
+                        created_at: '2026-12-26T14:31:43Z'
+                    has_more: false
+                    next_cursor: null
+      tags:
+        - 'Webhook endpoints'
+    post:
+      summary: 'Add a webhook endpoint'
+      operationId: addAWebhookEndpoint
+      description: 'You can have 5 in each mode. secret is only in this answer, so save it: you need it to check that events are from us.'
+      parameters: []
+      responses:
+        201:
+          description: Added
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    examples:
+                      - we_01JG7ZB5M7Q9S1T3V5W7X9Y1Z3
+                  object:
+                    type: string
+                    examples:
+                      - webhook_endpoint
+                  mode:
+                    type: string
+                    examples:
+                      - test
+                  url:
+                    type: string
+                    examples:
+                      - 'https://shop.example.com/hooks/windsms'
+                  description:
+                    type: string
+                    examples:
+                      - 'Order updates'
+                  events:
+                    type: array
+                    items:
+                      type: string
+                    examples:
+                      -
+                        - message.delivered
+                        - message.undelivered
+                        - message.failed
+                  enabled:
+                    type: boolean
+                    examples:
+                      - true
+                  failing_since:
+                    type:
+                      - string
+                      - 'null'
+                    examples:
+                      - null
+                  created_at:
+                    type: string
+                    examples:
+                      - '2026-12-26T14:31:43Z'
+                  secret:
+                    type: string
+                    examples:
+                      - whsec_C2FVsBQIhrscChlQIMV+b5sSYspob7oD
+                examples:
+                  -
+                    id: we_01JG7ZB5M7Q9S1T3V5W7X9Y1Z3
+                    object: webhook_endpoint
+                    mode: test
+                    url: 'https://shop.example.com/hooks/windsms'
+                    description: 'Order updates'
+                    events:
+                      - message.delivered
+                      - message.undelivered
+                      - message.failed
+                    enabled: true
+                    failing_since: null
+                    created_at: '2026-12-26T14:31:43Z'
+                    secret: whsec_C2FVsBQIhrscChlQIMV+b5sSYspob7oD
+      tags:
+        - 'Webhook endpoints'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                url:
+                  type: string
+                  description: 'Where to send events. Live endpoints must use https.'
+                  examples:
+                    - 'https://shop.example.com/hooks/windsms'
+                events:
+                  type: array
+                  description: 'Which events to send. Leave it out for all of them.'
+                  items:
+                    type: string
+                  examples:
+                    -
+                      - message.delivered
+                      - message.undelivered
+                      - message.failed
+                description:
+                  type: string
+                  description: 'A note for yourself, up to 200 characters.'
+                  examples:
+                    - 'Order updates'
+              required:
+                - url
+  '/api/v1/webhook-endpoints/{id}':
+    get:
+      summary: 'Get a webhook endpoint'
+      operationId: getAWebhookEndpoint
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    examples:
+                      - we_01JG7ZB5M7Q9S1T3V5W7X9Y1Z3
+                  object:
+                    type: string
+                    examples:
+                      - webhook_endpoint
+                  mode:
+                    type: string
+                    examples:
+                      - test
+                  url:
+                    type: string
+                    examples:
+                      - 'https://shop.example.com/hooks/windsms'
+                  description:
+                    type: string
+                    examples:
+                      - 'Order updates'
+                  events:
+                    type: array
+                    items:
+                      type: string
+                    examples:
+                      -
+                        - message.delivered
+                        - message.undelivered
+                        - message.failed
+                  enabled:
+                    type: boolean
+                    examples:
+                      - true
+                  failing_since:
+                    type:
+                      - string
+                      - 'null'
+                    examples:
+                      - null
+                  created_at:
+                    type: string
+                    examples:
+                      - '2026-12-26T14:31:43Z'
+                examples:
+                  -
+                    id: we_01JG7ZB5M7Q9S1T3V5W7X9Y1Z3
+                    object: webhook_endpoint
+                    mode: test
+                    url: 'https://shop.example.com/hooks/windsms'
+                    description: 'Order updates'
+                    events:
+                      - message.delivered
+                      - message.undelivered
+                      - message.failed
+                    enabled: true
+                    failing_since: null
+                    created_at: '2026-12-26T14:31:43Z'
+      tags:
+        - 'Webhook endpoints'
+    patch:
+      summary: 'Change a webhook endpoint'
+      operationId: changeAWebhookEndpoint
+      description: 'Send only what should change.'
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    examples:
+                      - we_01JG7ZB5M7Q9S1T3V5W7X9Y1Z3
+                  object:
+                    type: string
+                    examples:
+                      - webhook_endpoint
+                  mode:
+                    type: string
+                    examples:
+                      - test
+                  url:
+                    type: string
+                    examples:
+                      - 'https://shop.example.com/hooks/windsms'
+                  description:
+                    type: string
+                    examples:
+                      - 'Order updates'
+                  events:
+                    type: array
+                    items:
+                      type: string
+                    examples:
+                      -
+                        - message.delivered
+                        - message.undelivered
+                        - message.failed
+                  enabled:
+                    type: boolean
+                    examples:
+                      - true
+                  failing_since:
+                    type:
+                      - string
+                      - 'null'
+                    examples:
+                      - null
+                  created_at:
+                    type: string
+                    examples:
+                      - '2026-12-26T14:31:43Z'
+                examples:
+                  -
+                    id: we_01JG7ZB5M7Q9S1T3V5W7X9Y1Z3
+                    object: webhook_endpoint
+                    mode: test
+                    url: 'https://shop.example.com/hooks/windsms'
+                    description: 'Order updates'
+                    events:
+                      - message.delivered
+                      - message.undelivered
+                      - message.failed
+                    enabled: true
+                    failing_since: null
+                    created_at: '2026-12-26T14:31:43Z'
+      tags:
+        - 'Webhook endpoints'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                url:
+                  type: string
+                  description: 'A new address.'
+                  examples:
+                    - 'https://shop.example.com/hooks/windsms'
+                events:
+                  type: array
+                  description: 'The full new list of events.'
+                  items:
+                    type: string
+                  examples:
+                    -
+                      - message.delivered
+                      - message.undelivered
+                      - message.failed
+                description:
+                  type: string
+                  description: 'A new note.'
+                  examples:
+                    - 'Order updates'
+                enabled:
+                  type: boolean
+                  description: 'false stops events, true starts them again.'
+                  examples:
+                    - true
+    delete:
+      summary: 'Delete a webhook endpoint'
+      operationId: deleteAWebhookEndpoint
+      description: 'Events still on their way to it are dropped.'
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    examples:
+                      - we_01JG7ZB5M7Q9S1T3V5W7X9Y1Z3
+                  object:
+                    type: string
+                    examples:
+                      - webhook_endpoint
+                  deleted:
+                    type: boolean
+                    examples:
+                      - true
+                examples:
+                  -
+                    id: we_01JG7ZB5M7Q9S1T3V5W7X9Y1Z3
+                    object: webhook_endpoint
+                    deleted: true
+      tags:
+        - 'Webhook endpoints'
+    parameters:
+      -
+        in: path
+        name: id
+        description: 'The id of the endpoint.'
+        required: true
+        schema:
+          type: string
+          examples:
+            - we_01JG7ZB5M7Q9S1T3V5W7X9Y1Z3
+  '/api/v1/webhook-endpoints/{id}/test':
+    post:
+      summary: 'Send a test event'
+      operationId: sendATestEvent
+      description: 'Sends a webhook.test event to this endpoint, signed like any other.'
+      parameters: []
+      responses:
+        202:
+          description: 'On its way'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  object:
+                    type: string
+                    examples:
+                      - webhook_test
+                  event_id:
+                    type: string
+                    examples:
+                      - evt_01JG7Z9AB3D5F7H9J1K3M5N7PQ
+                  type:
+                    type: string
+                    examples:
+                      - webhook.test
+                examples:
+                  -
+                    object: webhook_test
+                    event_id: evt_01JG7Z9AB3D5F7H9J1K3M5N7PQ
+                    type: webhook.test
+      tags:
+        - 'Webhook endpoints'
+    parameters:
+      -
+        in: path
+        name: id
+        description: 'The id of the endpoint.'
+        required: true
+        schema:
+          type: string
+          examples:
+            - we_01JG7ZB5M7Q9S1T3V5W7X9Y1Z3

@@ -8,6 +8,7 @@ use App\Models\Transaction;
 use App\Models\User;
 use App\Notifications\PaymentDisputed;
 use App\Notifications\TeamEmail;
+use App\Services\Api\EventRecorder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -18,7 +19,7 @@ use Illuminate\Support\Facades\Log;
  */
 class DisputeService
 {
-    public function __construct(private WalletService $wallet) {}
+    public function __construct(private WalletService $wallet, private EventRecorder $events) {}
 
     /**
      * Handle charge.dispute.create, .remind and .resolve. Any of them can
@@ -82,6 +83,11 @@ class DisputeService
     {
         DB::transaction(function () use ($user, $admin) {
             $user->forceFill(['wallet_frozen_at' => null])->save();
+
+            if ($user->wasChanged('wallet_frozen_at')) {
+                $this->events->account($user->id, 'wallet.unfrozen', ['object' => 'wallet', 'frozen' => false]);
+            }
+
             PaymentDispute::where('user_id', $user->id)->whereNull('reviewed_at')
                 ->update(['reviewed_at' => now(), 'reviewed_by' => $admin->id]);
         });
@@ -115,7 +121,9 @@ class DisputeService
 
     private function freeze(int $userId): void
     {
-        User::whereKey($userId)->whereNull('wallet_frozen_at')->update(['wallet_frozen_at' => now()]);
+        if (User::whereKey($userId)->whereNull('wallet_frozen_at')->update(['wallet_frozen_at' => now()])) {
+            $this->events->account($userId, 'wallet.frozen', ['object' => 'wallet', 'frozen' => true]);
+        }
 
         // One already going out stops here too, and can carry on later.
         Campaign::where('user_id', $userId)->whereIn('status', ['scheduled', 'processing'])->update(['status' => 'paused']);

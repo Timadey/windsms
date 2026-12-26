@@ -44,7 +44,10 @@ class SendCampaignSms implements ShouldQueue
     /** @var array<string, SmsBatch> open batches by message hash */
     private array $open = [];
 
-    public function __construct(public Campaign $campaign) {}
+    public function __construct(public Campaign $campaign)
+    {
+        $this->onQueue('sms-campaigns');
+    }
 
     public function handle(MessageRenderer $renderer, SmsService $sms, CampaignProgressService $progress, SmsBillingService $billing): void
     {
@@ -285,6 +288,7 @@ class SendCampaignSms implements ShouldQueue
 
         if (! $batch || $batch->recipient_count >= $limit) {
             $batch = $this->campaign->smsBatches()->create([
+                'source' => 'campaign',
                 'user_id' => $this->campaign->user_id,
                 'route' => $this->campaign->route,
                 'provider' => $provider,

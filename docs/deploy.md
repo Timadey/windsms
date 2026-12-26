@@ -6,6 +6,7 @@
 |---|---|
 | `app` | The website (Nginx and PHP with OPcache), on port 8080 inside the stack |
 | `worker` | Sends campaigns and emails |
+| `api-worker` | Tells customers' servers about their messages (webhooks), and helps with login codes |
 | `scheduler` | Scheduled and repeating campaigns, delivery checks, reports. Only ever run one |
 | `postgres` | The database, saved in the `postgres-data` volume |
 | `redis` | Waiting jobs, sessions and cache, saved in the `redis-data` volume |
@@ -89,3 +90,13 @@ file outside the project, publish the port of `app` in an override file, then:
 ```
 docker compose --env-file <file> -f docker-compose.yml -f <override> up --build
 ```
+
+## The developer API
+
+- The API is at `APP_URL/api/v1` and its docs at `APP_URL/docs`. Both follow `APP_URL`.
+- API keys are stored as hashes made with `APP_KEY`, and webhook secrets are encrypted with it. Changing `APP_KEY` stops every customer's key.
+- Check that `api-worker` is running after a deploy. It is a second queue worker, so a customer's slow server never holds up sending.
+- To stop one customer: Admin, Customers, open them, then **Switch the API off** or revoke a key. Their messages waiting to go out are refunded.
+- New API customers can send 1,000 live messages a day for 7 days. The same place has **Lift the new account limit**.
+- Names of banks, networks and agencies cannot be requested as sender IDs. The list is in Admin Settings, under **Protected sender names**.
+- After changing an endpoint, run `php artisan docs:build` and commit `resources/docs`. A test fails if they are out of step.

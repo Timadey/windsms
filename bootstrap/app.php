@@ -1,5 +1,6 @@
 <?php
 
+use App\Exceptions\RefusedException;
 use App\Http\Middleware\AdminMiddleware;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\RequireAdminTwoFactor;
@@ -8,6 +9,7 @@ use App\Http\Middleware\ThrottleAccountForms;
 use App\Http\Middleware\UseOwnAddress;
 use App\Http\Middleware\UseVisitorAddress;
 use App\Http\Middleware\VerifyPaystackWebhook;
+use App\Support\Api\ApiErrors;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -49,6 +51,10 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
+        // Refusals are answers, not faults.
+        $exceptions->dontReport(RefusedException::class);
+        $exceptions->render(fn (Throwable $e, Request $request) => ApiErrors::handles($request) ? ApiErrors::render($e, $request) : null);
+
         $exceptions->respond(function (Response $response, Throwable $e, Request $request) {
             $status = $response->getStatusCode();
 

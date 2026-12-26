@@ -2,8 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Exceptions\InsufficientBalanceException;
-use App\Exceptions\WalletFrozenException;
+use App\Exceptions\RefusedException;
 
 abstract class Controller
 {
@@ -13,7 +12,7 @@ abstract class Controller
      */
     protected function reason(\Exception $e): string
     {
-        if ($e::class === \Exception::class || $e instanceof InsufficientBalanceException || $e instanceof WalletFrozenException) {
+        if ($e::class === \Exception::class || $e instanceof RefusedException) {
             return $e->getMessage();
         }
 

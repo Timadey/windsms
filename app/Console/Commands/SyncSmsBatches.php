@@ -21,14 +21,14 @@ class SyncSmsBatches extends Command
     public function handle(): int
     {
         // A submission takes under a minute, so an older one has died.
-        SmsBatch::where('status', SmsBatchStatus::Submitting->value)
+        SmsBatch::withTests()->where('status', SmsBatchStatus::Submitting->value)
             ->where('submitted_at', '<=', now()->subMinutes(5))
             ->update(['status' => SmsBatchStatus::Uncertain->value, 'next_action_at' => now()]);
 
         $overdue = now()->subMinutes(3);
         $count = 0;
 
-        SmsBatch::whereIn('status', [SmsBatchStatus::Submitted->value, SmsBatchStatus::Uncertain->value])
+        SmsBatch::withTests()->whereIn('status', [SmsBatchStatus::Submitted->value, SmsBatchStatus::Uncertain->value])
             ->where(fn ($q) => $q->where('next_action_at', '<=', $overdue)
                 ->orWhere(fn ($q) => $q->where('status', SmsBatchStatus::Uncertain->value)->where('next_action_at', '<=', now())))
             ->eachById(function (SmsBatch $batch) use (&$count) {
@@ -36,9 +36,10 @@ class SyncSmsBatches extends Command
                 $count++;
             });
 
-        SmsBatch::where('status', SmsBatchStatus::Queued->value)
+        SmsBatch::withTests()->where('status', SmsBatchStatus::Queued->value)
             ->whereRaw('COALESCE(next_action_at, updated_at) <= ?', [$overdue])
-            ->whereHas('campaign', fn ($q) => $q->where('status', 'processing')->whereNotNull('planned_at'))
+            ->where(fn ($q) => $q->where('source', SmsBatch::FROM_API)
+                ->orWhereHas('campaign', fn ($q) => $q->where('status', 'processing')->whereNotNull('planned_at')))
             ->eachById(function (SmsBatch $batch) use (&$count) {
                 SubmitSmsBatch::dispatch($batch);
                 $count++;

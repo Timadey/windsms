@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\SmsRoute;
+use App\Support\Api\PublicId;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -27,6 +28,11 @@ class SenderId extends Model
         'rejected_at' => 'datetime',
         'corporate_approved_at' => 'datetime',
     ];
+
+    protected static function booted(): void
+    {
+        static::creating(fn (self $sender) => $sender->public_id ??= PublicId::make('sid'));
+    }
 
     /**
      * Relationships

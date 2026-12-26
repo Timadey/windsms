@@ -45,6 +45,7 @@ class SettingController extends Controller
         foreach ($validated['settings'] as $i => $setting) {
             [$rules, $message] = match (AppSettings::caseForKey($setting['key'])) {
                 AppSettingsEnum::SHARED_SENDER_ID => [['max:11', 'regex:/^[A-Za-z0-9 ]+$/'], 'Use up to 11 letters, numbers and spaces.'],
+                AppSettingsEnum::PROTECTED_NAMES => [['max:5000', 'regex:/^[A-Za-z0-9 ,\r\n]*$/'], 'Use letters, numbers and spaces, with a comma between names.'],
                 AppSettingsEnum::LOW_SUPPLIER_BALANCE => [['required', 'regex:/^\d{1,9}$/'], 'Enter a whole number, like 5000.'],
                 AppSettingsEnum::AI_PROVIDER => [['required', Rule::in([AiSettings::FROM_ENVIRONMENT, ...AiSettings::PROVIDERS])], 'Choose one of the list.'],
                 AppSettingsEnum::COHERE_API_KEY, AppSettingsEnum::OPENAI_API_KEY, AppSettingsEnum::GEMINI_API_KEY => [['max:500', 'regex:/^[\x21-\x7E]+$/'], 'This does not look like an API key. Check for spaces.'],

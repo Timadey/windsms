@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\ApiKey;
+use App\Models\ApiRequest;
 use App\Models\Campaign;
 use App\Models\CampaignLog;
 use App\Models\SmsBatch;
@@ -80,6 +82,16 @@ class CustomerController extends Controller
                 'delivered' => (int) $messages->delivered,
                 'failed' => (int) $messages->failed,
             ],
+            'api' => [
+                'enabled' => $user->api_disabled_at === null,
+                'limit_lifted' => $user->api_limit_lifted_at !== null,
+                'requests_today' => ApiRequest::where('user_id', $user->id)->where('created_at', '>=', today())->count(),
+                'keys' => $user->apiKeys()->active()->latest('id')->get()->map(fn (ApiKey $key) => [
+                    ...$key->only(['id', 'name', 'mode']),
+                    'label' => $key->label(),
+                    'last_used_at' => $key->last_used_at?->toIso8601String(),
+                ]),
+            ],
             'senderIds' => $user->senderIds()->latest('id')->get()->map(fn ($sender) => [
                 ...$sender->only(['id', 'sender_id', 'status']), 'corporate' => $sender->corporate_approved_at !== null,
             ]),
@@ -104,7 +116,7 @@ class CustomerController extends Controller
 
     private function sentSince(?\DateTimeInterface $since): callable
     {
-        return fn ($query) => $query->from('sms_batches')->whereColumn('sms_batches.user_id', 'users.id')
+        return fn ($query) => $query->from('sms_batches')->whereColumn('sms_batches.user_id', 'users.id')->where('sms_batches.is_test', false)
             ->when($since, fn ($query) => $query->where('submitted_at', '>=', $since), fn ($query) => $query->whereNotNull('submitted_at'));
     }
 }

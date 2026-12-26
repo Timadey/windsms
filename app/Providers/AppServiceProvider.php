@@ -37,8 +37,9 @@ class AppServiceProvider extends ServiceProvider
         ]);
 
         // Fires every few seconds in the queue worker, busy or not.
-        Event::listen(Looping::class, function () {
-            Signals::beat(Signals::WORKER);
+        Event::listen(Looping::class, function (Looping $event) {
+            // The one that also handles 'default' does the main work.
+            Signals::beat(str_contains($event->queue, 'default') ? Signals::WORKER : Signals::API_WORKER);
 
             if (Cache::add('operations:worker-check', true, 300)) {
                 rescue(fn () => app(OperationsAlerts::class)->checkScheduler());
