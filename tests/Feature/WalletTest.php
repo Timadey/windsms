@@ -196,7 +196,7 @@ class WalletTest extends TestCase
         $user = $this->user(1000);
         $tag = Tag::factory()->create(['user_id' => $user->id]);
         $foreign = Tag::factory()->create();
-        $this->actingAs($user)->post(route('subscribers.store'), ['name' => 'Ada', 'phone_number' => ['08030000001'], 'tag_ids' => [$tag->id]])
+        $this->actingAs($user)->post(route('subscribers.store'), ['name' => 'Ada', 'phone_number' => '08030000001', 'tag_ids' => [$tag->id]])
             ->assertSessionHasNoErrors();
         $form = ['name' => 'Tagged', 'message' => 'Hi {name}', 'recipient_type' => 'tags', 'tag_ids' => [$tag->id], 'dispatch_now' => true];
 

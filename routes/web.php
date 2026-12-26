@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\SenderIdController as AdminSenderIdController;
 use App\Http\Controllers\BillingController;
 use App\Http\Controllers\CampaignController;
 use App\Http\Controllers\CampaignDraftController;
+use App\Http\Controllers\ContactImportController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EmailCodeController;
 use App\Http\Controllers\SenderIdController;
@@ -51,17 +52,21 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     // Subscribers
-    Route::get('subscribers', [SubscriberController::class, 'index'])->name('subscribers.index');
-    Route::post('subscribers', [SubscriberController::class, 'store'])->name('subscribers.store');
-    Route::put('subscribers/{subscriber}', [SubscriberController::class, 'update'])->name('subscribers.update');
-    Route::delete('subscribers/{subscriber}', [SubscriberController::class, 'destroy'])->name('subscribers.destroy');
-    Route::post('subscribers/bulk-import', [SubscriberController::class, 'bulkImport'])->name('subscribers.bulk-import');
-
-    // Tags
-    Route::get('tags', [TagController::class, 'index'])->name('tags.index');
-    Route::post('tags', [TagController::class, 'store'])->name('tags.store');
-    Route::put('tags/{tag}', [TagController::class, 'update'])->name('tags.update');
-    Route::delete('tags/{tag}', [TagController::class, 'destroy'])->name('tags.destroy');
+    Route::get('contacts', [SubscriberController::class, 'index'])->name('subscribers.index');
+    Route::post('contacts', [SubscriberController::class, 'store'])->name('subscribers.store');
+    Route::get('contacts/all', [TagController::class, 'all'])->name('subscribers.all');
+    Route::post('contacts/import', [ContactImportController::class, 'store'])->middleware('throttle:20,1')->name('subscribers.import.store');
+    Route::get('contacts/import', [ContactImportController::class, 'show'])->name('subscribers.import.show');
+    Route::put('contacts/import', [ContactImportController::class, 'save'])->name('subscribers.import.save');
+    Route::post('contacts/groups', [TagController::class, 'store'])->name('tags.store');
+    Route::get('contacts/groups/{tag}', [TagController::class, 'show'])->name('tags.show');
+    Route::put('contacts/groups/{tag}', [TagController::class, 'update'])->name('tags.update');
+    Route::delete('contacts/groups/{tag}', [TagController::class, 'destroy'])->name('tags.destroy');
+    Route::delete('contacts/groups/{tag}/people/{subscriber}', [TagController::class, 'remove'])->name('tags.remove');
+    Route::put('contacts/{subscriber}', [SubscriberController::class, 'update'])->name('subscribers.update');
+    Route::delete('contacts/{subscriber}', [SubscriberController::class, 'destroy'])->name('subscribers.destroy');
+    Route::redirect('subscribers', '/contacts');
+    Route::redirect('tags', '/contacts');
 
     // Campaigns
     Route::get('campaigns', [CampaignController::class, 'index'])->name('campaigns.index');

@@ -46,8 +46,8 @@ class CampaignDraftController extends Controller
         return Inertia::render('Campaigns/Create/Who', [
             'groups' => $groups->map(fn ($tag) => $tag->only(['id', 'name', 'color']) + ['count' => $tag->subscribers_count]),
             'contacts' => $user->subscribers()->count(),
-            'draft' => $chosen
-                ? ['recipient_type' => 'tags', 'tag_ids' => [$chosen->id], 'numbers' => '']
+            'draft' => $chosen || $request->query('group') === 'all'
+                ? ['recipient_type' => $chosen ? 'tags' : 'all', 'tag_ids' => $chosen ? [$chosen->id] : [], 'numbers' => '']
                 : [
                     'recipient_type' => $draft->get('recipient_type'),
                     'tag_ids' => $groups->pluck('id')->intersect($draft->get('tag_ids', []))->values(),

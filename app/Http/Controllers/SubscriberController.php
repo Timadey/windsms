@@ -2,116 +2,77 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\BulkImportSubscribersRequest;
-use App\Http\Requests\StoreSubscriberRequest;
-use App\Http\Requests\UpdateSubscriberRequest;
+use App\Http\Requests\ContactRequest;
 use App\Models\Subscriber;
 use App\Models\Tag;
-use App\Services\SubscriberService;
+use App\Services\ContactService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
+/**
+ * Contacts are called subscribers in the code and tables.
+ */
 class SubscriberController extends Controller
 {
-    public function __construct(
-        protected SubscriberService $subscriberService
-    ) {}
+    public function __construct(private ContactService $contacts) {}
 
     public function index(Request $request)
     {
-        $subscribers = Subscriber::where('user_id', $request->user()->id)
-            ->with('tags')
-            ->when($request->search, function ($query, $search) {
-                $query->where(function ($q) use ($search) {
-                    $q->where('phone_number', 'like', "%{$search}%")
-                        ->orWhere('name', 'like', "%{$search}%");
-                });
-            })
-            ->when($request->tag_id, function ($query, $tagId) {
-                $query->whereHas('tags', function ($q) use ($tagId) {
-                    $q->where('tags.id', $tagId);
-                });
-            })
-            ->latest()
-            ->paginate(20);
+        $user = $request->user();
+        $search = trim((string) $request->query('search'));
 
-        $tags = Tag::where('user_id', $request->user()->id)->get();
-
-        return Inertia::render('Subscribers/Index', [
-            'subscribers' => $subscribers,
-            'tags' => $tags,
-            'filters' => $request->only(['search', 'tag_id']),
+        return Inertia::render('Contacts/Index', [
+            'total' => $user->subscribers()->count(),
+            'groups' => $user->tags()->withCount('subscribers')->orderByDesc('subscribers_count')->orderBy('name')->get()
+                ->map(fn (Tag $tag) => $tag->only(['id', 'name', 'color']) + ['count' => $tag->subscribers_count]),
+            'search' => $search,
+            'people' => $search === '' ? null : TagController::people($user->subscribers(), $search),
         ]);
     }
 
-    public function store(StoreSubscriberRequest $request)
+    public function store(ContactRequest $request)
     {
-        try {
-            $this->subscriberService->createSubscribers(
-                $request->validated()['phone_number'],
-                $request->user(),
-                $request->validated()['name'] ?? null,
-                $request->validated()['tag_ids'] ?? null
-            );
+        $data = $request->validated();
+        $existing = $this->contacts->find($request->user(), $data['phone_number']);
+        $contact = $existing ?? $request->user()->subscribers()->create(['phone_number' => $data['phone_number'], 'name' => $data['name'] ?? null]);
 
-            return redirect()->back()->with('success', 'Subscriber added successfully.');
-        } catch (\Exception $e) {
-            return back()->with('error', $e->getMessage());
+        if ($existing && ! $existing->name && filled($data['name'] ?? null)) {
+            $existing->update(['name' => $data['name']]);
         }
+
+        $contact->tags()->syncWithoutDetaching($data['tag_ids'] ?? []);
+
+        return back()->with('success', $existing
+            ? 'That number is already in your contacts'.($existing->name ? " as {$existing->name}." : '.')
+            : 'Contact saved.');
     }
 
-    public function update(UpdateSubscriberRequest $request, Subscriber $subscriber)
+    public function update(ContactRequest $request, Subscriber $subscriber)
     {
-        if ($subscriber->user_id !== $request->user()->id) {
-            abort(403);
+        abort_unless($subscriber->user_id === $request->user()->id, 403);
+
+        $data = $request->validated();
+        $other = $this->contacts->find($request->user(), $data['phone_number']);
+
+        if ($other && $other->isNot($subscriber)) {
+            return back()->withErrors(['phone_number' => 'You already have this number'.($other->name ? " as {$other->name}." : '.')]);
         }
 
-        try {
-            $this->subscriberService->updateSubscriber($subscriber, $request->validated());
+        $subscriber->update(['phone_number' => $data['phone_number'], 'name' => $data['name'] ?? null]);
 
-            return redirect()->back()->with('success', 'Subscriber updated successfully.');
-        } catch (\Exception $e) {
-            return back()->with('error', $e->getMessage());
+        if (array_key_exists('tag_ids', $data)) {
+            $subscriber->tags()->sync($data['tag_ids'] ?? []);
         }
+
+        return back()->with('success', 'Contact saved.');
     }
 
     public function destroy(Request $request, Subscriber $subscriber)
     {
-        if ($subscriber->user_id !== $request->user()->id) {
-            abort(403);
-        }
+        abort_unless($subscriber->user_id === $request->user()->id, 403);
 
-        $this->subscriberService->deleteSubscriber($subscriber);
+        $subscriber->delete();
 
-        return redirect()->back()->with('success', 'Subscriber deleted successfully.');
-    }
-
-    public function bulkImport(BulkImportSubscribersRequest $request)
-    {
-        try {
-            $result = $this->subscriberService->bulkImport(
-                $request->file('file'),
-                $request->user(),
-                $request->validated()['tag_ids'] ?? null
-            );
-
-            if ($result['background']) {
-                return redirect()->back()->with('success', $result['message']);
-            }
-
-            $message = "{$result['imported']} subscribers imported successfully.";
-            if ($result['skipped'] > 0) {
-                $message .= " {$result['skipped']} rows skipped (empty phone numbers).";
-            }
-            if (! empty($result['errors']) && count($result['errors']) <= 10) {
-                $message .= ' Errors: '.implode(', ', $result['errors']);
-            } elseif (! empty($result['errors'])) {
-                $message .= ' '.count($result['errors']).' errors occurred.';
-            }
-
-            return redirect()->back()->with('success', $message);
-        } catch (\Exception $e) {
-            return redirect()->back()->with('error', $e->getMessage());
-        }
+        return back()->with('success', 'Contact deleted.');
     }
 }

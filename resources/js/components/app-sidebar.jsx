@@ -15,13 +15,11 @@ import { dashboard } from '@/routes';
 import { Link, usePage } from '@inertiajs/react';
 import { index as campaignsIndex } from '@/routes/campaigns';
 import { index as subscribersIndex } from '@/routes/subscribers';
-import { index as tagsIndex } from '@/routes/tags';
 import { index as SenderIdIndex } from '@/routes/sender-ids';
 import { index as singleSmsIndex } from '@/routes/single-sms';
 import {
     LayoutGrid,
     Megaphone,
-    Tag,
     Coins,
     Settings,
     ShieldCheck,
@@ -56,14 +54,9 @@ const mainNavItems = [
         icon: Megaphone,
     },
     {
-        title: 'Subscribers',
+        title: 'Contacts',
         href: subscribersIndex(),
         icon: brandIcon('contacts'),
-    },
-    {
-        title: 'Tags',
-        href: tagsIndex(),
-        icon: Tag,
     },
     {
         title: 'Sender ID',
