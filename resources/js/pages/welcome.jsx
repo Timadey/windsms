@@ -1,10 +1,9 @@
-import AppLogo from '@/components/app-logo';
 import Kito from '@/components/kito';
-import { BluePanel } from '@/components/phone/breeze';
-import { Button } from '@/components/ui/button';
+import Price from '@/components/site/price';
+import { SiteFooter, SiteNav, wrap } from '@/components/site/site-nav';
+import { StartButton, StartPanel } from '@/components/site/start';
 import { cn } from '@/lib/utils';
-import { contact, dashboard, login, pricing, privacy, register, terms } from '@/routes';
-import { Head, Link, usePage } from '@inertiajs/react';
+import { Head } from '@inertiajs/react';
 import { ChevronDown } from 'lucide-react';
 import { formatNaira } from '../lib/money.js';
 
@@ -21,38 +20,9 @@ const questions = [
 ];
 
 const bubble = 'max-w-[280px] rounded-2xl rounded-bl px-3 py-2.5 text-[13px] leading-[1.4] md:max-w-[340px] md:text-[15px]';
-const wrap = 'mx-auto w-full max-w-5xl px-5';
-
-function Price({ name, kobo, use, dark }) {
-    return (
-        <div className={cn('flex flex-1 flex-col gap-1 rounded-2xl p-4 md:p-6', dark ? 'bg-ink text-white' : 'border bg-card')}>
-            <h3 className={cn('font-sans text-[13px] font-bold tracking-normal', dark ? 'text-line' : 'text-muted-foreground')}>{name}</h3>
-            {kobo === null ? (
-                <p className="font-display text-xl font-extrabold">Coming soon</p>
-            ) : (
-                <>
-                    <p className="font-display text-[28px] leading-tight font-extrabold tabular-nums md:text-4xl">{formatNaira(kobo)}</p>
-                    <p className={cn('text-xs', dark ? 'text-line' : 'text-muted-foreground')}>per page</p>
-                </>
-            )}
-            <p className={cn('mt-1.5 text-[13px]', dark ? 'text-line' : 'text-muted-foreground')}>{use}</p>
-        </div>
-    );
-}
 
 export default function Welcome({ canRegister = true, prices }) {
-    const { auth } = usePage().props;
     const known = [prices.promotional, prices.corporate].filter((kobo) => kobo !== null);
-    const start = auth.user
-        ? { href: dashboard(), label: 'Go to your dashboard' }
-        : canRegister
-          ? { href: register(), label: 'Create free account' }
-          : { href: login(), label: 'Log in' };
-    const Start = ({ className }) => (
-        <Button asChild size="xl" variant="onBlue" className={className}>
-            <Link href={start.href}>{start.label}</Link>
-        </Button>
-    );
 
     return (
         <div className="min-h-svh bg-background leading-[1.45] text-foreground">
@@ -81,17 +51,7 @@ export default function Welcome({ canRegister = true, prices }) {
                     />
                 </svg>
                 <div className={cn(wrap, 'relative pt-4 pb-10 md:pb-16')}>
-                    <nav aria-label="Site" className="flex items-center justify-between">
-                        <Link href="/" aria-label="windsms home" className="flex min-h-11 items-center">
-                            <img src="/brand/logo/windsms-wordmark-white.svg" alt="windsms" className="h-6 w-auto" />
-                        </Link>
-                        <div className="-mr-2 flex text-sm font-bold">
-                            <Link href={pricing()} className="flex min-h-11 items-center px-2 md:px-4">Pricing</Link>
-                            <Link href={auth.user ? dashboard() : login()} className="flex min-h-11 items-center px-2 md:px-4">
-                                {auth.user ? 'Dashboard' : 'Log in'}
-                            </Link>
-                        </div>
-                    </nav>
+                    <SiteNav />
                     <div className="mt-5 grid items-center gap-5 md:mt-14 md:grid-cols-[1fr_auto] md:gap-16">
                         <div className="flex flex-col gap-5 md:gap-7">
                             <div className="flex flex-col gap-3 md:gap-5">
@@ -104,7 +64,7 @@ export default function Welcome({ canRegister = true, prices }) {
                                 </p>
                             </div>
                             <div className="flex flex-col gap-2.5 md:flex-row md:items-center md:gap-5">
-                                <Start className="md:px-8" />
+                                <StartButton canRegister={canRegister} className="md:px-8" />
                                 <p className="text-center text-[13px] text-mist tabular-nums md:text-left md:text-sm">
                                     {known.length > 0 && `From ${formatNaira(Math.min(...known))} a page. `}No monthly fee.
                                 </p>
@@ -170,8 +130,8 @@ export default function Welcome({ canRegister = true, prices }) {
                             <Price name="Corporate" kobo={prices.corporate} use="Alerts and OTPs, reaches DND" dark />
                         </div>
                         <p className="mt-3.5 text-[13px] text-muted-foreground">
-                            A page is up to 160 characters. Longer messages, or ones with emoji, use more pages. The
-                            Paystack fee is added when you top up.
+                            A page is up to 160 characters. Longer messages, or ones with emoji, use more pages. A
+                            provider fee is added when you top up.
                         </p>
                     </section>
                     <section>
@@ -189,27 +149,11 @@ export default function Welcome({ canRegister = true, prices }) {
                 </div>
 
                 <div className={cn(wrap, 'pb-7 md:pb-20')}>
-                    <BluePanel className="px-5 py-6 md:p-12">
-                        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between md:gap-10">
-                            <h2 className="text-[26px] leading-tight font-extrabold md:max-w-md md:text-4xl">
-                                Your first campaign is one breeze away.
-                            </h2>
-                            <Start className="md:px-8" />
-                        </div>
-                    </BluePanel>
+                    <StartPanel canRegister={canRegister} />
                 </div>
             </main>
 
-            <footer className="border-t">
-                <div className={cn(wrap, 'flex flex-col gap-2.5 pt-5 pb-8 md:flex-row md:items-center md:justify-between')}>
-                    <AppLogo className="h-5 self-start" />
-                    <nav aria-label="More pages" className="-ml-2 flex flex-wrap text-[13px] text-primary underline">
-                        {[['Pricing', pricing()], ['Contact', contact()], ['Terms', terms()], ['Privacy', privacy()]].map(([name, href]) => (
-                            <Link key={name} href={href} className="flex min-h-11 items-center px-2">{name}</Link>
-                        ))}
-                    </nav>
-                </div>
-            </footer>
+            <SiteFooter />
         </div>
     );
 }
