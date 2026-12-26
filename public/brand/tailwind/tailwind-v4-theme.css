@@ -1,0 +1,24 @@
+/* Tailwind CSS v4 (Laravel 12 default). Paste into resources/css/app.css after @import "tailwindcss"; */
+@theme {
+  --color-breeze: #1B66C9;
+  --color-sky: #7CC4FF;
+  --color-ink: #0B1E3A;
+  --color-sun: #FFB020;
+  --color-mist: #E7F1FD;
+  --color-cloud: #F5F9FF;
+  --color-slate: #4A5D78;
+  --color-line: #DCE7F5;
+  --color-field: #CFE0F5;
+  --color-success: #18794E;
+  --color-success-bg: #E4F4EC;
+  --color-warning: #8A5A00;
+  --color-warning-bg: #FFF4DB;
+  --color-danger: #B4372A;
+
+  --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+
+  --radius-card: 16px;
+  --radius-btn: 12px;
+}
+/* Gives classes like bg-breeze, text-ink, border-line, font-display. Built-in shades such as sky-500 and slate-600 still work. */
