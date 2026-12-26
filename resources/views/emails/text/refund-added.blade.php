@@ -1,7 +1,7 @@
 {!! $refundAmount !!} is back in your wallet
 ==============================
 
-Hi {!! $firstName !!}, {!! $failedCount !!} messages from {!! $campaignName !!} couldn't be delivered, and the networks have now confirmed it. We've put the money for them back in your wallet.
+Hi {!! $firstName !!}, {!! $failedCount !!} {!! $failedCount === '1' ? 'message' : 'messages' !!} from {!! $campaignName !!} couldn't be delivered, and the networks have now confirmed it. We've put the money back in your wallet.
 
 Campaign: {!! $campaignName !!}
 Failed messages: {!! $failedCount !!}

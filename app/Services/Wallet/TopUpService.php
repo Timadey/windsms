@@ -4,6 +4,7 @@ namespace App\Services\Wallet;
 
 use App\Models\Transaction;
 use App\Models\User;
+use App\Notifications\WalletTopUpReceipt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -91,6 +92,8 @@ class TopUpService
 
             if ($first) {
                 $this->wallet->topUp($transaction);
+                // The money is in; trouble with the email must not look like trouble with the payment.
+                DB::afterCommit(fn () => rescue(fn () => $transaction->user->notify(new WalletTopUpReceipt($transaction))));
                 Log::info('Wallet topped up', ['user_id' => $transaction->user_id, 'transaction_id' => $transaction->id, 'amount_kobo' => $transaction->amount_kobo]);
             }
         }, 5);

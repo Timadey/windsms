@@ -15,7 +15,7 @@ Sent {!! $sentAt !!} on the {!! $route !!} route. Cost {!! $cost !!}.
 
 @endif
 @if(!empty($checkingCount))
-{!! $checkingCount !!} failed messages are still being checked with the networks. Once a failure is confirmed, we refund it to your wallet and email you.
+{!! $checkingCount !!} failed {!! $checkingCount === '1' ? 'message is' : 'messages are' !!} still being checked with the networks. Once a failure is confirmed, we refund it to your wallet and email you.
 
 @endif
 See the full report: {!! $reportUrl !!}

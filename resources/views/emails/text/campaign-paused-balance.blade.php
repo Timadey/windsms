@@ -1,14 +1,13 @@
 {!! $campaignName !!} is paused
 ==============================
 
-Hi {!! $firstName !!}, your wallet ran out while this campaign was sending, so we paused it. Nothing is lost: the rest goes out once you top up and tap Resume.
+Hi {!! $firstName !!}, it was time to send this campaign, but your wallet doesn't cover it yet, so nothing has gone out. Top up, then tap Send now on the campaign.
 
-Sent so far: {!! $sentCount !!} of {!! $totalCount !!}
-Still to send: {!! $remainingCount !!} people
-Needed to finish: About {!! $amountNeeded !!}
+People: {!! $totalCount !!}
+Most it can cost: {!! $amountNeeded !!}
 Wallet balance: {!! $balance !!}
 
-Top up and finish: {!! $topupUrl !!}
+Top up and send: {!! $topupUrl !!}
 
 The windsms team
 

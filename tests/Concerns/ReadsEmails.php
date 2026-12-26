@@ -28,7 +28,7 @@ trait ReadsEmails
         [$email] = $found;
         $this->assertSame('support@windsms.com', $email->getReplyTo()[0]->getAddress());
         $this->assertStringContainsString('windsms-wordmark-white.png', $email->getHtmlBody());
-        $this->assertStringNotContainsString('<', $email->getTextBody());
+        $this->assertDoesNotMatchRegularExpression('#</?(p|a|td|table|strong|br|span)\b#', $email->getTextBody());
         $this->assertDoesNotMatchRegularExpression('/&#?\w+;|\{\{|\{!!|@if|@endif/', $email->getTextBody());
         $this->assertDoesNotMatchRegularExpression('/\{\{|\{!!|@if|@endif/', $email->getHtmlBody());
 

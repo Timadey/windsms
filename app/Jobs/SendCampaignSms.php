@@ -9,6 +9,7 @@ use App\Models\CampaignLog;
 use App\Models\SenderId;
 use App\Models\SmsBatch;
 use App\Models\Subscriber;
+use App\Notifications\CampaignPausedLowBalance;
 use App\Services\AudienceService;
 use App\Services\CampaignProgressService;
 use App\Services\MessageRenderer;
@@ -133,6 +134,7 @@ class SendCampaignSms implements ShouldQueue
         Log::info("Campaign {$this->campaign->id} not started: {$e->getMessage()}");
 
         $this->campaign->update(['status' => 'paused']);
+        $this->campaign->user->notify(new CampaignPausedLowBalance($this->campaign));
     }
 
     /**
