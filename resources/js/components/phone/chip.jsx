@@ -5,7 +5,7 @@ const tones = {
     green: 'bg-success-bg text-success',
     amber: 'bg-warning-bg text-warning',
     red: 'bg-danger-bg text-danger',
-    grey: 'bg-[#eef2f7] text-slate',
+    grey: 'bg-quiet text-muted-foreground',
 };
 
 export default function Chip({ tone = 'grey', className, children }) {

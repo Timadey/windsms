@@ -3,7 +3,7 @@ import { formatNaira } from '../../lib/money.js';
 
 export default function Price({ name, kobo, use, dark, children }) {
     return (
-        <div className={cn('flex flex-1 flex-col gap-1 rounded-2xl p-4 md:p-6', dark ? 'bg-ink text-white' : 'border bg-card')}>
+        <div className={cn('flex flex-1 flex-col gap-1 rounded-2xl p-4 md:p-6', dark ? 'bg-panel text-white' : 'border bg-card')}>
             <h3 className={cn('font-sans text-[13px] font-bold tracking-normal', dark ? 'text-line' : 'text-muted-foreground')}>{name}</h3>
             {kobo ? (
                 <>

@@ -90,7 +90,7 @@ export default function Contacts({ total, groups, search, people }) {
                                 <li key={group.id} className="border-b last:border-b-0">
                                     <Link href={tags.show(group.id).url} className="flex min-h-[60px] items-center gap-3">
                                         <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-muted">
-                                            <span className="size-3 rounded-full" style={{ background: group.color || 'var(--color-breeze)' }} />
+                                            <span className="size-3 rounded-full dark:ring-1 dark:ring-white/40" style={{ background: group.color || 'var(--color-breeze)' }} />
                                         </span>
                                         <span className="min-w-0 flex-1 truncate text-[15px] font-bold">{group.name}</span>
                                         <span className="text-sm font-semibold text-muted-foreground tabular-nums">{number(group.count)}</span>

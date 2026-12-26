@@ -42,7 +42,7 @@ export default function GroupForm({ group, onDone }) {
                             <span className="sr-only">{name}</span>
                             <span
                                 aria-hidden="true"
-                                className={cn('size-7 rounded-full ring-offset-3 peer-checked:ring-2 peer-checked:ring-ink peer-focus-visible:ring-3 peer-focus-visible:ring-ring')}
+                                className={cn('size-7 rounded-full ring-offset-3 ring-offset-background peer-checked:ring-2 peer-checked:ring-foreground peer-focus-visible:ring-3 peer-focus-visible:ring-ring')}
                                 style={{ background: value }}
                             />
                         </label>

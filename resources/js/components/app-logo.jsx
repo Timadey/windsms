@@ -15,7 +15,12 @@ export default function AppLogo({ className = 'h-7' }) {
             <img
                 src="/brand/logo/windsms-mark.svg"
                 alt="windsms"
-                className="hidden w-7 group-data-[collapsible=icon]:block"
+                className="hidden w-7 group-data-[collapsible=icon]:block dark:group-data-[collapsible=icon]:hidden"
+            />
+            <img
+                src="/brand/logo/windsms-mark-white.svg"
+                alt="windsms"
+                className="hidden w-7 dark:group-data-[collapsible=icon]:block"
             />
         </>
     );

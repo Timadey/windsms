@@ -171,7 +171,7 @@ function Cost({ quote, balanceKobo, short }) {
         : `${pagesOf(quote.pages)} × ${formatNaira(quote.price_per_page_kobo)}`;
 
     return (
-        <section aria-label="Cost" className="flex flex-col gap-2 rounded-2xl bg-ink p-4 text-white tabular-nums">
+        <section aria-label="Cost" className="flex flex-col gap-2 rounded-2xl bg-panel p-4 text-white tabular-nums">
             <div className="flex justify-between gap-3 text-[13px] text-field">
                 <span>{short ? 'Most it can cost' : sum}</span>
                 <span>{short ? 'Your balance' : 'Balance after'}</span>

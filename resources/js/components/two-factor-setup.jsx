@@ -27,7 +27,7 @@ function Scan({ qrCodeSvg, setupKey, errors, onRetry, onNext, nextLabel }) {
                 instead.
             </p>
             <div className="flex size-52 items-center justify-center self-center rounded-2xl border bg-white p-3 [&_svg]:size-full">
-                {qrCodeSvg ? <div className="size-full" dangerouslySetInnerHTML={{ __html: qrCodeSvg }} /> : <Spinner className="size-6!" />}
+                {qrCodeSvg ? <div className="size-full" dangerouslySetInnerHTML={{ __html: qrCodeSvg }} /> : <Spinner size={28} />}
             </div>
             <button
                 type="button"
