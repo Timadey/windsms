@@ -14,6 +14,9 @@ class Signals
     /** Sends campaigns and emails. */
     public const WORKER = 'worker';
 
+    /** Tells customers' servers about their messages, and helps with urgent ones. */
+    public const API_WORKER = 'api-worker';
+
     /** Starts scheduled campaigns and delivery checks. */
     public const SCHEDULER = 'scheduler';
 

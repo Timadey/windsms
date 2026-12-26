@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\CustomerApiController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DisputeController;
 use App\Http\Controllers\Admin\OverviewController;
@@ -11,6 +12,8 @@ use App\Http\Controllers\CampaignController;
 use App\Http\Controllers\CampaignDraftController;
 use App\Http\Controllers\ContactImportController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DeveloperController;
+use App\Http\Controllers\DocsController;
 use App\Http\Controllers\EmailCodeController;
 use App\Http\Controllers\SenderIdController;
 use App\Http\Controllers\SingleSmsController;
@@ -45,6 +48,13 @@ Route::get('/privacy', function () {
 Route::get('/terms', function () {
     return Inertia::render('termspage');
 })->name('terms');
+
+// The developer docs. The files are made by `php artisan docs:build`.
+Route::controller(DocsController::class)->prefix('docs')->name('docs.')->group(function () {
+    Route::get('openapi.yaml', 'openapi')->name('openapi');
+    Route::get('collection.json', 'collection')->name('collection');
+    Route::get('{page?}', 'show')->name('show');
+});
 
 Route::middleware('auth')->group(function () {
     Route::post('email/verify/code', [EmailCodeController::class, 'verify'])->middleware('throttle:10,1,verification.code:')->name('verification.code');
@@ -115,11 +125,30 @@ Route::middleware(['auth', 'verified'])->group(function () {
         'index', 'create', 'store', 'show', 'destroy',
     ])->middlewareFor('store', 'throttle:10,60,sender-ids.store:'); // Each request emails the team.
 
+    // Developer API: keys, webhooks and the request log
+    Route::controller(DeveloperController::class)->prefix('developers')->name('developers.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('keys', 'storeKey')->middleware('throttle:10,1,developers.keys:')->name('keys.store');
+        Route::delete('keys/{key}', 'destroyKey')->whereNumber('key')->name('keys.destroy');
+        Route::post('endpoints', 'storeEndpoint')->name('endpoints.store');
+        Route::whereNumber('endpoint')->prefix('endpoints/{endpoint}')->name('endpoints.')->group(function () {
+            Route::patch('/', 'updateEndpoint')->name('update');
+            Route::delete('/', 'destroyEndpoint')->name('destroy');
+            Route::post('secret', 'showSecret')->name('secret');
+            Route::post('rotate', 'rotateSecret')->name('rotate');
+            Route::post('test', 'testEndpoint')->middleware('throttle:20,1,developers.test:')->name('test');
+        });
+        Route::post('deliveries/{delivery}/resend', 'resend')->whereNumber('delivery')->middleware('throttle:30,1,developers.resend:')->name('deliveries.resend');
+    });
+
     // Admin Sender ID Routes (add middleware for admin)
     Route::middleware(['admin', 'admin.two-factor'])->prefix('admin')->group(function () {
         Route::get('overview', OverviewController::class)->name('admin.overview');
         Route::get('customers', [CustomerController::class, 'index'])->name('admin.customers.index');
         Route::get('customers/{user}', [CustomerController::class, 'show'])->name('admin.customers.show');
+
+        Route::patch('customers/{user}/api', [CustomerApiController::class, 'update'])->name('admin.customers.api.update');
+        Route::delete('customers/{user}/api-keys/{key}', [CustomerApiController::class, 'revoke'])->whereNumber('key')->name('admin.customers.api-keys.destroy');
 
         Route::get('sender-ids', [AdminSenderIdController::class, 'index'])->name('admin.sender-ids.index');
         Route::post('sender-ids/{senderId}/approve', [AdminSenderIdController::class, 'approve'])->name('admin.sender-ids.approve');

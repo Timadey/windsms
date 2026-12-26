@@ -3,6 +3,7 @@
 namespace App\Jobs;
 
 use App\Enums\SmsBatchStatus;
+use App\Enums\SmsRoute;
 use App\Models\SenderId;
 use App\Models\SmsBatch;
 use App\Models\User;
@@ -24,7 +25,15 @@ class SubmitSmsBatch implements ShouldQueue
 
     public int $timeout = 50;
 
-    public function __construct(public SmsBatch $batch) {}
+    public function __construct(public SmsBatch $batch)
+    {
+        // A big campaign must not hold up someone's login code.
+        $this->onQueue(match (true) {
+            ! $batch->isFromApi() => 'sms-campaigns',
+            $batch->route === SmsRoute::Corporate => 'sms-urgent',
+            default => 'sms-api',
+        });
+    }
 
     public function handle(SmsService $sms, DeliveryTracker $tracker, CampaignProgressService $progress): void
     {
@@ -50,9 +59,8 @@ class SubmitSmsBatch implements ShouldQueue
             return;
         }
 
-        // Approval can be taken back while a batch waits to be tried again.
-        if (! SenderId::allows($this->batch->user_id, $this->batch->sender_id, $this->batch->route)) {
-            $tracker->failed($this->batch, 'The sender ID is not approved any more.');
+        if ($reason = $this->refusal()) {
+            $tracker->failed($this->batch, $reason);
 
             if ($campaign) {
                 $progress->refresh($campaign);
@@ -61,7 +69,7 @@ class SubmitSmsBatch implements ShouldQueue
             return;
         }
 
-        $this->batch->increment('submit_attempts');
+        $this->batch->update(['submit_attempts' => $this->batch->submit_attempts + 1]);
 
         $result = $this->send($sms);
 
@@ -76,10 +84,26 @@ class SubmitSmsBatch implements ShouldQueue
         }
     }
 
+    /** Things that can change while a batch waits for morning, or to be tried again. */
+    private function refusal(): ?string
+    {
+        if ($this->batch->is_test) {
+            return null;
+        }
+
+        return match (true) {
+            ! SenderId::allows($this->batch->user_id, $this->batch->sender_id, $this->batch->route) => 'The sender ID is not approved any more.',
+            ! $this->batch->isFromApi() => null,
+            User::isFrozen($this->batch->user_id) => 'The wallet was put on hold before this was sent.',
+            User::whereKey($this->batch->user_id)->whereNotNull('api_disabled_at')->exists() => 'The API was switched off before this was sent.',
+            default => null,
+        };
+    }
+
     private function send(SmsService $sms): SmsDeliveryResult
     {
         try {
-            $provider = $sms->provider($this->batch->provider);
+            $provider = $sms->provider($this->batch->is_test ? 'fake' : $this->batch->provider);
         } catch (\InvalidArgumentException $e) {
             // Nothing left the building, so this is safe to try again.
             return SmsDeliveryResult::failure($e->getMessage(), retryable: true);
@@ -101,11 +125,9 @@ class SubmitSmsBatch implements ShouldQueue
 
     private function notAccepted(DeliveryTracker $tracker, SmsDeliveryResult $result): void
     {
-        // A single SMS is answered on the spot: an OTP is no use minutes later.
-        $mayRetry = $this->batch->campaign_id && $this->batch->submit_attempts < config('sms.max_submit_attempts');
+        $retryAt = now()->addMinutes(2 ** $this->batch->submit_attempts);
 
-        if ($result->retryable && $mayRetry) {
-            $retryAt = now()->addMinutes(2 ** $this->batch->submit_attempts);
+        if ($result->retryable && $this->mayRetry()) {
             $this->batch->update([
                 'status' => SmsBatchStatus::Queued,
                 'next_action_at' => $retryAt,
@@ -117,6 +139,18 @@ class SubmitSmsBatch implements ShouldQueue
         }
 
         $tracker->failed($this->batch, $result->error);
+    }
+
+    private function mayRetry(): bool
+    {
+        if ($this->batch->campaign_id) {
+            return $this->batch->submit_attempts < config('sms.max_submit_attempts');
+        }
+
+        // A single SMS is answered on the spot, and a login code is no use
+        // minutes later. The waits are 2, 4 and 8 minutes.
+        return $this->batch->isFromApi() && $this->batch->route === SmsRoute::Promotional
+            && 2 ** ($this->batch->submit_attempts + 1) - 2 <= config('api.retry_promotional_minutes');
     }
 
     private function uncertain(?string $error): void

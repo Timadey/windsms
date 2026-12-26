@@ -4,6 +4,7 @@ import AppLayout from '@/layouts/app-layout';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import InputError from '@/components/input-error';
@@ -50,6 +51,12 @@ const smsFields = (providers) => [
         label: 'Shared sender ID (promotional route)',
         hint: 'Used by customers without their own sender ID. Register it with the promotional supplier first. Leave blank and customers must have their own.',
         type: 'text',
+    },
+    {
+        key: 'protected_names',
+        label: 'Protected sender names',
+        hint: 'Nobody can request a sender ID that looks like one of these. To let the real owner in, take their name out, and put it back once theirs is approved.',
+        type: 'longtext',
     },
     {
         key: 'low_supplier_balance',
@@ -134,6 +141,14 @@ function SettingsCard({ title, description, notice, fields, settings }) {
                                         ))}
                                     </SelectContent>
                                 </Select>
+                            ) : field.type === 'longtext' ? (
+                                <Textarea
+                                    id={field.key}
+                                    rows={6}
+                                    value={data.settings[index].value}
+                                    onChange={(e) => update(index, e.target.value)}
+                                    className="w-full md:w-1/2"
+                                />
                             ) : (
                                 <Input
                                     id={field.key}

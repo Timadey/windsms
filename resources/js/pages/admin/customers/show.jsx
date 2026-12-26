@@ -2,7 +2,8 @@ import { Stat, StatGrid, count, share } from '@/components/admin/stats.jsx';
 import Chip from '@/components/phone/chip.jsx';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import AppLayout from '@/layouts/app-layout';
-import { Head, Link } from '@inertiajs/react';
+import { Button } from '@/components/ui/button';
+import { Head, Link, router } from '@inertiajs/react';
 import { formatNaira } from '../../../lib/money.js';
 import { formatWhen } from '../../../lib/when.js';
 
@@ -55,7 +56,53 @@ const Main = ({ title, children }) => (
     </span>
 );
 
-export default function Customer({ customer, totals, senderIds, campaigns, payments: paid, wallet }) {
+function ApiAccess({ customer, api }) {
+    const keep = { preserveScroll: true };
+    const change = (data) => router.patch(`/admin/customers/${customer.id}/api`, data, keep);
+    const revoke = (key) => {
+        if (confirm(`Revoke "${key.name}"? Anything using it stops working at once.`)) {
+            router.delete(`/admin/customers/${customer.id}/api-keys/${key.id}`, keep);
+        }
+    };
+    const toggle = () => {
+        if (!api.enabled || confirm('Switch off the API for this customer? Their messages waiting to go out are refunded.')) {
+            change({ enabled: !api.enabled });
+        }
+    };
+
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                    API {!api.enabled && <Chip tone="red">Off</Chip>}
+                </CardTitle>
+                <CardDescription>{count(api.requests_today)} {api.requests_today === 1 ? 'request' : 'requests'} today.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                {api.keys.length === 0 && <p className="text-sm text-muted-foreground">No keys.</p>}
+                <ul className="divide-y text-sm">
+                    {api.keys.map((key) => (
+                        <li key={key.id} className="flex items-center justify-between gap-3 py-3 first:pt-0">
+                            <Main title={key.name}>
+                                <span className="font-mono text-xs">{key.label}</span>
+                                <span className="block">{key.last_used_at ? `Used ${formatWhen(key.last_used_at)}` : 'Never used'}</span>
+                            </Main>
+                            <Button variant="outline" size="sm" onClick={() => revoke(key)}>Revoke</Button>
+                        </li>
+                    ))}
+                </ul>
+                <div className="flex flex-wrap gap-2">
+                    <Button variant="outline" size="sm" onClick={toggle}>{api.enabled ? 'Switch the API off' : 'Switch the API on'}</Button>
+                    <Button variant="outline" size="sm" onClick={() => change({ limit_lifted: !api.limit_lifted })}>
+                        {api.limit_lifted ? 'Bring back the new account limit' : 'Lift the new account limit'}
+                    </Button>
+                </div>
+            </CardContent>
+        </Card>
+    );
+}
+
+export default function Customer({ customer, totals, senderIds, campaigns, payments: paid, wallet, api }) {
     const details = [
         ['Email', `${customer.email}${customer.verified ? '' : ' (not confirmed)'}`],
         ['Phone', customer.phone ?? 'Not given'],
@@ -116,6 +163,8 @@ export default function Customer({ customer, totals, senderIds, campaigns, payme
                             </>
                         )}
                     </Section>
+
+                    <ApiAccess customer={customer} api={api} />
 
                     <Section title="Campaigns" description="The latest 10." items={campaigns} empty="No campaigns yet.">
                         {(campaign) => (

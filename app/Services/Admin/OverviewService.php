@@ -54,15 +54,15 @@ class OverviewService
         return Cache::remember('admin-overview:quiet', 3600, fn () => $this->spenders(
             now()->subDays(90), now()->subDays(self::QUIET_DAYS),
             fn (Builder $query) => $query->whereNotExists(fn ($later) => $later->from('sms_batches as later')
-                ->whereColumn('later.user_id', 'batches.user_id')->where('later.submitted_at', '>=', now()->subDays(self::QUIET_DAYS))),
+                ->whereColumn('later.user_id', 'batches.user_id')->where('later.is_test', false)->where('later.submitted_at', '>=', now()->subDays(self::QUIET_DAYS))),
         )->all());
     }
 
-    /** Batches handed to a supplier. Test ones only count while everything is a test. */
+    /** Batches handed to a supplier. Those from the fake supplier only count while everything is fake. */
     private function batches(Carbon $from): Builder
     {
-        return DB::table('sms_batches')->where('submitted_at', '>=', $from)
-            ->when(! $this->sms->isFake(), fn ($query) => $query->where('provider', '!=', 'fake'));
+        return DB::table('sms_batches as batches')->where('batches.submitted_at', '>=', $from)->where('batches.is_test', false)
+            ->when(! $this->sms->isFake(), fn ($query) => $query->where('batches.provider', '!=', 'fake'));
     }
 
     private function messageRows(Carbon $from): Collection
@@ -143,14 +143,14 @@ class OverviewService
         return [
             'new' => $new()->count(),
             'topped_up' => $new()->whereHas('walletEntries', fn ($query) => $query->where('type', WalletEntry::TOP_UP))->count(),
-            'sent' => $new()->whereExists(fn ($query) => $query->from('sms_batches')->whereColumn('sms_batches.user_id', 'users.id')->whereNotNull('submitted_at'))->count(),
+            'sent' => $new()->whereExists(fn ($query) => $query->from('sms_batches')->whereColumn('sms_batches.user_id', 'users.id')->where('is_test', false)->whereNotNull('submitted_at'))->count(),
             'active' => $this->batches($from)->distinct()->count('user_id'),
         ];
     }
 
     private function spenders(Carbon $from, Carbon $to, ?callable $only = null): Collection
     {
-        return $this->batches($from)->from('sms_batches as batches')->where('batches.submitted_at', '<', $to)
+        return $this->batches($from)->where('batches.submitted_at', '<', $to)
             ->join('campaign_logs as logs', 'logs.sms_batch_id', '=', 'batches.id')
             ->join('users', 'users.id', '=', 'batches.user_id')
             ->whereIn('logs.billing_status', [SmsBillingService::HELD, SmsBillingService::CHARGED])

@@ -52,7 +52,7 @@ class SenderIdController extends Controller
     {
         abort_unless($senderId->is_approved, 422, 'Approve the sender ID first.');
 
-        $senderId->update(['corporate_approved_at' => $senderId->corporate_approved_at ? null : now()]);
+        $this->senderIdService->setCorporate($senderId, ! $senderId->corporate_approved_at);
 
         return redirect()->back()->with('success', $senderId->corporate_approved_at
             ? "Sender ID '{$senderId->sender_id}' can now use the corporate route."

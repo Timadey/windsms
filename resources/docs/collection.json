@@ -1,0 +1,685 @@
+{
+    "variable": [
+        {
+            "id": "baseUrl",
+            "key": "baseUrl",
+            "type": "string",
+            "name": "string",
+            "value": "https:\/\/windsms.example"
+        }
+    ],
+    "info": {
+        "name": "windsms API",
+        "_postman_id": "829fc397-ac98-4d11-bf70-fecade36370e",
+        "description": "Send SMS in Nigeria, and hear what became of every message.",
+        "schema": "https:\/\/schema.getpostman.com\/json\/collection\/v2.1.0\/collection.json"
+    },
+    "item": [
+        {
+            "name": "Messages",
+            "description": "Send texts and see what became of them.",
+            "item": [
+                {
+                    "name": "Send a message",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/messages",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/messages"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Idempotency-Key",
+                                "value": "7d1f3c2e-order-1042"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"to\":[\"08031234567\",\"+234 802 123 4567\"],\"text\":\"Your order 1042 is on its way.\",\"from\":\"Kadunafoods\",\"route\":\"corporate\",\"reference\":\"order-1042\",\"skip_invalid\":false}"
+                        },
+                        "description": "Sends one text to one or many numbers. The full cost is held from your wallet before this answers, so either everything is queued or nothing is. Promotional messages sent between 8pm and 8am Lagos time wait until 8am."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 202,
+                            "body": "{\"id\":\"snd_01JG7Z4QC5M4V7Y2H8K3N6P9RT\",\"object\":\"send\",\"mode\":\"test\",\"route\":\"corporate\",\"from\":\"Kadunafoods\",\"reference\":\"order-1042\",\"pages\":1,\"encoding\":\"gsm\",\"recipients\":2,\"duplicates_removed\":0,\"skipped\":[],\"price_per_page_kobo\":595,\"total_kobo\":1190,\"currency\":\"NGN\",\"balance_after_kobo\":48810,\"scheduled_for\":null,\"messages\":[{\"id\":\"msg_01JG7Z4RD6N5W8Z3J9M4P7QASV\",\"to\":\"+2348031234567\",\"status\":\"queued\",\"cost_kobo\":595},{\"id\":\"msg_01JG7Z4SE7P6X9A4KAN5Q8RBTW\",\"to\":\"+2348021234567\",\"status\":\"queued\",\"cost_kobo\":595}],\"created_at\":\"2026-12-26T14:31:43Z\"}",
+                            "name": "Queued"
+                        },
+                        {
+                            "header": [],
+                            "code": 402,
+                            "body": "{\"error\":{\"type\":\"balance_error\",\"code\":\"insufficient_balance\",\"message\":\"This costs \\u20a611.90 but your wallet has \\u20a65.00. Top up at least \\u20a66.90, then send again.\",\"balance_kobo\":500,\"required_kobo\":1190,\"doc_url\":\"https:\\\/\\\/windsms.example\\\/docs\\\/errors#insufficient_balance\",\"request_id\":\"req_01JG7Z5TF8Q7Y0B5MBP6R9SCVX\"}}",
+                            "name": "The wallet does not cover it"
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"error\":{\"type\":\"invalid_request_error\",\"code\":\"invalid_phone_number\",\"message\":\"0803123 is too short to be a Nigerian mobile number.\",\"param\":\"to[1]\",\"errors\":[{\"param\":\"to[1]\",\"code\":\"invalid_phone_number\",\"reason\":\"too_short\",\"message\":\"0803123 is too short to be a Nigerian mobile number.\"}],\"doc_url\":\"https:\\\/\\\/windsms.example\\\/docs\\\/errors#invalid_phone_number\",\"request_id\":\"req_01JG7Z5TF8Q7Y0B5MBP6R9SCVX\"}}",
+                            "name": "A number is wrong"
+                        }
+                    ]
+                },
+                {
+                    "name": "Estimate a message",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/messages\/estimate",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/messages\/estimate"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"to\":[\"08031234567\",\"+234 802 123 4567\"],\"text\":\"Your order 1042 is on its way.\",\"route\":\"corporate\",\"skip_invalid\":false}"
+                        },
+                        "description": "Takes the same body as a send and tells you the pages and the cost. Nothing is sent and no money is held."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"object\":\"estimate\",\"mode\":\"test\",\"route\":\"corporate\",\"pages\":1,\"encoding\":\"gsm\",\"characters\":30,\"characters_left_on_page\":130,\"recipients\":2,\"duplicates_removed\":0,\"skipped\":[],\"price_per_page_kobo\":595,\"total_kobo\":1190,\"currency\":\"NGN\",\"balance_kobo\":50000,\"balance_covers_it\":true,\"scheduled_for\":null}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "List messages",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/messages",
+                            "query": [
+                                {
+                                    "key": "status",
+                                    "value": "delivered",
+                                    "description": "Only messages in this state.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "to",
+                                    "value": "08031234567",
+                                    "description": "Only messages to this number, in any format.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "reference",
+                                    "value": "order-1042",
+                                    "description": "Only messages with this reference.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "send_id",
+                                    "value": "snd_01JG7Z4QC5M4V7Y2H8K3N6P9RT",
+                                    "description": "Only messages from this send.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "route",
+                                    "value": "corporate",
+                                    "description": "promotional or corporate.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "created_after",
+                                    "value": "2026-12-26T00:00:00Z",
+                                    "description": "Only messages from this time on, such as 2026-12-26T00:00:00Z.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "created_before",
+                                    "value": "2026-12-27T00:00:00Z",
+                                    "description": "Only messages from before this time.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "limit",
+                                    "value": "20",
+                                    "description": "How many on a page, 1 to 100.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "cursor",
+                                    "value": "",
+                                    "description": "The next_cursor of the page before.",
+                                    "disabled": true
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/api\/v1\/messages?status=delivered&to=08031234567&reference=order-1042&send_id=snd_01JG7Z4QC5M4V7Y2H8K3N6P9RT&route=corporate&created_after=2026-12-26T00%3A00%3A00Z&created_before=2026-12-27T00%3A00%3A00Z&limit=20&cursor="
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Messages sent through the API in the mode of your key, newest first. Messages from the dashboard and from campaigns are not included."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"object\":\"list\",\"data\":[{\"id\":\"msg_01JG7Z4RD6N5W8Z3J9M4P7QASV\",\"object\":\"message\",\"mode\":\"live\",\"send_id\":\"snd_01JG7Z4QC5M4V7Y2H8K3N6P9RT\",\"reference\":\"order-1042\",\"to\":\"+2348031234567\",\"from\":\"Kadunafoods\",\"route\":\"corporate\",\"text\":\"Your order 1042 is on its way.\",\"pages\":1,\"encoding\":\"gsm\",\"status\":\"delivered\",\"failure_reason\":null,\"cost_kobo\":595,\"billing\":\"charged\",\"currency\":\"NGN\",\"created_at\":\"2026-12-26T14:31:43Z\",\"scheduled_for\":null,\"sent_at\":\"2026-12-26T14:31:45Z\",\"delivered_at\":\"2026-12-26T14:31:58Z\"}],\"has_more\":true,\"next_cursor\":\"msg_01JG7Z4RD6N5W8Z3J9M4P7QASV\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Get a message",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/messages\/:id",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/messages\/:id",
+                            "variable": [
+                                {
+                                    "id": "id",
+                                    "key": "id",
+                                    "value": "msg_01JG7Z4RD6N5W8Z3J9M4P7QASV",
+                                    "description": "The id of the message."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "One message and where it has got to."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"id\":\"msg_01JG7Z4RD6N5W8Z3J9M4P7QASV\",\"object\":\"message\",\"mode\":\"live\",\"send_id\":\"snd_01JG7Z4QC5M4V7Y2H8K3N6P9RT\",\"reference\":\"order-1042\",\"to\":\"+2348031234567\",\"from\":\"Kadunafoods\",\"route\":\"corporate\",\"text\":\"Your order 1042 is on its way.\",\"pages\":1,\"encoding\":\"gsm\",\"status\":\"delivered\",\"failure_reason\":null,\"cost_kobo\":595,\"billing\":\"charged\",\"currency\":\"NGN\",\"created_at\":\"2026-12-26T14:31:43Z\",\"scheduled_for\":null,\"sent_at\":\"2026-12-26T14:31:45Z\",\"delivered_at\":\"2026-12-26T14:31:58Z\"}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"error\":{\"type\":\"not_found_error\",\"code\":\"resource_not_found\",\"message\":\"There is no message with this id.\",\"doc_url\":\"https:\\\/\\\/windsms.example\\\/docs\\\/errors#resource_not_found\",\"request_id\":\"req_01JG7Z5TF8Q7Y0B5MBP6R9SCVX\"}}",
+                            "name": "Not found"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Account",
+            "description": "Your wallet and what messages cost.",
+            "item": [
+                {
+                    "name": "Get your balance",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/balance",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/balance"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "held_kobo is money set aside for messages still waiting for a result. Test keys see the real balance but never change it."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"object\":\"balance\",\"mode\":\"live\",\"balance_kobo\":48810,\"held_kobo\":1190,\"currency\":\"NGN\",\"frozen\":false,\"low_balance_alert_kobo\":50000}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Get prices",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/pricing",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/pricing"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "The price of one page on each route. null means the route is not open yet."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"object\":\"pricing\",\"currency\":\"NGN\",\"routes\":{\"promotional\":{\"price_per_page_kobo\":655},\"corporate\":{\"price_per_page_kobo\":595}}}",
+                            "name": ""
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Sender IDs",
+            "description": "The names people see on your messages. They belong to your account, so test and live keys see the same ones.",
+            "item": [
+                {
+                    "name": "List sender IDs",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/sender-ids",
+                            "query": [
+                                {
+                                    "key": "limit",
+                                    "value": "20",
+                                    "description": "How many on a page, 1 to 100.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "cursor",
+                                    "value": "",
+                                    "description": "The next_cursor of the page before.",
+                                    "disabled": true
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/api\/v1\/sender-ids?limit=20&cursor="
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "shared_sender_id is the name promotional messages use when from is left out, or null if you need your own."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"object\":\"list\",\"data\":[{\"id\":\"sid_01JG7Z8XK2C4D6F8H0J2M4N6PQ\",\"object\":\"sender_id\",\"name\":\"Kadunafoods\",\"status\":\"approved\",\"corporate\":true,\"rejection_reason\":null,\"created_at\":\"2026-12-20T09:12:00Z\",\"approved_at\":\"2026-12-21T10:30:00Z\"}],\"has_more\":false,\"next_cursor\":null,\"shared_sender_id\":null}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Request a sender ID",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/sender-ids",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/sender-ids"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"name\":\"Kadunafoods\",\"purpose\":\"Order updates for customers of our food store in Kaduna\"}"
+                        },
+                        "description": "We check every name with the networks, which takes 24 to 72 hours. You hear by email, and by webhook if you have one. This is a real request, even with a test key."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 201,
+                            "body": "{\"id\":\"sid_01JG7Z8XK2C4D6F8H0J2M4N6PQ\",\"object\":\"sender_id\",\"name\":\"Kadunafoods\",\"status\":\"pending\",\"corporate\":false,\"rejection_reason\":null,\"created_at\":\"2026-12-26T14:31:43Z\",\"approved_at\":null,\"review_time\":\"24 to 72 hours\"}",
+                            "name": "Requested"
+                        }
+                    ]
+                },
+                {
+                    "name": "Get a sender ID",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/sender-ids\/:id",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/sender-ids\/:id",
+                            "variable": [
+                                {
+                                    "id": "id",
+                                    "key": "id",
+                                    "value": "sid_01JG7Z8XK2C4D6F8H0J2M4N6PQ",
+                                    "description": "The id of the sender ID."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"id\":\"sid_01JG7Z8XK2C4D6F8H0J2M4N6PQ\",\"object\":\"sender_id\",\"name\":\"Kadunafoods\",\"status\":\"approved\",\"corporate\":true,\"rejection_reason\":null,\"created_at\":\"2026-12-20T09:12:00Z\",\"approved_at\":\"2026-12-21T10:30:00Z\"}",
+                            "name": ""
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Webhook endpoints",
+            "description": "Addresses on your server that hear about events as they happen. Test keys manage test endpoints, and live keys live ones.",
+            "item": [
+                {
+                    "name": "List webhook endpoints",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/webhook-endpoints",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/webhook-endpoints"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"object\":\"list\",\"data\":[{\"id\":\"we_01JG7ZB5M7Q9S1T3V5W7X9Y1Z3\",\"object\":\"webhook_endpoint\",\"mode\":\"test\",\"url\":\"https:\\\/\\\/shop.example.com\\\/hooks\\\/windsms\",\"description\":\"Order updates\",\"events\":[\"message.delivered\",\"message.undelivered\",\"message.failed\"],\"enabled\":true,\"failing_since\":null,\"created_at\":\"2026-12-26T14:31:43Z\"}],\"has_more\":false,\"next_cursor\":null}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Add a webhook endpoint",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/webhook-endpoints",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/webhook-endpoints"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"url\":\"https:\\\/\\\/shop.example.com\\\/hooks\\\/windsms\",\"events\":[\"message.delivered\",\"message.undelivered\",\"message.failed\"],\"description\":\"Order updates\"}"
+                        },
+                        "description": "You can have 5 in each mode. secret is only in this answer, so save it: you need it to check that events are from us."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 201,
+                            "body": "{\"id\":\"we_01JG7ZB5M7Q9S1T3V5W7X9Y1Z3\",\"object\":\"webhook_endpoint\",\"mode\":\"test\",\"url\":\"https:\\\/\\\/shop.example.com\\\/hooks\\\/windsms\",\"description\":\"Order updates\",\"events\":[\"message.delivered\",\"message.undelivered\",\"message.failed\"],\"enabled\":true,\"failing_since\":null,\"created_at\":\"2026-12-26T14:31:43Z\",\"secret\":\"whsec_C2FVsBQIhrscChlQIMV+b5sSYspob7oD\"}",
+                            "name": "Added"
+                        }
+                    ]
+                },
+                {
+                    "name": "Get a webhook endpoint",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/webhook-endpoints\/:id",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/webhook-endpoints\/:id",
+                            "variable": [
+                                {
+                                    "id": "id",
+                                    "key": "id",
+                                    "value": "we_01JG7ZB5M7Q9S1T3V5W7X9Y1Z3",
+                                    "description": "The id of the endpoint."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"id\":\"we_01JG7ZB5M7Q9S1T3V5W7X9Y1Z3\",\"object\":\"webhook_endpoint\",\"mode\":\"test\",\"url\":\"https:\\\/\\\/shop.example.com\\\/hooks\\\/windsms\",\"description\":\"Order updates\",\"events\":[\"message.delivered\",\"message.undelivered\",\"message.failed\"],\"enabled\":true,\"failing_since\":null,\"created_at\":\"2026-12-26T14:31:43Z\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Change a webhook endpoint",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/webhook-endpoints\/:id",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/webhook-endpoints\/:id",
+                            "variable": [
+                                {
+                                    "id": "id",
+                                    "key": "id",
+                                    "value": "we_01JG7ZB5M7Q9S1T3V5W7X9Y1Z3",
+                                    "description": "The id of the endpoint."
+                                }
+                            ]
+                        },
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"url\":\"https:\\\/\\\/shop.example.com\\\/hooks\\\/windsms\",\"events\":[\"message.delivered\",\"message.undelivered\",\"message.failed\"],\"description\":\"Order updates\",\"enabled\":true}"
+                        },
+                        "description": "Send only what should change."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"id\":\"we_01JG7ZB5M7Q9S1T3V5W7X9Y1Z3\",\"object\":\"webhook_endpoint\",\"mode\":\"test\",\"url\":\"https:\\\/\\\/shop.example.com\\\/hooks\\\/windsms\",\"description\":\"Order updates\",\"events\":[\"message.delivered\",\"message.undelivered\",\"message.failed\"],\"enabled\":true,\"failing_since\":null,\"created_at\":\"2026-12-26T14:31:43Z\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Delete a webhook endpoint",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/webhook-endpoints\/:id",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/webhook-endpoints\/:id",
+                            "variable": [
+                                {
+                                    "id": "id",
+                                    "key": "id",
+                                    "value": "we_01JG7ZB5M7Q9S1T3V5W7X9Y1Z3",
+                                    "description": "The id of the endpoint."
+                                }
+                            ]
+                        },
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Events still on their way to it are dropped."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"id\":\"we_01JG7ZB5M7Q9S1T3V5W7X9Y1Z3\",\"object\":\"webhook_endpoint\",\"deleted\":true}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Send a test event",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/webhook-endpoints\/:id\/test",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/webhook-endpoints\/:id\/test",
+                            "variable": [
+                                {
+                                    "id": "id",
+                                    "key": "id",
+                                    "value": "we_01JG7ZB5M7Q9S1T3V5W7X9Y1Z3",
+                                    "description": "The id of the endpoint."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Sends a webhook.test event to this endpoint, signed like any other."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 202,
+                            "body": "{\"object\":\"webhook_test\",\"event_id\":\"evt_01JG7Z9AB3D5F7H9J1K3M5N7PQ\",\"type\":\"webhook.test\"}",
+                            "name": "On its way"
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "auth": {
+        "type": "bearer",
+        "bearer": [
+            {
+                "key": "key",
+                "type": "string"
+            }
+        ]
+    }
+}

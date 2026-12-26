@@ -9,6 +9,7 @@ use App\Models\Transaction;
 use App\Models\User;
 use App\Models\WalletEntry;
 use App\Notifications\LowWalletBalance;
+use App\Services\Api\EventRecorder;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -142,6 +143,7 @@ class WalletService
 
         if ($limit !== null && $balance < $limit && $balance + $spentKobo >= $limit) {
             DB::afterCommit(fn () => $user->notify(new LowWalletBalance($balance)));
+            app(EventRecorder::class)->account($userId, 'balance.low', ['object' => 'balance', 'balance_kobo' => $balance, 'low_balance_alert_kobo' => $limit, 'currency' => 'NGN']);
         }
     }
 

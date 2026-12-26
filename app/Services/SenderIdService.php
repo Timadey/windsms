@@ -9,9 +9,12 @@ use App\Notifications\SenderIdApproved;
 use App\Notifications\SenderIdRejected;
 use App\Notifications\SenderIdSubmitted;
 use App\Notifications\TeamEmail;
+use App\Services\Api\EventRecorder;
 
 class SenderIdService
 {
+    public function __construct(private EventRecorder $events) {}
+
     /**
      * Create a sender ID application
      */
@@ -56,9 +59,20 @@ class SenderIdService
         // Not again when the button is pressed twice.
         if ($senderId->wasChanged('status')) {
             $senderId->user->notify(new SenderIdApproved($senderId));
+            $this->events->senderId('sender_id.approved', $senderId);
         }
 
         return $senderId;
+    }
+
+    /** Record whether the corporate route's supplier has approved a sender ID. */
+    public function setCorporate(SenderId $senderId, bool $approved): void
+    {
+        $senderId->update(['corporate_approved_at' => $approved ? now() : null]);
+
+        if ($approved) {
+            $this->events->senderId('sender_id.approved', $senderId);
+        }
     }
 
     /**
@@ -70,6 +84,7 @@ class SenderIdService
 
         if ($senderId->wasChanged(['status', 'rejection_reason'])) {
             $senderId->user->notify(new SenderIdRejected($senderId));
+            $this->events->senderId('sender_id.rejected', $senderId);
         }
 
         return $senderId;

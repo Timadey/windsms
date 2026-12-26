@@ -28,6 +28,7 @@ export function SiteNav() {
 
 const pages = [
     ['Pricing', pricing()],
+    ['API docs', '/docs'],
     ['Contact', contact()],
     ['Terms', terms()],
     ['Privacy', privacy()],

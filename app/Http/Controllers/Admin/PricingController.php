@@ -94,6 +94,7 @@ class PricingController extends Controller
     {
         $batches = DB::table('sms_batches')
             ->where('submitted_at', '>=', now()->subDays(30))
+            ->where('is_test', false)
             ->whereNotNull('provider_cost_kobo');
 
         $costs = (clone $batches)->groupBy('route', 'provider')

@@ -26,7 +26,10 @@ class TrackSmsBatch implements ShouldQueue
 
     public int $timeout = 50;
 
-    public function __construct(public SmsBatch $batch) {}
+    public function __construct(public SmsBatch $batch)
+    {
+        $this->onQueue('sms-tracking');
+    }
 
     public function handle(SmsService $sms, DeliveryTracker $tracker, CampaignProgressService $progress): void
     {
@@ -41,10 +44,10 @@ class TrackSmsBatch implements ShouldQueue
             return;
         }
 
-        $this->batch->increment('poll_attempts');
+        $this->batch->update(['poll_attempts' => $this->batch->poll_attempts + 1]);
 
         try {
-            $provider = $sms->provider($this->batch->provider);
+            $provider = $sms->provider($this->batch->is_test ? 'fake' : $this->batch->provider);
         } catch (\InvalidArgumentException $e) {
             Log::warning('Cannot track SMS batch', ['batch_id' => $this->batch->id, 'error' => $e->getMessage()]);
             $this->batch->update(['next_action_at' => now()->addHour()]);

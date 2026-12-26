@@ -3,6 +3,7 @@
 namespace App\Services\Wallet;
 
 use App\Enums\DeliveryStatus;
+use App\Exceptions\InsufficientBalanceException;
 use App\Models\Campaign;
 use App\Models\CampaignLog;
 use App\Models\SmsBatch;
@@ -20,12 +21,15 @@ class SmsBillingService
 
     public const REFUNDED = 'refunded';
 
+    /** Made with a test key: never touches the wallet. */
+    public const NONE = 'none';
+
     public function __construct(private WalletService $wallet, private CampaignQuoteService $quotes) {}
 
     /**
      * Hold a campaign's full cost, once.
      *
-     * @throws \App\Exceptions\InsufficientBalanceException
+     * @throws InsufficientBalanceException
      */
     public function holdCampaign(Campaign $campaign): void
     {
@@ -60,7 +64,7 @@ class SmsBillingService
      * Bring the hold in line with the messages actually written. Must run
      * before any of them is sent.
      *
-     * @throws \App\Exceptions\InsufficientBalanceException when the list grew past the balance
+     * @throws InsufficientBalanceException when the list grew past the balance
      */
     public function reconcileCampaign(Campaign $campaign): void
     {

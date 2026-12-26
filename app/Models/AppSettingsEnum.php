@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\ProtectedNames;
 use Timadey\LazySettings\Attributes\Setting;
 use Timadey\LazySettings\Casts\SettingType;
 use Timadey\LazySettings\Concerns\HasSettingAttributes;
@@ -27,6 +28,10 @@ enum AppSettingsEnum: string implements SettingKey
     // supplier must have registered it. Empty means there is none.
     #[Setting(type: SettingType::String, default: '')]
     case SHARED_SENDER_ID = 'shared_sender_id';
+
+    // Sender IDs nobody can ask for, separated by commas.
+    #[Setting(type: SettingType::String, default: ProtectedNames::DEFAULT)]
+    case PROTECTED_NAMES = 'protected_names';
 
     // The team is emailed when a supplier's balance falls below this.
     #[Setting(type: SettingType::Int, default: 5000)]

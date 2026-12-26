@@ -18,6 +18,7 @@ import { index as subscribersIndex } from '@/routes/subscribers';
 import { index as SenderIdIndex } from '@/routes/sender-ids';
 import { index as singleSmsIndex } from '@/routes/single-sms';
 import {
+    CodeXml,
     LayoutGrid,
     Megaphone,
     Coins,
@@ -69,6 +70,11 @@ const mainNavItems = [
         title: 'Wallet',
         href: billing.index().url,
         icon: brandIcon('wallet'),
+    },
+    {
+        title: 'Developers',
+        href: '/developers',
+        icon: CodeXml,
     },
 ];
 

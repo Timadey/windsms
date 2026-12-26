@@ -6,6 +6,7 @@ use App\Enums\DeliveryStatus;
 use App\Enums\SmsBatchStatus;
 use App\Models\CampaignLog;
 use App\Models\SmsBatch;
+use App\Services\Api\EventRecorder;
 use App\Services\CampaignProgressService;
 use App\Services\Sms\Dto\RecipientReport;
 use App\Services\Sms\Dto\SmsDeliveryResult;
@@ -20,6 +21,7 @@ class DeliveryTracker
     public function __construct(
         private CampaignProgressService $progress,
         private SmsBillingService $billing,
+        private EventRecorder $events,
     ) {}
 
     /**
@@ -42,7 +44,9 @@ class DeliveryTracker
                 }
             }
 
+            $sent = $this->toAnnounce($batch, fn ($logs) => $logs->where('status', 'pending'));
             $batch->logs()->where('status', 'pending')->update(['status' => 'sent', 'sent_at' => now(), 'error_message' => null]);
+            $this->events->messages($sent);
         });
     }
 
@@ -58,8 +62,10 @@ class DeliveryTracker
                 'next_action_at' => null,
                 'error_message' => $error,
             ]);
+            $failed = $this->toAnnounce($batch, fn ($logs) => $logs->where('status', 'pending'));
             $batch->logs()->where('status', 'pending')->update(['status' => 'failed', 'error_message' => $error]);
             $this->billing->settle($batch);
+            $this->events->messages($failed);
         });
     }
 
@@ -73,15 +79,24 @@ class DeliveryTracker
             ->get()
             ->keyBy(fn (CampaignLog $log) => formatPhoneNumber($log->phone_number, false));
 
-        foreach ($reports as $report) {
-            $log = $waiting->get(formatPhoneNumber($report->phoneNumber, false));
+        $this->together($batch, function () use ($batch, $reports, $waiting) {
+            $final = [];
 
-            if ($log) {
-                $this->apply($log, $report);
+            foreach ($reports as $report) {
+                $log = $waiting->get(formatPhoneNumber($report->phoneNumber, false));
+
+                if ($log) {
+                    $this->apply($log, $report);
+
+                    if ($batch->isFromApi() && $report->status && $report->status !== DeliveryStatus::Checking) {
+                        $final[] = $log->id;
+                    }
+                }
             }
-        }
 
-        $this->finishIfDone($batch);
+            $this->finishIfDone($batch);
+            $this->events->messages($final);
+        });
     }
 
     /**
@@ -89,10 +104,25 @@ class DeliveryTracker
      */
     public function giveUp(SmsBatch $batch): void
     {
-        $batch->logs()->waiting()
-            ->update(['delivery_status' => DeliveryStatus::Unconfirmed->value]);
+        $this->together($batch, function () use ($batch) {
+            $left = $this->toAnnounce($batch, fn ($logs) => $logs->waiting());
+            $batch->logs()->waiting()->update(['delivery_status' => DeliveryStatus::Unconfirmed->value]);
 
-        $this->finishIfDone($batch);
+            $this->finishIfDone($batch);
+            $this->events->messages($left);
+        });
+    }
+
+    /** Only messages from the API are announced to webhooks, for now. */
+    private function toAnnounce(SmsBatch $batch, callable $which): array
+    {
+        return $batch->isFromApi() ? $which($batch->logs())->pluck('id')->all() : [];
+    }
+
+    /** So a crash cannot save a result without telling the customer's webhook. */
+    private function together(SmsBatch $batch, callable $work): void
+    {
+        $batch->isFromApi() ? DB::transaction($work) : $work();
     }
 
     private function apply(CampaignLog $log, RecipientReport $report): void

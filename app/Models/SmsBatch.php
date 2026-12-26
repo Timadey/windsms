@@ -4,6 +4,8 @@ namespace App\Models;
 
 use App\Enums\SmsBatchStatus;
 use App\Enums\SmsRoute;
+use App\Models\Scopes\HidesTestMessages;
+use Illuminate\Database\Eloquent\Attributes\ScopedBy;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -11,8 +13,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /**
  * One request to an SMS provider: a single text sent to one or more numbers.
  */
+#[ScopedBy(HidesTestMessages::class)]
 class SmsBatch extends Model
 {
+    public const FROM_API = 'api';
+
     protected $guarded = ['id'];
 
     protected $casts = [
@@ -24,6 +29,7 @@ class SmsBatch extends Model
         'next_action_at' => 'datetime',
         'submitted_at' => 'datetime',
         'completed_at' => 'datetime',
+        'is_test' => 'boolean',
     ];
 
     public function user(): BelongsTo
@@ -36,9 +42,15 @@ class SmsBatch extends Model
         return $this->belongsTo(Campaign::class);
     }
 
+    public function isFromApi(): bool
+    {
+        return $this->source === self::FROM_API;
+    }
+
     public function logs(): HasMany
     {
-        return $this->hasMany(CampaignLog::class);
+        // A test batch's messages are test messages too.
+        return $this->hasMany(CampaignLog::class)->withoutGlobalScope(HidesTestMessages::class);
     }
 
     /**
@@ -47,7 +59,7 @@ class SmsBatch extends Model
      */
     public function claim(SmsBatchStatus $from, array $changes): bool
     {
-        $claimed = static::whereKey($this->id)
+        $claimed = static::withTests()->whereKey($this->id)
             ->where('status', $from->value)
             ->where(fn ($q) => $q->whereNull('next_action_at')->orWhere('next_action_at', '<=', now()))
             ->update($changes + ['updated_at' => now()]) === 1;

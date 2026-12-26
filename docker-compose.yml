@@ -83,13 +83,30 @@ services:
       retries: 5
       start_period: 90s
 
-  # Sends campaigns and emails.
+  # Sends campaigns and emails. Queues earlier in the list always go first, so a
+  # login code never waits behind a campaign.
   worker:
     build: .
     restart: unless-stopped
-    command: ["php", "artisan", "queue:work", "--tries=1", "--timeout=60", "--max-time=3600"]
+    command: ["php", "artisan", "queue:work", "--queue=sms-urgent,sms-api,sms-tracking,sms-campaigns,default", "--tries=1", "--timeout=60", "--max-time=3600"]
     stop_signal: SIGTERM
     # Lets a batch finish being sent before a deploy replaces this container.
+    stop_grace_period: 70s
+    environment: *env
+    depends_on:
+      app:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "healthcheck-queue"]
+      start_period: 10s
+
+  # Tells customers' servers about their messages (webhooks), so a slow one never
+  # holds up sending. Also takes login codes while the other worker is busy.
+  api-worker:
+    build: .
+    restart: unless-stopped
+    command: ["php", "artisan", "queue:work", "--queue=sms-urgent,webhooks", "--tries=1", "--timeout=60", "--sleep=1", "--max-time=3600"]
+    stop_signal: SIGTERM
     stop_grace_period: 70s
     environment: *env
     depends_on:

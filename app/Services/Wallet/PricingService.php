@@ -3,6 +3,7 @@
 namespace App\Services\Wallet;
 
 use App\Enums\SmsRoute;
+use App\Exceptions\RefusedException;
 use App\Models\AppSettings;
 use App\Models\AppSettingsEnum;
 use Illuminate\Support\Carbon;
@@ -41,12 +42,12 @@ class PricingService
     }
 
     /**
-     * @throws \Exception so that nothing is ever sent for free by accident
+     * @throws RefusedException so that nothing is ever sent for free by accident
      */
     public function requirePricePerPage(SmsRoute $route): int
     {
         return $this->pricePerPage($route)
-            ?? throw new \Exception("Sending on the {$route->value} route is not available yet: no price has been set.");
+            ?? throw new RefusedException('route_not_priced', "Sending on the {$route->value} route is not available yet: no price has been set.", 'route');
     }
 
     /** @return array<string, int|null> */

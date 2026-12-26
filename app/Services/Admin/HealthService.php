@@ -11,6 +11,7 @@ use App\Models\Campaign;
 use App\Models\CampaignLog;
 use App\Models\PaymentDispute;
 use App\Models\SenderId;
+use App\Models\WebhookEndpoint;
 use App\Services\Sms\SmsService;
 use App\Services\Wallet\PricingService;
 use Illuminate\Database\Query\Builder;
@@ -40,6 +41,7 @@ class HealthService
     {
         return collect([
             ...$this->stopped(Signals::WORKER, 'Messages are not being sent', 'The worker that sends campaigns and emails'),
+            ...($this->sms->isFake() || ! WebhookEndpoint::exists() ? [] : $this->stopped(Signals::API_WORKER, 'Webhooks are not being sent', 'The worker that tells customers\' servers about their messages')),
             ...$this->stopped(Signals::SCHEDULER, 'Scheduled work has stopped', 'The scheduler that starts campaigns and checks deliveries'),
             ...$this->lowBalances(),
             ...$this->failures(),
@@ -168,7 +170,7 @@ class HealthService
     private function messages(\DateTimeInterface $from, \DateTimeInterface $to): Builder
     {
         return DB::table('campaign_logs as logs')->join('sms_batches as batches', 'batches.id', '=', 'logs.sms_batch_id')
-            ->where('batches.submitted_at', '>=', $from)->where('batches.submitted_at', '<', $to)
+            ->where('batches.submitted_at', '>=', $from)->where('batches.submitted_at', '<', $to)->where('batches.is_test', false)
             ->when(! $this->sms->isFake(), fn ($query) => $query->where('batches.provider', '!=', 'fake'));
     }
 
